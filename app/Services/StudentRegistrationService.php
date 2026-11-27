@@ -7,8 +7,12 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
+/**
+ * Pendaftaran akun siswa: membuat users + tb_siswa dalam satu transaksi.
+ */
 class StudentRegistrationService
 {
+    /** Membuat akun & data siswa sekaligus. */
     public function register(array $data): User
     {
         return DB::transaction(function () use ($data): User {

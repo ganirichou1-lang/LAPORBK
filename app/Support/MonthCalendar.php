@@ -10,6 +10,7 @@ use Carbon\CarbonInterface;
  */
 final class MonthCalendar
 {
+    /** Data kalender satu bulan. */
     private function __construct(
         public readonly CarbonImmutable $month,
         public readonly ?CarbonImmutable $selected,
@@ -29,16 +30,19 @@ final class MonthCalendar
         );
     }
 
+    /** Judul kalender, mis. "November 2026". */
     public function title(): string
     {
         return $this->month->translatedFormat('F Y');
     }
 
+    /** Tanggal untuk tombol bulan sebelumnya. */
     public function previous(): CarbonImmutable
     {
         return $this->month->subMonthNoOverflow();
     }
 
+    /** Tanggal untuk tombol bulan berikutnya. */
     public function next(): CarbonImmutable
     {
         return $this->month->addMonthNoOverflow();

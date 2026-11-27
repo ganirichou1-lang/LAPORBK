@@ -4,8 +4,11 @@ namespace App\Services;
 
 use App\Enums\StatusKonsultasi;
 use App\Models\GuruBk;
+use App\Models\HasilKonsultasi;
+use App\Models\KategoriMasalah;
 use App\Models\Konsultasi;
 use App\Models\LaporanBk;
+use App\Models\TindakLanjut;
 use App\Models\User;
 
 /**
@@ -21,7 +24,7 @@ class DashboardService
         return [
             'siswa' => $user->siswa,
             'teachers' => GuruBk::query()
-                ->orderByRaw("CASE WHEN status_online = 'online' THEN 0 ELSE 1 END")
+                ->onlineDulu()
                 ->orderBy('nama_guru')
                 ->get(),
             'todaySessions' => Konsultasi::query()
@@ -54,9 +57,60 @@ class DashboardService
                 ->whereHas('hasil', fn ($q) => $q->whereBetween('tanggal_selesai', [now()->startOfMonth(), now()->endOfMonth()]))
                 ->count(),
             'queueCount' => (clone $queue)->count(),
+            'overdueFollowUps' => TindakLanjut::query()->untukGuru($teacherId)->terlambat()->count(),
+            'overdueEvaluations' => HasilKonsultasi::query()->untukGuru($teacherId)->evaluasi('terlewat')->count(),
             'queue' => (clone $queue)->limit(3)->get(),
             'reports' => LaporanBk::query()->untukGuru($teacherId)
                 ->with(['siswa', 'detail.kategori'])->latest('tanggal_laporan')->limit(4)->get(),
+            'charts' => [
+                'monthly' => $this->monthlyReports($teacherId),
+                'categories' => $this->reportsPerCategory($teacherId),
+            ],
+        ];
+    }
+
+    /**
+     * Jumlah laporan per bulan selama 6 bulan terakhir (termasuk bulan berjalan; bulan kosong bernilai 0).
+     *
+     * @return array{labels: list<string>, values: list<int>}
+     */
+    private function monthlyReports(?int $teacherId): array
+    {
+        $start = now()->startOfMonth()->subMonths(5);
+
+        $counts = LaporanBk::query()
+            ->untukGuru($teacherId)
+            ->where('tanggal_laporan', '>=', $start)
+            ->pluck('tanggal_laporan')
+            ->countBy(fn ($date) => $date->format('Y-m'));
+
+        $months = collect(range(0, 5))->map(fn (int $offset) => $start->copy()->addMonths($offset));
+
+        return [
+            'labels' => $months->map(fn ($month) => $month->translatedFormat('M Y'))->all(),
+            'values' => $months->map(fn ($month) => (int) $counts->get($month->format('Y-m'), 0))->all(),
+        ];
+    }
+
+    /**
+     * Jumlah laporan per kategori masalah milik Guru BK ini, dari yang terbanyak.
+     *
+     * @return array{labels: list<string>, values: list<int>}
+     */
+    private function reportsPerCategory(?int $teacherId): array
+    {
+        $categories = KategoriMasalah::query()
+            ->withCount(['detailLaporan as total' => fn ($query) => $query
+                ->whereHas('laporan', fn ($laporan) => $laporan->untukGuru($teacherId))])
+            ->orderByDesc('total')
+            ->orderBy('nama_kategori')
+            ->get()
+            ->filter(fn (KategoriMasalah $category) => $category->total > 0)
+            ->values();
+
+        return [
+            'labels' => $categories->pluck('nama_kategori')->all(),
+            'values' => $categories->pluck('total')->map(fn ($total) => (int) $total)->all(),
         ];
     }
 }

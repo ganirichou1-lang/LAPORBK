@@ -1,3 +1,4 @@
+{{-- Komponen <x-logo>: logo SMK Wikrama + nama Ruang BK. --}}
 @props(['href' => null, 'size' => 'md'])
 @php
     $href ??= auth()->check() ? route('dashboard') : route('welcome');

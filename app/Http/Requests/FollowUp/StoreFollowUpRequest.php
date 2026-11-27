@@ -4,13 +4,18 @@ namespace App\Http\Requests\FollowUp;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Validasi tambah tindak lanjut pada laporan.
+ */
 class StoreFollowUpRequest extends FormRequest
 {
+    /** Siapa yang boleh mengirim formulir ini. */
     public function authorize(): bool
     {
         return $this->user()?->isGuruBk() === true;
     }
 
+    /** Aturan validasi setiap kolom formulir. */
     public function rules(): array
     {
         return [
@@ -20,6 +25,7 @@ class StoreFollowUpRequest extends FormRequest
         ];
     }
 
+    /** Pesan galat validasi berbahasa Indonesia. */
     public function messages(): array
     {
         return [

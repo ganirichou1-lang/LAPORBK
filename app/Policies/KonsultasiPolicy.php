@@ -6,8 +6,12 @@ use App\Enums\StatusKonsultasi;
 use App\Models\Konsultasi;
 use App\Models\User;
 
+/**
+ * Aturan hak akses konsultasi (siapa boleh melihat, mengelola, membatalkan).
+ */
 class KonsultasiPolicy
 {
+    /** Hanya siswa dengan profil tertaut yang boleh mengajukan konsultasi. */
     public function create(User $user): bool
     {
         return $user->isSiswa() && $user->siswa !== null;
@@ -27,11 +31,13 @@ class KonsultasiPolicy
         return false;
     }
 
+    /** Hanya Guru BK yang dituju yang boleh mengelola konsultasi. */
     public function manage(User $user, Konsultasi $consultation): bool
     {
         return $user->isGuruBk() && $this->view($user, $consultation);
     }
 
+    /** Siswa pemilik boleh membatalkan selama masih menunggu. */
     public function cancel(User $user, Konsultasi $consultation): bool
     {
         return $user->isSiswa()
@@ -39,6 +45,7 @@ class KonsultasiPolicy
             && $consultation->status_konsultasi === StatusKonsultasi::Menunggu;
     }
 
+    /** Guru BK yang dituju boleh menulis hasil selama konsultasi belum ditutup. */
     public function writeResult(User $user, Konsultasi $consultation): bool
     {
         return $this->manage($user, $consultation) && ! $consultation->isClosed();

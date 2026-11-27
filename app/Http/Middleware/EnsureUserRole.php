@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureUserRole
 {
+    /** Menolak (403) bila peran pengguna tidak termasuk yang diizinkan. */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();

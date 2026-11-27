@@ -12,12 +12,54 @@ use Illuminate\Support\Facades\DB;
  */
 class CaseService
 {
+    /** Dependensi yang disuntikkan otomatis oleh Laravel. */
+    public function __construct(private readonly NotifikasiService $notifier) {}
+
     /**
-     * @param  array{status_kasus: string, category_ids: list<int>, catatan_spesifik?: ?string}  $data
+     * Menandai aduan siswa berstatus "baru" menjadi "dibaca" saat pertama kali dibuka Guru BK yang dituju.
+     */
+    public function markAsRead(LaporanBk $report): void
+    {
+        if ($report->status_kasus === StatusKasus::Baru && ! $report->dibuatGuru()) {
+            $report->update(['status_kasus' => StatusKasus::Dibaca]);
+            $this->notifier->reportStatusChanged($report);
+        }
+    }
+
+    /**
+     * Melanjutkan laporan ke tahap "diproses" (penanganan melalui tindak lanjut).
+     */
+    public function processCase(LaporanBk $report): LaporanBk
+    {
+        $report->update(['status_kasus' => StatusKasus::Diproses]);
+        $this->notifier->reportStatusChanged($report);
+
+        return $report;
+    }
+
+    /**
+     * Menyelesaikan laporan: status "selesai", kesimpulan, dan tanggal selesai disimpan bersamaan.
+     */
+    public function completeCase(LaporanBk $report, string $conclusion): LaporanBk
+    {
+        $report->update([
+            'status_kasus' => StatusKasus::Selesai,
+            'kesimpulan_laporan' => trim($conclusion),
+            'tanggal_selesai' => now(),
+        ]);
+        $this->notifier->reportStatusChanged($report);
+
+        return $report;
+    }
+
+    /**
+     * @param  array{status_kasus: string, category_ids: list<int>, catatan_spesifik?: ?string, kesimpulan_laporan?: ?string}  $data
      */
     public function updateCase(LaporanBk $report, array $data): LaporanBk
     {
-        return DB::transaction(function () use ($report, $data): LaporanBk {
+        $previousStatus = $report->status_kasus;
+
+        $updated = DB::transaction(function () use ($report, $data): LaporanBk {
             $selected = collect($data['category_ids'])->map(fn ($id) => (int) $id)->unique()->values();
             $note = filled($data['catatan_spesifik'] ?? null) ? trim($data['catatan_spesifik']) : null;
 
@@ -30,10 +72,22 @@ class CaseService
             }
 
             $report->detail()->update(['catatan_spesifik' => $note]);
-            $report->update(['status_kasus' => StatusKasus::from($data['status_kasus'])]);
+            $status = StatusKasus::from($data['status_kasus']);
+
+            $report->update([
+                'status_kasus' => $status,
+                'kesimpulan_laporan' => $status === StatusKasus::Selesai ? trim((string) $data['kesimpulan_laporan']) : null,
+                'tanggal_selesai' => $status === StatusKasus::Selesai ? ($report->tanggal_selesai ?? now()) : null,
+            ]);
 
             return $report->refresh();
         });
+
+        if ($updated->status_kasus !== $previousStatus) {
+            $this->notifier->reportStatusChanged($updated);
+        }
+
+        return $updated;
     }
 
     /**
@@ -41,7 +95,7 @@ class CaseService
      */
     public function addFollowUp(LaporanBk $report, array $data): TindakLanjut
     {
-        return DB::transaction(function () use ($report, $data): TindakLanjut {
+        $followUp = DB::transaction(function () use ($report, $data): TindakLanjut {
             $followUp = $report->tindakLanjut()->create([
                 'tanggal_tindak_lanjut' => $data['tanggal_tindak_lanjut'],
                 'bentuk_tindakan' => trim($data['bentuk_tindakan']),
@@ -52,8 +106,13 @@ class CaseService
 
             return $followUp;
         });
+
+        $this->notifier->followUpAdded($followUp);
+
+        return $followUp;
     }
 
+    /** Mencatat hasil sebuah tindak lanjut. */
     public function recordFollowUpResult(TindakLanjut $followUp, string $result): TindakLanjut
     {
         $followUp->update(['hasil_tindak_lanjut' => trim($result)]);

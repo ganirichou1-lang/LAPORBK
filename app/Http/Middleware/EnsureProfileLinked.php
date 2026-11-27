@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureProfileLinked
 {
+    /** Mengarahkan ke profil bila akun belum tertaut ke data siswa/Guru BK. */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();

@@ -12,13 +12,18 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
+/**
+ * Lupa kata sandi: kirim tautan atur ulang lewat email dan simpan kata sandi baru.
+ */
 class PasswordResetController extends Controller
 {
+    /** Formulir lupa kata sandi. */
     public function request(): View
     {
         return view('auth.forgot-password');
     }
 
+    /** Mengirim tautan atur ulang ke email. */
     public function email(ForgotPasswordRequest $request): RedirectResponse
     {
         Password::sendResetLink($request->safe()->only('email'));
@@ -27,11 +32,13 @@ class PasswordResetController extends Controller
         return back()->with('status', 'Jika email terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim. Periksa kotak masuk emailmu.');
     }
 
+    /** Formulir kata sandi baru dari tautan email. */
     public function reset(string $token): View
     {
         return view('auth.reset-password', ['token' => $token, 'email' => request()->query('email')]);
     }
 
+    /** Menyimpan kata sandi baru. */
     public function update(ResetPasswordRequest $request, ProfileService $profiles): RedirectResponse
     {
         $status = Password::reset(

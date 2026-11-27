@@ -12,6 +12,7 @@ enum StatusTindakLanjut: string implements Badgeable
     case Terlaksana = 'terlaksana';
     case Terjadwal = 'terjadwal';
 
+    /** Teks yang ditampilkan ke pengguna. */
     public function label(): string
     {
         return match ($this) {
@@ -20,6 +21,7 @@ enum StatusTindakLanjut: string implements Badgeable
         };
     }
 
+    /** Warna lencana (badge) untuk status ini. */
     public function tone(): string
     {
         return match ($this) {

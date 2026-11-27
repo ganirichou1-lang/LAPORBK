@@ -1,3 +1,4 @@
+// Tombol tampilkan/sembunyikan kata sandi pada komponen <x-password-input>.
 document.addEventListener('click', (event) => {
     const toggle = event.target.closest('[data-toggle-password]');
 

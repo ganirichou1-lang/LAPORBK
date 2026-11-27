@@ -2,6 +2,7 @@
 (() => {
 
 /* --- password-toggle.js --- */
+// Tombol tampilkan/sembunyikan kata sandi pada komponen <x-password-input>.
 document.addEventListener('click', (event) => {
     const toggle = event.target.closest('[data-toggle-password]');
 
@@ -171,7 +172,7 @@ if (root) {
         root.querySelector('[data-next]').disabled = view >= new Date(max.getFullYear(), max.getMonth(), 1);
     };
 
-    const renderSlots = (slots) => {
+    const renderSlots = (slots, blocked = []) => {
         slotBox.replaceChildren();
 
         slots.forEach((slot) => {
@@ -190,10 +191,12 @@ if (root) {
             slotBox.appendChild(button);
         });
 
+        const blockedNote = blocked.length ? ` Guru BK tidak tersedia: ${blocked.join('; ')}.` : '';
+
         if (!slots.some((s) => s.available)) {
-            slotHint.textContent = 'Semua jam pada tanggal ini sudah terisi. Coba tanggal lain.';
+            slotHint.textContent = (blocked.length ? 'Tidak ada jam tersedia pada tanggal ini.' : 'Semua jam pada tanggal ini sudah terisi. Coba tanggal lain.') + blockedNote;
         } else {
-            slotHint.textContent = 'Pilih jam yang masih tersedia.';
+            slotHint.textContent = 'Pilih jam yang masih tersedia.' + blockedNote;
         }
     };
 
@@ -227,7 +230,8 @@ if (root) {
 
             if (!response.ok) throw new Error('gagal');
 
-            renderSlots((await response.json()).slots);
+            const payload = await response.json();
+            renderSlots(payload.slots, payload.blocked ?? []);
         } catch (error) {
             slotBox.replaceChildren();
             slotHint.textContent = 'Jam tidak dapat dimuat. Periksa koneksi lalu pilih ulang tanggal.';
@@ -326,6 +330,22 @@ document.addEventListener('change', (event) => {
     if (toggle) toggle.form?.requestSubmit();
 });
 
+// Dropdown ringan (details[data-dropdown]): tutup saat klik di luar atau menekan Escape.
+document.addEventListener('click', (event) => {
+    document.querySelectorAll('details[data-dropdown][open]').forEach((menu) => {
+        if (!menu.contains(event.target)) menu.removeAttribute('open');
+    });
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+
+    document.querySelectorAll('details[data-dropdown][open]').forEach((menu) => {
+        menu.removeAttribute('open');
+        menu.querySelector('summary')?.focus();
+    });
+});
+
 // Penghitung "n dipilih" pada kelompok chip kategori.
 const refreshChipCount = (group) => {
     const counter = group.querySelector('[data-chip-count]');
@@ -340,6 +360,590 @@ document.addEventListener('change', (event) => {
 });
 
 document.querySelectorAll('[data-chip-group]').forEach(refreshChipCount);
+
+
+/* --- dashboard-charts.js --- */
+// Grafik statistik di dashboard Guru BK (Chart.js dimuat terpisah hanya di halaman tersebut).
+// Setiap <canvas data-chart="line|bar" data-chart-source="id-json"> membaca datanya dari
+// <script type="application/json" id="id-json">{"labels": [...], "values": [...]}</script>.
+window.addEventListener('load', () => {
+    const canvases = document.querySelectorAll('canvas[data-chart]');
+
+    if (!canvases.length || typeof window.Chart === 'undefined') return;
+
+    const brand = '#335ac2';      // --color-brand-600
+    const brandSoft = 'rgba(51, 90, 194, 0.10)';
+    const ink = '#5b6478';        // teks sumbu
+    const grid = '#eef1f6';       // garis bantu tipis
+
+    window.Chart.defaults.font.family = '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+    window.Chart.defaults.color = ink;
+
+    const tooltip = {
+        backgroundColor: '#172033',
+        padding: 10,
+        cornerRadius: 8,
+        displayColors: false,
+        callbacks: { label: (context) => `${context.parsed[context.chart.options.indexAxis === 'y' ? 'x' : 'y']} laporan` },
+    };
+
+    canvases.forEach((canvas) => {
+        const source = document.getElementById(canvas.dataset.chartSource);
+        if (!source) return;
+
+        let data;
+        try {
+            data = JSON.parse(source.textContent);
+        } catch {
+            return;
+        }
+
+        const isBar = canvas.dataset.chart === 'bar';
+        const valueAxis = {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            grid: { color: grid },
+            border: { display: false },
+        };
+        const labelAxis = { grid: { display: false }, border: { color: grid } };
+
+        new window.Chart(canvas, {
+            type: isBar ? 'bar' : 'line',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Laporan',
+                    data: data.values,
+                    borderColor: brand,
+                    backgroundColor: isBar ? brand : brandSoft,
+                    borderWidth: isBar ? 0 : 2,
+                    borderRadius: isBar ? 4 : 0,
+                    borderSkipped: 'start',
+                    maxBarThickness: 22,
+                    fill: !isBar,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#fff',
+                    pointBorderWidth: 2,
+                }],
+            },
+            options: {
+                indexAxis: isBar ? 'y' : 'x',
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: { legend: { display: false }, tooltip },
+                scales: isBar ? { x: valueAxis, y: labelAxis } : { x: labelAxis, y: valueAxis },
+            },
+        });
+    });
+});
+
+
+/* --- landing.js --- */
+// Interaksi & animasi halaman muka (landing page). Hanya aktif bila ada elemen [data-landing].
+(() => {
+    const root = document.querySelector('[data-landing]');
+    if (!root) return;
+
+    document.body.classList.remove('lp-no-js');
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+
+    // Satu rAF per frame untuk semua pekerjaan yang dipicu gulir.
+    const scrollTasks = [];
+    let ticking = false;
+    const runScrollTasks = () => {
+        scrollTasks.forEach((task) => task());
+        ticking = false;
+    };
+    const onScroll = () => {
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(runScrollTasks);
+        }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    /* ---------- Progres gulir, navigasi, tombol ke atas ---------- */
+    const nav = root.querySelector('[data-nav]');
+    const toTop = root.querySelector('[data-to-top]');
+    scrollTasks.push(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        document.documentElement.style.setProperty('--lp-scroll', String(max > 0 ? clamp(window.scrollY / max) : 0));
+        nav?.classList.toggle('is-scrolled', window.scrollY > 40);
+        toTop?.classList.toggle('is-visible', window.scrollY > 900);
+    });
+    toTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+
+    // Tautan menu aktif sesuai bagian yang sedang terlihat.
+    const navLinks = [...root.querySelectorAll('[data-nav-link]')];
+    const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach((link) => link.classList.toggle('is-active', link.getAttribute('href') === `#${entry.target.id}`));
+        });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navLinks.forEach((link) => {
+        const section = document.querySelector(link.getAttribute('href'));
+        if (section) sectionObserver.observe(section);
+    });
+
+    /* ---------- Menu ponsel ---------- */
+    const menu = root.querySelector('[data-menu]');
+    const menuButton = root.querySelector('[data-menu-toggle]');
+    const setMenu = (open) => {
+        menu?.classList.toggle('is-open', open);
+        menuButton?.setAttribute('aria-expanded', String(open));
+        menuButton?.classList.toggle('is-open', open);
+        document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+    menuButton?.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+    menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu?.classList.contains('is-open')) setMenu(false);
+    });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => event.matches && setMenu(false));
+
+    /* ---------- Muncul saat digulir ---------- */
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+        });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    root.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
+
+    /* ---------- Angka menghitung naik ---------- */
+    const formatNumber = (value) => new Intl.NumberFormat('id-ID').format(value);
+    const countObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            countObserver.unobserve(entry.target);
+
+            const el = entry.target;
+            const target = Number(el.dataset.count) || 0;
+            const suffix = el.dataset.suffix ?? '';
+
+            if (reduceMotion || target === 0) {
+                el.textContent = formatNumber(target) + suffix;
+
+                return;
+            }
+
+            const duration = 1600;
+            const start = performance.now();
+            const step = (now) => {
+                const progress = clamp((now - start) / duration);
+                const eased = 1 - Math.pow(1 - progress, 4);
+                el.textContent = formatNumber(Math.round(target * eased)) + suffix;
+                if (progress < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        });
+    }, { threshold: 0.6 });
+    root.querySelectorAll('[data-count]').forEach((el) => countObserver.observe(el));
+
+    /* ---------- Judul yang terisi warna kata demi kata ---------- */
+    root.querySelectorAll('[data-fill]').forEach((heading) => {
+        const words = [...heading.querySelectorAll('.lp-fill-word')];
+        scrollTasks.push(() => {
+            const rect = heading.getBoundingClientRect();
+            const viewport = window.innerHeight;
+            const progress = reduceMotion ? 1 : clamp((viewport * 0.9 - rect.top) / (rect.height + viewport * 0.45));
+            const lit = Math.round(progress * words.length);
+            words.forEach((word, index) => word.classList.toggle('is-on', index < lit));
+        });
+    });
+
+    /* ---------- Garis alur yang terisi ---------- */
+    root.querySelectorAll('[data-steps]').forEach((list) => {
+        const steps = [...list.querySelectorAll('.lp-step')];
+        scrollTasks.push(() => {
+            const rect = list.getBoundingClientRect();
+            const viewport = window.innerHeight;
+            const progress = reduceMotion ? 1 : clamp((viewport * 0.75 - rect.top) / (rect.height * 0.9));
+            list.style.setProperty('--lp-steps', progress.toFixed(3));
+            steps.forEach((step, index) => step.classList.toggle('is-done', progress >= (steps.length === 1 ? 0 : index / (steps.length - 1)) - 0.02));
+        });
+    });
+
+    /* ---------- Parallax hero & kemiringan cincin kartu ---------- */
+    const hero = root.querySelector('[data-hero]');
+    const stage = root.querySelector('[data-ring]');
+    if (hero && finePointer && !reduceMotion) {
+        const layers = [...hero.querySelectorAll('[data-depth]')];
+        hero.addEventListener('pointermove', (event) => {
+            const rect = hero.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width;
+            const y = (event.clientY - rect.top) / rect.height;
+            hero.style.setProperty('--lp-mx', x.toFixed(3));
+            hero.style.setProperty('--lp-my', y.toFixed(3));
+            layers.forEach((layer) => {
+                const depth = Number(layer.dataset.depth) || 0;
+                layer.style.transform = `translate3d(${((x - 0.5) * depth).toFixed(1)}px, ${((y - 0.5) * depth * 0.6).toFixed(1)}px, 0)`;
+            });
+            stage?.style.setProperty('--lp-tilt-x', `${(-4 + (y - 0.5) * -10).toFixed(2)}deg`);
+            stage?.style.setProperty('--lp-tilt-z', `${((x - 0.5) * 4).toFixed(2)}deg`);
+        });
+        hero.addEventListener('pointerleave', () => {
+            layers.forEach((layer) => { layer.style.transform = ''; });
+            stage?.style.setProperty('--lp-tilt-x', '-4deg');
+            stage?.style.setProperty('--lp-tilt-z', '0deg');
+        });
+    }
+
+    // Saat hero sudah tidak terlihat, putaran cincin & awan dihentikan agar hemat baterai.
+    if (hero) {
+        new IntersectionObserver(([entry]) => {
+            hero.style.setProperty('--lp-play', entry.isIntersecting ? 'running' : 'paused');
+            hero.querySelectorAll('.lp-ring, .lp-cloud-layer').forEach((el) => {
+                el.style.animationPlayState = entry.isIntersecting ? '' : 'paused';
+            });
+        }).observe(hero);
+    }
+
+    /* ---------- Kartu miring, spotlight, tombol magnetik ---------- */
+    if (finePointer && !reduceMotion) {
+        root.querySelectorAll('[data-tilt]').forEach((card) => {
+            card.addEventListener('pointermove', (event) => {
+                const rect = card.getBoundingClientRect();
+                const x = (event.clientX - rect.left) / rect.width - 0.5;
+                const y = (event.clientY - rect.top) / rect.height - 0.5;
+                card.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`);
+                card.style.setProperty('--ry', `${(x * 9).toFixed(2)}deg`);
+            });
+            card.addEventListener('pointerleave', () => {
+                card.style.setProperty('--rx', '0deg');
+                card.style.setProperty('--ry', '0deg');
+            });
+        });
+
+        root.querySelectorAll('[data-magnetic]').forEach((button) => {
+            button.addEventListener('pointermove', (event) => {
+                const rect = button.getBoundingClientRect();
+                const x = event.clientX - rect.left - rect.width / 2;
+                const y = event.clientY - rect.top - rect.height / 2;
+                button.style.transform = `translate(${(x * 0.18).toFixed(1)}px, ${(y * 0.28).toFixed(1)}px)`;
+            });
+            button.addEventListener('pointerleave', () => { button.style.transform = ''; });
+        });
+    }
+
+    root.querySelectorAll('.lp-spot').forEach((card) => {
+        card.addEventListener('pointermove', (event) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--sx', `${event.clientX - rect.left}px`);
+            card.style.setProperty('--sy', `${event.clientY - rect.top}px`);
+        });
+    });
+
+    /* ---------- Tab peran (siswa / Guru BK) ---------- */
+    root.querySelectorAll('[data-tabs]').forEach((tabs) => {
+        const buttons = [...tabs.querySelectorAll('[role="tab"]')];
+        const select = (index, focus = false) => {
+            tabs.dataset.active = String(index);
+            buttons.forEach((button, i) => {
+                const active = i === index;
+                button.setAttribute('aria-selected', String(active));
+                button.tabIndex = active ? 0 : -1;
+                document.getElementById(button.getAttribute('aria-controls'))?.classList.toggle('is-active', active);
+            });
+            if (focus) buttons[index].focus();
+        };
+        buttons.forEach((button, index) => {
+            button.addEventListener('click', () => select(index));
+            button.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    select((index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length, true);
+                }
+            });
+        });
+    });
+
+    /* ---------- FAQ ---------- */
+    root.querySelectorAll('[data-faq]').forEach((item) => {
+        const button = item.querySelector('button');
+        button?.addEventListener('click', () => {
+            const open = !item.classList.contains('is-open');
+            item.classList.toggle('is-open', open);
+            button.setAttribute('aria-expanded', String(open));
+        });
+    });
+
+    runScrollTasks();
+})();
+
+
+/* --- auth.js --- */
+// Interaksi halaman masuk & daftar: maskot "Awan", validasi langsung, dan umpan balik formulir.
+(() => {
+    const root = document.querySelector('[data-auth]');
+    if (!root) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mascot = root.querySelector('[data-mascot]');
+    const eyes = mascot?.querySelector('.au-eyes');
+    const pupils = mascot ? [...mascot.querySelectorAll('.au-pupil')] : [];
+    const bubble = root.querySelector('[data-mascot-bubble]');
+    const card = root.querySelector('.au-card');
+    const isRegister = !!root.querySelector('[data-progress]');
+
+    let baseState = mascot?.dataset.state ?? 'idle';
+    let lockedUntil = 0;
+    const setState = (state, holdMs = 0) => {
+        if (!mascot) return;
+        if (Date.now() < lockedUntil && holdMs === 0) return;
+        mascot.dataset.state = state;
+        if (holdMs) {
+            lockedUntil = Date.now() + holdMs;
+            setTimeout(() => { lockedUntil = 0; mascot.dataset.state = currentFieldState(); }, holdMs);
+        }
+    };
+
+    const say = (text) => {
+        if (!bubble) return;
+        bubble.textContent = text;
+        bubble.classList.remove('is-showing');
+        void bubble.offsetWidth; // mulai ulang animasi
+        bubble.classList.add('is-showing');
+    };
+
+    /* ---------- Arah pandangan ---------- */
+    const look = (dx, dy) => {
+        if (!eyes) return;
+        const x = Math.max(-1, Math.min(1, dx));
+        const y = Math.max(-1, Math.min(1, dy));
+        eyes.style.transform = `translate(${(x * 5).toFixed(2)}px, ${(y * 4).toFixed(2)}px)`;
+        pupils.forEach((pupil) => { pupil.style.transform = `translate(${(x * 2.5).toFixed(2)}px, ${(y * 2).toFixed(2)}px)`; });
+    };
+
+    let frame = 0;
+    if (mascot && !reduceMotion) {
+        window.addEventListener('pointermove', (event) => {
+            if (frame || document.activeElement?.matches?.('[data-watch]')) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                const rect = mascot.getBoundingClientRect();
+                look((event.clientX - (rect.left + rect.width / 2)) / (window.innerWidth / 2), (event.clientY - (rect.top + rect.height / 2)) / (window.innerHeight / 2));
+            });
+        }, { passive: true });
+    }
+
+    // Saat mengetik, mata mengikuti panjang teks (seolah membaca).
+    const followTyping = (input) => {
+        if (!mascot) return;
+        const mascotRect = mascot.getBoundingClientRect();
+        const inputRect = input.getBoundingClientRect();
+        const progress = Math.min(1, (input.value.length || 0) / 28);
+        const targetX = inputRect.left + inputRect.width * (0.15 + progress * 0.7);
+        look((targetX - (mascotRect.left + mascotRect.width / 2)) / (window.innerWidth / 2) * 1.6, 0.8);
+    };
+
+    /* ---------- Status maskot sesuai kolom aktif ---------- */
+    const currentFieldState = () => {
+        const active = document.activeElement;
+        if (!active?.matches?.('[data-watch]')) return baseState === 'happy' ? 'idle' : baseState;
+        if (active.dataset.watch === 'shy') return active.type === 'text' ? 'peek' : 'shy';
+
+        return 'look';
+    };
+
+    root.querySelectorAll('[data-watch]').forEach((input) => {
+        input.addEventListener('focus', () => {
+            setState(currentFieldState());
+            if (input.dataset.watch === 'look') followTyping(input);
+        });
+        input.addEventListener('input', () => { if (input.dataset.watch === 'look') followTyping(input); });
+        input.addEventListener('blur', () => setTimeout(() => setState(currentFieldState()), 0));
+    });
+
+    // Tombol tampilkan/sembunyikan kata sandi: maskot mengintip.
+    root.querySelectorAll('[data-toggle-password]').forEach((button) => {
+        button.addEventListener('click', () => setTimeout(() => {
+            const input = document.getElementById(button.dataset.togglePassword);
+            if (!mascot || !input) return;
+            const visible = input.type === 'text';
+            setState(visible ? 'peek' : (document.activeElement === input ? 'shy' : currentFieldState()));
+            if (visible) say('Aku tidak mengintip… sedikit saja 🙈');
+        }, 0));
+    });
+
+    /* ---------- Caps Lock ---------- */
+    const capsHints = [...root.querySelectorAll('[data-caps]')];
+    root.querySelectorAll('input[type="password"]').forEach((input) => {
+        ['keydown', 'keyup'].forEach((type) => input.addEventListener(type, (event) => {
+            const on = typeof event.getModifierState === 'function' && event.getModifierState('CapsLock');
+            capsHints.forEach((hint) => { hint.hidden = !on; });
+        }));
+    });
+
+    /* ---------- Masukan khusus pendaftaran ---------- */
+    root.querySelectorAll('[data-digits]').forEach((input) => {
+        input.addEventListener('input', () => {
+            const clean = input.value.replace(/\D/g, '');
+            if (clean !== input.value) input.value = clean;
+        });
+    });
+    root.querySelectorAll('[data-uppercase]').forEach((input) => {
+        input.addEventListener('input', () => {
+            const { selectionStart, selectionEnd } = input;
+            input.value = input.value.toUpperCase();
+            input.setSelectionRange(selectionStart, selectionEnd);
+        });
+    });
+
+    const emailInput = root.querySelector('[data-email]');
+    const validIcon = root.querySelector('[data-valid-icon]');
+    const checkEmail = () => validIcon?.classList.toggle('is-on', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailInput?.value ?? ''));
+    emailInput?.addEventListener('input', checkEmail);
+
+    let greetTimer = 0;
+    root.querySelector('[data-greet]')?.addEventListener('input', (event) => {
+        clearTimeout(greetTimer);
+        greetTimer = setTimeout(() => {
+            const first = event.target.value.trim().split(/\s+/)[0];
+            if (first && first.length >= 2) say(`Halo, ${first.charAt(0).toUpperCase()}${first.slice(1)}! 👋`);
+        }, 700);
+    });
+
+    // Kekuatan kata sandi
+    const passwordInput = root.querySelector('[data-strength-source]');
+    const confirmInput = root.querySelector('[data-confirm-source]');
+    const strength = root.querySelector('[data-strength]');
+    const strengthLabel = root.querySelector('[data-strength-label]');
+    const match = root.querySelector('[data-match]');
+    const levels = ['Belum diisi', 'Lemah', 'Cukup', 'Baik', 'Kuat'];
+    const updateStrength = () => {
+        if (!passwordInput || !strength) return;
+        const value = passwordInput.value;
+        let score = 0;
+        if (value.length >= 8) score++;
+        if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score++;
+        if (/\d/.test(value)) score++;
+        if (/[^A-Za-z0-9]/.test(value) || value.length >= 12) score++;
+        const level = value ? Math.max(1, score) : 0;
+        if (level) strength.dataset.level = String(level); else delete strength.dataset.level;
+        strengthLabel.textContent = value && value.length < 8 ? 'Terlalu pendek' : levels[level];
+    };
+    const updateMatch = () => {
+        if (!match || !confirmInput) return;
+        const value = confirmInput.value;
+        match.classList.remove('is-ok', 'is-bad');
+        if (!value) { match.textContent = ''; return; }
+        const ok = value === passwordInput.value;
+        match.textContent = ok ? '✓ Kata sandi cocok' : 'Belum cocok dengan kata sandi';
+        match.classList.add(ok ? 'is-ok' : 'is-bad');
+    };
+    passwordInput?.addEventListener('input', () => { updateStrength(); updateMatch(); });
+    confirmInput?.addEventListener('input', updateMatch);
+
+    // Progres kelengkapan
+    const tracked = [...root.querySelectorAll('[data-track]')];
+    const progressBar = root.querySelector('[data-progress-bar]');
+    const progressLabel = root.querySelector('[data-progress-label]');
+    let celebrated = false;
+    const updateProgress = () => {
+        if (!tracked.length) return;
+        const filled = tracked.filter((input) => {
+            if (input === confirmInput) return input.value !== '' && input.value === passwordInput?.value;
+            if (input === emailInput) return validIcon?.classList.contains('is-on');
+            if (input === passwordInput) return input.value.length >= 8;
+
+            return input.value.trim() !== '';
+        }).length;
+        progressBar?.style.setProperty('--p', (filled / tracked.length).toFixed(3));
+        if (progressLabel) progressLabel.textContent = `${filled} dari ${tracked.length}`;
+        if (filled === tracked.length && !celebrated) {
+            celebrated = true;
+            setState('happy', 1800);
+            say('Data lengkap! Tinggal daftar 🎉');
+        }
+        if (filled < tracked.length) celebrated = false;
+    };
+    tracked.forEach((input) => input.addEventListener('input', updateProgress));
+
+    /* ---------- Kirim formulir & galat ---------- */
+    root.querySelectorAll('[data-auth-form]').forEach((form) => {
+        form.addEventListener('submit', () => {
+            requestAnimationFrame(() => {
+                form.querySelector('[data-submit]')?.classList.add('is-loading');
+            });
+            setState('happy', 4000);
+            say('Sebentar ya… ✨');
+        });
+    });
+
+    if (root.querySelector('[data-auth-error]')) {
+        card?.classList.add('is-shaking');
+        card?.addEventListener('animationend', () => card.classList.remove('is-shaking'), { once: true });
+        setState('sad', 2600);
+        setTimeout(() => say('Ups, coba periksa lagi ya 🙏'), 500);
+    } else {
+        setTimeout(() => say(isRegister ? 'Yuk, isi datamu dulu ✨' : 'Hai! Senang kamu datang 👋'), 1200);
+        if (baseState === 'happy') setTimeout(() => { baseState = 'idle'; setState(currentFieldState()); }, 4000);
+    }
+
+    // Kolom dengan autofocus sudah aktif sebelum skrip ini berjalan, jadi event "focus"-nya terlewat.
+    const autofocused = document.activeElement;
+    if (autofocused?.matches?.('[data-watch]') && !root.querySelector('[data-auth-error]')) {
+        setState(currentFieldState());
+        if (autofocused.dataset.watch === 'look') followTyping(autofocused);
+    }
+
+    // Data lama (old input) setelah validasi gagal: perbarui indikator.
+    checkEmail();
+    updateStrength();
+    updateMatch();
+    updateProgress();
+})();
+
+
+/* --- presence.js --- */
+// Status online Guru BK otomatis: selama halaman Ruang BK terbuka dan sedang dilihat,
+// browser mengirim sinyal "masih di sini" setiap 45 detik. Bila tab ditutup/disembunyikan,
+// sinyal berhenti dan server menandai offline setelah ±2 menit.
+(() => {
+    const url = document.body.dataset.presenceUrl;
+    if (!url) return;
+
+    const token = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+    const INTERVAL = 45_000;
+    let timer = 0;
+    let lastSent = Date.now(); // pemuatan halaman sendiri sudah tercatat oleh server
+
+    const ping = () => {
+        lastSent = Date.now();
+        fetch(url, {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+            credentials: 'same-origin',
+            keepalive: true,
+        }).catch(() => { /* jaringan putus: coba lagi pada interval berikutnya */ });
+    };
+
+    const start = () => {
+        clearInterval(timer);
+        timer = setInterval(ping, INTERVAL);
+    };
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            if (Date.now() - lastSent > INTERVAL / 2) ping();
+            start();
+        } else {
+            clearInterval(timer);
+        }
+    });
+
+    if (document.visibilityState === 'visible') start();
+})();
 
 
 })();

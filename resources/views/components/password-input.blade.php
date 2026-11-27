@@ -1,3 +1,4 @@
+{{-- Komponen <x-password-input>: kolom kata sandi dengan tombol tampilkan/sembunyikan. --}}
 @props(['id' => 'password', 'name' => 'password', 'autocomplete' => 'current-password', 'placeholder' => 'Masukkan kata sandi', 'minlength' => null])
 <div class="relative">
     <x-icon name="lock" class="field-icon" />

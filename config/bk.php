@@ -7,6 +7,15 @@ return [
         'password' => env('BK_TEACHER_PASSWORD'),
     ],
 
+    // Identitas sekolah pada kop surat (alamat & telepon hanya dicetak bila diisi di .env).
+    'school' => [
+        'name' => env('BK_SCHOOL_NAME', 'SMK Wikrama Bogor'),
+        'unit' => 'Layanan Bimbingan dan Konseling',
+        'address' => env('BK_SCHOOL_ADDRESS'),
+        'phone' => env('BK_SCHOOL_PHONE'),
+        'city' => env('BK_SCHOOL_CITY', 'Bogor'),
+    ],
+
     // Durasi satu sesi konsultasi (menit).
     'slot_minutes' => 30,
 

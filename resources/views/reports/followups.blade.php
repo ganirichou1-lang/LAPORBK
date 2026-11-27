@@ -1,6 +1,7 @@
+{{-- Linimasa tindak lanjut laporan, surat panggilan, dan selesaikan laporan. --}}
 @php($isTeacher = auth()->user()->isGuruBk())
 <x-layouts.app title="Linimasa tindak lanjut" :nav="$isTeacher ? 'cases' : 'home'">
-    <x-page-header title="Linimasa tindak lanjut" subtitle="Pendampingan yang berkesinambungan" :back="route('reports.show', $report)" />
+    <x-page-header title="Linimasa tindak lanjut" subtitle="Pendampingan yang berkesinambungan" :back="route('reports.show', ['report' => $report, 'detail' => 1])" />
 
     <div class="card card-pad flex items-center gap-3.5">
         <x-avatar :name="$report->siswa?->nama_siswa ?? '?'" size="lg" />
@@ -87,4 +88,93 @@
             </form>
         </details>
     @endif
+
+    @can('manage', $report)
+        <section class="card card-pad mt-4" aria-labelledby="surat-title">
+            <div class="flex items-baseline justify-between gap-3">
+                <h2 id="surat-title" class="section-title">Surat panggilan orang tua</h2>
+                <span class="text-xs font-semibold text-ink-500">{{ $report->suratPanggilan->count() }} surat</span>
+            </div>
+
+            @foreach ($report->suratPanggilan as $letter)
+                <div class="mt-3 flex items-center gap-3 rounded-xl border border-line bg-surface/60 p-3">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-rose-50 text-rose-600"><x-icon name="file-text" class="size-5" /></span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-[13px] font-semibold text-ink-900">{{ $letter->nomor_surat }}</p>
+                        <p class="truncate text-xs text-ink-500">{{ $letter->sapaan() }} · {{ $letter->waktu_pertemuan->translatedFormat('D, j M Y · H.i') }}</p>
+                    </div>
+                    <a href="{{ route('reports.letters.pdf', [$report, $letter]) }}" class="btn-soft btn-sm"><x-icon name="download" class="size-4" />PDF</a>
+                </div>
+            @endforeach
+
+            @if ($report->status_kasus !== \App\Enums\StatusKasus::Selesai)
+                <details class="mt-3 rounded-xl bg-surface" @if ($errors->hasAny(['nama_orang_tua', 'hubungan', 'tanggal', 'jam', 'tempat', 'keperluan'])) open @endif>
+                    <summary class="flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-[13px] font-semibold text-brand-700">
+                        Buat surat panggilan <x-icon name="chevron-down" class="size-4" />
+                    </summary>
+                    <form method="POST" action="{{ route('reports.letters.store', $report) }}" class="grid gap-3 px-3.5 pb-3.5 sm:grid-cols-2" novalidate>
+                        @csrf
+                        <div>
+                            <label for="nama_orang_tua" class="label">Nama orang tua/wali</label>
+                            <input id="nama_orang_tua" name="nama_orang_tua" value="{{ old('nama_orang_tua') }}" maxlength="100" required class="input @error('nama_orang_tua') input-error @enderror">
+                            <x-field-error name="nama_orang_tua" />
+                        </div>
+                        <div>
+                            <label for="hubungan" class="label">Hubungan</label>
+                            <select id="hubungan" name="hubungan" class="input @error('hubungan') input-error @enderror">
+                                @foreach (['Ayah', 'Ibu', 'Wali'] as $relation)
+                                    <option value="{{ $relation }}" @selected(old('hubungan') === $relation)>{{ $relation }}</option>
+                                @endforeach
+                            </select>
+                            <x-field-error name="hubungan" />
+                        </div>
+                        <div>
+                            <label for="tanggal" class="label">Tanggal pertemuan</label>
+                            <input id="tanggal" type="date" name="tanggal" min="{{ now()->toDateString() }}" value="{{ old('tanggal', now()->addDays(2)->toDateString()) }}" required class="input @error('tanggal') input-error @enderror">
+                            <x-field-error name="tanggal" />
+                        </div>
+                        <div>
+                            <label for="jam" class="label">Jam</label>
+                            <input id="jam" type="time" name="jam" value="{{ old('jam', '09:00') }}" required class="input @error('jam') input-error @enderror">
+                            <x-field-error name="jam" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="tempat" class="label">Tempat</label>
+                            <input id="tempat" name="tempat" value="{{ old('tempat', 'Ruang BK '.config('bk.school.name')) }}" maxlength="150" required class="input @error('tempat') input-error @enderror">
+                            <x-field-error name="tempat" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="keperluan" class="label">Keperluan</label>
+                            <textarea id="keperluan" name="keperluan" rows="3" maxlength="1000" required placeholder="Contoh: membicarakan perkembangan sikap dan kehadiran siswa di sekolah" class="input @error('keperluan') input-error @enderror">{{ old('keperluan') }}</textarea>
+                            <x-field-error name="keperluan" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="btn-primary btn-block">Buat surat & catat sebagai tindak lanjut</button>
+                        </div>
+                    </form>
+                </details>
+            @endif
+        </section>
+
+        @if ($report->status_kasus === \App\Enums\StatusKasus::Selesai)
+            <a href="{{ route('reports.result', $report) }}" class="btn-outline btn-block mt-4 min-h-12"><x-icon name="check-circle" class="size-4.5" />Lihat hasil laporan</a>
+        @else
+            <section class="card card-pad mt-4" aria-labelledby="selesai-title">
+                <h2 id="selesai-title" class="section-title">Selesaikan laporan</h2>
+                <p class="muted mt-1">Tulis kesimpulan akhir. Laporan akan berstatus Selesai dan hasilnya dapat dilihat siswa terkait.</p>
+                <form method="POST" action="{{ route('reports.complete', $report) }}" class="mt-3 space-y-3" novalidate>
+                    @csrf @method('PATCH')
+                    <label for="kesimpulan_laporan" class="sr-only">Kesimpulan</label>
+                    <textarea id="kesimpulan_laporan" name="kesimpulan_laporan" rows="4" required maxlength="2000"
+                              placeholder="Ringkasan akhir penanganan laporan ini."
+                              class="input @error('kesimpulan_laporan') input-error @enderror">{{ old('kesimpulan_laporan') }}</textarea>
+                    <x-field-error name="kesimpulan_laporan" />
+                    <button type="submit" class="btn-primary btn-block">Selesaikan laporan</button>
+                </form>
+            </section>
+        @endif
+        @can('edit', $report)
+            <a href="{{ route('reports.show', ['report' => $report, 'detail' => 1]) }}" class="btn-secondary btn-block mt-3">Ubah detail laporan</a>
+        @endcan
+    @endcan
 </x-layouts.app>

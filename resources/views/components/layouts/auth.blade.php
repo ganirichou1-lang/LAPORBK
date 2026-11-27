@@ -1,3 +1,4 @@
+{{-- Layout sederhana untuk halaman lupa/atur ulang kata sandi. --}}
 @props(['title' => 'Masuk', 'wide' => false])
 <!DOCTYPE html>
 <html lang="id">

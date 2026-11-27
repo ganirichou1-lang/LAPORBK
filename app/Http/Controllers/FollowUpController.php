@@ -12,8 +12,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
+/**
+ * Linimasa tindak lanjut sebuah laporan: lihat, tambah tindakan, dan catat hasil.
+ */
 class FollowUpController extends Controller
 {
+    /** Linimasa tindak lanjut sebuah laporan. */
     public function index(LaporanBk $report): View
     {
         Gate::authorize('view', $report);
@@ -29,6 +33,7 @@ class FollowUpController extends Controller
         ]);
     }
 
+    /** Menambah tindakan baru. */
     public function store(StoreFollowUpRequest $request, LaporanBk $report, CaseService $cases): RedirectResponse
     {
         Gate::authorize('manage', $report);
@@ -38,6 +43,7 @@ class FollowUpController extends Controller
         return redirect()->route('reports.followups.index', $report)->with('status', 'Tindakan baru ditambahkan ke linimasa.');
     }
 
+    /** Mencatat hasil sebuah tindakan. */
     public function update(UpdateFollowUpRequest $request, LaporanBk $report, TindakLanjut $followUp, CaseService $cases): RedirectResponse
     {
         Gate::authorize('manage', $report);

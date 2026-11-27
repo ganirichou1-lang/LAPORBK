@@ -1,17 +1,43 @@
+{{-- Daftar jadwal konsultasi milik siswa (filter, cari, urutkan). --}}
 @php
     $filters = ['' => 'Semua'] + collect(\App\Enums\StatusKonsultasi::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all();
 @endphp
 <x-layouts.app title="Jadwal konsultasi" nav="schedule">
     <x-page-header title="Jadwal konsultasi" subtitle="Pantau setiap langkah ceritamu">
         <x-slot:actions>
+            <a href="{{ route('results.index') }}" class="btn-secondary btn-sm"><x-icon name="check-circle" class="size-4" />Hasil</a>
             <a href="{{ route('consultations.create') }}" class="btn-primary btn-sm"><x-icon name="plus" class="size-4" />Ajukan</a>
         </x-slot:actions>
     </x-page-header>
 
+    <form method="GET" action="{{ route('consultations.index') }}" class="card mb-4 grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_11rem_auto] sm:items-end" role="search">
+        @if ($filter)
+            <input type="hidden" name="status" value="{{ $filter->value }}">
+        @endif
+        <div>
+            <label class="label" for="q">Cari jadwal</label>
+            <input id="q" name="q" type="search" class="input" value="{{ $search }}" placeholder="Topik atau nama Guru BK">
+        </div>
+        <div>
+            <label class="label" for="sort">Urutkan</label>
+            <select id="sort" name="sort" class="input">
+                @foreach ($sorts as $value => $label)
+                    <option value="{{ $value }}" @selected($sort === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="flex gap-2">
+            <button type="submit" class="btn-primary" data-keep-enabled>Terapkan</button>
+            @if ($search !== '' || $sort !== 'prioritas')
+                <a href="{{ route('consultations.index', array_filter(['status' => $filter?->value])) }}" class="btn-secondary">Reset</a>
+            @endif
+        </div>
+    </form>
+
     <nav class="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" aria-label="Saring status">
         @foreach ($filters as $value => $label)
             @php($active = ($filter?->value ?? '') === (string) $value)
-            <a href="{{ $value !== '' ? route('consultations.index', ['status' => $value]) : route('consultations.index') }}"
+            <a href="{{ route('consultations.index', array_filter(['status' => $value, 'q' => $search, 'sort' => $sort !== 'prioritas' ? $sort : null])) }}"
                @if ($active) aria-current="true" @endif
                class="inline-flex min-h-9 shrink-0 items-center rounded-full border px-4 text-[13px] font-semibold transition {{ $active ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-ink-600 hover:border-brand-300' }}">{{ $label }}</a>
         @endforeach
@@ -61,10 +87,14 @@
             </div>
         </article>
     @empty
-        <x-empty-state icon="calendar" :title="$filter ? 'Tidak ada konsultasi '.strtolower($filter->label()) : 'Belum ada jadwal konsultasi'"
+        @if ($search !== '')
+            <x-empty-state icon="calendar" title="Jadwal tidak ditemukan" :text="'Tidak ada konsultasi yang cocok dengan “'.$search.'”. Coba kata kunci lain.'" />
+        @else
+        <x-empty-state icon="calendar" :title="$filter ?'Tidak ada konsultasi '.strtolower($filter->label()) : 'Belum ada jadwal konsultasi'"
                        text="Mulai dengan satu langkah kecil: ceritakan apa yang sedang kamu rasakan.">
             <a href="{{ route('consultations.create') }}" class="btn-primary"><x-icon name="plus" class="size-4" />Ajukan konsultasi</a>
         </x-empty-state>
+        @endif
     @endforelse
 
     <div class="mt-5">{{ $consultations->links() }}</div>

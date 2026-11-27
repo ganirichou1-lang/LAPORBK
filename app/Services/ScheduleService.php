@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\StatusKonsultasi;
+use App\Models\JadwalBlokir;
 use App\Models\Konsultasi;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -14,11 +15,13 @@ use Illuminate\Validation\ValidationException;
  */
 class ScheduleService
 {
+    /** Durasi satu sesi konsultasi (menit). */
     public function durationMinutes(): int
     {
         return (int) config('bk.slot_minutes', 30);
     }
 
+    /** Tanggal termasuk hari sekolah. */
     public function isWorkingDay(CarbonInterface $date): bool
     {
         return in_array($date->dayOfWeekIso, (array) config('bk.working_days', [1, 2, 3, 4, 5]), true);
@@ -34,16 +37,18 @@ class ScheduleService
         $day = CarbonImmutable::parse($date->format('Y-m-d'))->startOfDay();
         $workingDay = $this->isWorkingDay($day);
         $bookings = $this->bookingsOn($teacherId, $day, $ignoreConsultationId);
+        $blocks = $this->blocksOn($teacherId, $day);
         $duration = $this->durationMinutes();
 
-        return collect((array) config('bk.slots', []))->map(function (string $time) use ($day, $workingDay, $bookings, $duration): array {
+        return collect((array) config('bk.slots', []))->map(function (string $time) use ($day, $workingDay, $bookings, $blocks, $duration): array {
             $start = CarbonImmutable::parse($day->format('Y-m-d').' '.$time);
             $taken = $bookings->contains(fn (CarbonInterface $b) => abs($b->diffInMinutes($start, false)) < $duration);
+            $blocked = $blocks->contains(fn (JadwalBlokir $block) => $block->overlaps($start, $duration));
 
             return [
                 'time' => $time,
                 'label' => $start->format('H.i').'–'.$start->addMinutes($duration)->format('H.i'),
-                'available' => $workingDay && ! $taken && $start->isFuture(),
+                'available' => $workingDay && ! $taken && ! $blocked && $start->isFuture(),
             ];
         });
     }
@@ -76,6 +81,12 @@ class ScheduleService
 
         if (! $at->isFuture()) {
             $this->fail('jam', 'Jam yang dipilih sudah lewat.');
+        }
+
+        $block = $this->blockingFor($teacherId, $at);
+
+        if ($block) {
+            $this->fail('jam', 'Guru BK tidak menerima konsultasi pada waktu tersebut ('.$block->alasan.'). Pilih jam atau tanggal lain.');
         }
 
         $this->assertNoConflict($teacherId, $at, $ignoreConsultationId);
@@ -121,6 +132,23 @@ class ScheduleService
             ->all();
     }
 
+    /**
+     * Blokir jadwal Guru BK pada satu tanggal.
+     *
+     * @return Collection<int, JadwalBlokir>
+     */
+    public function blocksOn(int $teacherId, CarbonInterface $day): Collection
+    {
+        return JadwalBlokir::query()->untukGuru($teacherId)->pada($day)->orderBy('jam_mulai')->get();
+    }
+
+    /** Blokir yang bertabrakan dengan sesi yang mulai pada $at, bila ada. */
+    public function blockingFor(int $teacherId, CarbonInterface $at): ?JadwalBlokir
+    {
+        return $this->blocksOn($teacherId, $at)
+            ->first(fn (JadwalBlokir $block) => $block->overlaps($at, $this->durationMinutes()));
+    }
+
     /** @return Collection<int, CarbonImmutable> */
     private function bookingsOn(int $teacherId, CarbonImmutable $day, ?int $ignoreConsultationId): Collection
     {
@@ -133,6 +161,7 @@ class ScheduleService
             ->map(fn ($value) => CarbonImmutable::parse($value));
     }
 
+    /** Melempar galat validasi untuk kolom tertentu. */
     private function fail(string $field, string $message): never
     {
         throw ValidationException::withMessages([$field => $message]);

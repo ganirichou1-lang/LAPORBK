@@ -12,13 +12,22 @@ use App\Models\Pesan;
 use App\Models\Siswa;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Logika konsultasi, chat, dan pembuatan laporan.
+ */
 class CounselingService
 {
-    public function __construct(private readonly ScheduleService $schedule) {}
+    /** Dependensi: jadwal, notifikasi, dan lampiran. */
+    public function __construct(
+        private readonly ScheduleService $schedule,
+        private readonly NotifikasiService $notifier,
+        private readonly LampiranService $attachments,
+    ) {}
 
     /* ------------------------------ Konsultasi ------------------------------ */
 
@@ -38,7 +47,7 @@ class CounselingService
             $this->schedule->assertBookable((int) $data['id_guru_bk'], $schedule);
         }
 
-        return Konsultasi::create([
+        $consultation = Konsultasi::create([
             'nis' => $student->nis,
             'id_guru_bk' => $data['id_guru_bk'],
             'topik_konsultasi' => $data['topik_konsultasi'],
@@ -47,6 +56,10 @@ class CounselingService
             'status_konsultasi' => StatusKonsultasi::Menunggu,
             'metode' => $data['metode'],
         ]);
+
+        $this->notifier->consultationRequested($consultation);
+
+        return $consultation;
     }
 
     /**
@@ -80,15 +93,23 @@ class CounselingService
             $this->schedule->assertNoConflict((int) $consultation->id_guru_bk, $schedule, $consultation->id_konsultasi);
         }
 
+        $statusChanged = $consultation->status_konsultasi !== $newStatus;
+
         $consultation->update([
             'status_konsultasi' => $newStatus,
             'jadwal_konsultasi' => $schedule,
         ]);
+
+        if ($statusChanged || $scheduleChanged) {
+            $this->notifier->consultationUpdated($consultation, rescheduled: ! $statusChanged && $scheduleChanged);
+        }
     }
 
+    /** Siswa membatalkan pengajuan; Guru BK diberi tahu. */
     public function cancelByStudent(Konsultasi $consultation): void
     {
         $consultation->update(['status_konsultasi' => StatusKonsultasi::Dibatalkan]);
+        $this->notifier->consultationRequested($consultation, cancelled: true);
     }
 
     /**
@@ -98,7 +119,7 @@ class CounselingService
      */
     public function completeConsultation(Konsultasi $consultation, array $data): HasilKonsultasi
     {
-        return DB::transaction(function () use ($consultation, $data): HasilKonsultasi {
+        $result = DB::transaction(function () use ($consultation, $data): HasilKonsultasi {
             $evaluation = ! empty($data['tanggal_evaluasi'])
                 ? CarbonImmutable::parse($data['tanggal_evaluasi'])
                 : now()->addDays((int) config('bk.default_evaluation_days', 7))->toImmutable();
@@ -117,10 +138,15 @@ class CounselingService
 
             return $result;
         });
+
+        $this->notifier->consultationUpdated($consultation);
+
+        return $result;
     }
 
     /* --------------------------------- Pesan --------------------------------- */
 
+    /** Menyimpan pesan chat (ditolak bila percakapan sudah ditutup). */
     public function sendMessage(User $user, Konsultasi $consultation, string $message): Pesan
     {
         if ($consultation->isClosed()) {
@@ -154,6 +180,7 @@ class CounselingService
         return $consultation->pesan()->where('id_pesan', '>', $afterId)->orderBy('id_pesan')->get();
     }
 
+    /** Nilai kolom pengirim: "siswa" atau "guru_bk". */
     public function senderOf(User $user): string
     {
         return $user->isGuruBk() ? 'guru_bk' : 'siswa';
@@ -162,7 +189,9 @@ class CounselingService
     /* -------------------------------- Laporan -------------------------------- */
 
     /**
-     * @param  array{id_guru_bk?: int, nis?: int, isi_laporan: string, category_ids: list<int>, catatan_spesifik?: ?string}  $data
+     * Laporan, kategori, dan lampiran bukti disimpan dalam satu transaksi.
+     *
+     * @param  array{id_guru_bk?: int, nis?: int, isi_laporan: string, category_ids: list<int>, catatan_spesifik?: ?string, lampiran?: array<int, UploadedFile>}  $data
      */
     public function createReport(User $user, array $data): LaporanBk
     {
@@ -181,7 +210,7 @@ class CounselingService
             $source = SumberLaporan::GuruBk;
         }
 
-        return DB::transaction(function () use ($student, $teacherId, $source, $data): LaporanBk {
+        $report = DB::transaction(function () use ($user, $student, $teacherId, $source, $data): LaporanBk {
             $report = LaporanBk::create([
                 'nis' => $student->nis,
                 'id_guru_bk' => $teacherId,
@@ -198,7 +227,13 @@ class CounselingService
                 ]);
             }
 
+            $this->attachments->store($report, $data['lampiran'] ?? [], $user);
+
             return $report;
         });
+
+        $this->notifier->reportCreated($report);
+
+        return $report;
     }
 }

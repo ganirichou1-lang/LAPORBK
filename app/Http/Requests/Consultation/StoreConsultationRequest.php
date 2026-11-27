@@ -6,8 +6,12 @@ use App\Enums\MetodeKonsultasi;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Validasi pengajuan konsultasi oleh siswa.
+ */
 class StoreConsultationRequest extends FormRequest
 {
+    /** Siapa yang boleh mengirim formulir ini. */
     public function authorize(): bool
     {
         return $this->user()?->isSiswa() === true;
@@ -21,6 +25,7 @@ class StoreConsultationRequest extends FormRequest
         }
     }
 
+    /** Aturan validasi setiap kolom formulir. */
     public function rules(): array
     {
         return [
@@ -33,6 +38,7 @@ class StoreConsultationRequest extends FormRequest
         ];
     }
 
+    /** Pesan galat validasi berbahasa Indonesia. */
     public function messages(): array
     {
         return [

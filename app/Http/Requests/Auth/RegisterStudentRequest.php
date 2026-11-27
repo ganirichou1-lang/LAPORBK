@@ -5,13 +5,18 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
+/**
+ * Validasi formulir pendaftaran akun siswa.
+ */
 class RegisterStudentRequest extends FormRequest
 {
+    /** Siapa yang boleh mengirim formulir ini. */
     public function authorize(): bool
     {
         return true;
     }
 
+    /** Merapikan masukan (trim, huruf besar/kecil) sebelum divalidasi. */
     protected function prepareForValidation(): void
     {
         $this->merge([
@@ -21,6 +26,7 @@ class RegisterStudentRequest extends FormRequest
         ]);
     }
 
+    /** Aturan validasi setiap kolom formulir. */
     public function rules(): array
     {
         return [
@@ -32,6 +38,7 @@ class RegisterStudentRequest extends FormRequest
         ];
     }
 
+    /** Pesan galat validasi berbahasa Indonesia. */
     public function messages(): array
     {
         return [

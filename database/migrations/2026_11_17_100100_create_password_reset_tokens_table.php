@@ -4,8 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi: membuat tabel password_reset_tokens.
+ */
 return new class extends Migration
 {
+    /** Menjalankan migrasi (membuat/mengubah tabel). */
     public function up(): void
     {
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -15,6 +19,7 @@ return new class extends Migration
         });
     }
 
+    /** Membatalkan migrasi (mengembalikan seperti semula). */
     public function down(): void
     {
         Schema::dropIfExists('password_reset_tokens');

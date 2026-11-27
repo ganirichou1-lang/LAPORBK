@@ -24,6 +24,7 @@ use RuntimeException;
  */
 class DemoSeeder extends Seeder
 {
+    /** Mengisi data demo (dilarang di production). */
     public function run(): void
     {
         if (app()->environment('production')) {
@@ -43,6 +44,7 @@ class DemoSeeder extends Seeder
         });
     }
 
+    /** Akun & profil Guru BK demo. */
     private function teacher(): GuruBk
     {
         $user = User::updateOrCreate(
@@ -56,6 +58,7 @@ class DemoSeeder extends Seeder
         );
     }
 
+    /** Akun & data satu siswa demo. */
     private function student(int $nis, string $name, string $rombel, string $email): Siswa
     {
         $user = User::updateOrCreate(
@@ -69,6 +72,7 @@ class DemoSeeder extends Seeder
         );
     }
 
+    /** Contoh konsultasi, hasil, dan percakapan. */
     private function consultations(GuruBk $teacher, Siswa $richou, Siswa $nandio): void
     {
         $today = now()->startOfDay();
@@ -91,7 +95,7 @@ class DemoSeeder extends Seeder
 
         $done = $make($richou, 'Mengatur waktu belajar', StatusKonsultasi::Selesai, $today->copy()->subDays(7)->setTime(11, 0));
         HasilKonsultasi::firstOrCreate(['id_konsultasi' => $done->id_konsultasi], [
-            'rangkuman_masalah' => "Raka merasa cemas menjelang ujian karena khawatir nilainya menurun. Kecemasan memengaruhi waktu tidur dan konsentrasi saat belajar.",
+            'rangkuman_masalah' => 'Raka merasa cemas menjelang ujian karena khawatir nilainya menurun. Kecemasan memengaruhi waktu tidur dan konsentrasi saat belajar.',
             'saran_solusi' => "Susun 2 target belajar kecil setiap hari\nLatihan napas 4-4-6 saat mulai cemas\nJauhkan gawai 30 menit sebelum tidur",
             'tanggal_selesai' => now()->subDays(7),
             'tanggal_evaluasi' => now()->addDays(7)->toDateString(),
@@ -116,6 +120,7 @@ class DemoSeeder extends Seeder
         }
     }
 
+    /** Contoh laporan beserta kategori & tindak lanjut. */
     private function reports(GuruBk $teacher, Siswa $richou, Siswa $nandio, Siswa $iqbal): void
     {
         $category = fn (string $name) => KategoriMasalah::where('nama_kategori', $name)->value('id_kategori');

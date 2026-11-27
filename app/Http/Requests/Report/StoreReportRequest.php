@@ -2,10 +2,15 @@
 
 namespace App\Http\Requests\Report;
 
+use App\Services\LampiranService;
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Validasi pembuatan laporan oleh siswa atau Guru BK, termasuk lampiran.
+ */
 class StoreReportRequest extends FormRequest
 {
+    /** Siapa yang boleh mengirim formulir ini. */
     public function authorize(): bool
     {
         $user = $this->user();
@@ -14,6 +19,7 @@ class StoreReportRequest extends FormRequest
             || ($user?->isGuruBk() && $user->guruBk !== null);
     }
 
+    /** Aturan validasi setiap kolom formulir. */
     public function rules(): array
     {
         $reporterRules = $this->user()->isSiswa()
@@ -25,9 +31,12 @@ class StoreReportRequest extends FormRequest
             'category_ids' => ['required', 'array', 'min:1'],
             'category_ids.*' => ['required', 'integer', 'distinct', 'exists:tb_kategori_masalah,id_kategori'],
             'catatan_spesifik' => ['nullable', 'string', 'max:2000'],
+            'lampiran' => ['nullable', 'array', 'max:'.LampiranService::MAX_FILES],
+            'lampiran.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ];
     }
 
+    /** Pesan galat validasi berbahasa Indonesia. */
     public function messages(): array
     {
         return [
@@ -39,6 +48,9 @@ class StoreReportRequest extends FormRequest
             'category_ids.required' => 'Pilih minimal satu kategori laporan.',
             'category_ids.min' => 'Pilih minimal satu kategori laporan.',
             'category_ids.*.exists' => 'Salah satu kategori yang dipilih tidak valid.',
+            'lampiran.max' => 'Maksimal '.LampiranService::MAX_FILES.' lampiran.',
+            'lampiran.*.mimes' => 'Lampiran harus berupa gambar JPG/PNG atau PDF.',
+            'lampiran.*.max' => 'Ukuran setiap lampiran maksimal 5 MB.',
         ];
     }
 }

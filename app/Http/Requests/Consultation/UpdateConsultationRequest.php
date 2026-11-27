@@ -6,13 +6,18 @@ use App\Enums\StatusKonsultasi;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Validasi perubahan status/jadwal konsultasi oleh Guru BK.
+ */
 class UpdateConsultationRequest extends FormRequest
 {
+    /** Siapa yang boleh mengirim formulir ini. */
     public function authorize(): bool
     {
         return $this->user()?->isGuruBk() === true;
     }
 
+    /** Merapikan masukan (trim, huruf besar/kecil) sebelum divalidasi. */
     protected function prepareForValidation(): void
     {
         if ($this->filled('tanggal') && $this->filled('jam') && ! $this->filled('jadwal_konsultasi')) {
@@ -20,6 +25,7 @@ class UpdateConsultationRequest extends FormRequest
         }
     }
 
+    /** Aturan validasi setiap kolom formulir. */
     public function rules(): array
     {
         return [
@@ -30,6 +36,7 @@ class UpdateConsultationRequest extends FormRequest
         ];
     }
 
+    /** Pesan galat validasi berbahasa Indonesia. */
     public function messages(): array
     {
         return [

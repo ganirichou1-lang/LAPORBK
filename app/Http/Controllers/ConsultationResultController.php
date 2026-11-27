@@ -10,8 +10,12 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * Hasil satu sesi konsultasi: lihat, tulis (Guru BK), dan unduh catatan.
+ */
 class ConsultationResultController extends Controller
 {
+    /** Menampilkan hasil konsultasi. */
     public function show(Konsultasi $consultation): View
     {
         Gate::authorize('view', $consultation);
@@ -21,6 +25,7 @@ class ConsultationResultController extends Controller
         return view('consultations.result', ['consultation' => $consultation]);
     }
 
+    /** Formulir penulisan hasil (Guru BK). */
     public function create(Konsultasi $consultation): View
     {
         Gate::authorize('writeResult', $consultation);
@@ -30,6 +35,7 @@ class ConsultationResultController extends Controller
         return view('consultations.result-form', ['consultation' => $consultation]);
     }
 
+    /** Menyimpan hasil & menandai konsultasi selesai. */
     public function store(StoreConsultationResultRequest $request, Konsultasi $consultation, CounselingService $service): RedirectResponse
     {
         Gate::authorize('writeResult', $consultation);
@@ -40,6 +46,7 @@ class ConsultationResultController extends Controller
             ->with('status', 'Hasil konsultasi tersimpan dan sesi ditandai selesai.');
     }
 
+    /** Mengunduh catatan konsultasi sebagai file .txt. */
     public function download(Konsultasi $consultation): StreamedResponse
     {
         Gate::authorize('view', $consultation);

@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Models\Konsultasi;
-use App\Models\KategoriMasalah;
 use App\Models\LaporanBk;
 use App\Policies\KonsultasiPolicy;
 use App\Policies\LaporanBkPolicy;
@@ -16,13 +15,18 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
+/**
+ * Pendaftaran Policy, Gate, view composer, dan pembatas laju (rate limiter).
+ */
 class AppServiceProvider extends ServiceProvider
 {
+    /** Pendaftaran layanan ke container (belum ada). */
     public function register(): void
     {
         //
     }
 
+    /** Mendaftarkan Policy, Gate, composer navigasi, dan batas laju login & pesan. */
     public function boot(): void
     {
         Gate::policy(Konsultasi::class, KonsultasiPolicy::class);
@@ -30,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manageCategories', function ($user): bool {
             return $user->isGuruBk();
         });
+        Gate::define('manageMasterData', fn ($user): bool => $user->isGuruBk() && $user->guruBk !== null);
 
         View::composer('components.layouts.app', NavigationComposer::class);
 

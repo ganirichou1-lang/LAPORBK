@@ -1,3 +1,4 @@
+{{-- Formulir Guru BK menulis hasil konsultasi. --}}
 <x-layouts.app title="Tulis hasil konsultasi" nav="schedule">
     <x-page-header title="Hasil konsultasi" subtitle="Menandai sesi ini selesai" :back="route('consultations.show', $consultation)" />
 

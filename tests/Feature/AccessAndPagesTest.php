@@ -80,19 +80,6 @@ class AccessAndPagesTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
-    public function test_teacher_can_toggle_online_status_and_students_cannot(): void
-    {
-        $this->actingAs($this->teacherUser)
-            ->patch(route('profile.presence'), ['status_online' => 'online'])
-            ->assertRedirect();
-
-        $this->assertTrue($this->teacher->fresh()->isOnline());
-
-        $this->actingAs($this->studentUser)
-            ->patch(route('profile.presence'), ['status_online' => 'online'])
-            ->assertForbidden();
-    }
-
     public function test_user_can_change_password_and_student_copy_stays_in_sync(): void
     {
         $this->actingAs($this->studentUser)

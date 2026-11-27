@@ -6,13 +6,24 @@ use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\ConsultationResultController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FollowUpController;
+use App\Http\Controllers\HasilKonsultasiController;
+use App\Http\Controllers\JadwalBlokirController;
+use App\Http\Controllers\LampiranController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StudentCaseBookController;
+use App\Http\Controllers\StudentImportController;
+use App\Http\Controllers\StudentMasterController;
+use App\Http\Controllers\SuratPanggilanController;
+use App\Http\Controllers\TeacherMasterController;
+use App\Http\Controllers\TindakLanjutController;
+use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('welcome');
+Route::get('/', WelcomeController::class)->name('welcome');
 
 /*
 |--------------------------------------------------------------------------
@@ -42,16 +53,27 @@ Route::middleware('auth')->group(function (): void {
     // Profil dapat dibuka walau akun belum tertaut ke data siswa / Guru BK.
     Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
     Route::patch('/profil/kata-sandi', [ProfileController::class, 'updatePassword'])->name('profile.password');
-    Route::patch('/profil/status-online', [ProfileController::class, 'updatePresence'])
-        ->middleware('role:guru_bk')->name('profile.presence');
+    // Sinyal kehadiran Guru BK (status online otomatis)
+    Route::post('/kehadiran', [ProfileController::class, 'heartbeat'])
+        ->middleware(['role:guru_bk', 'throttle:20,1'])->name('presence.heartbeat');
 
     Route::middleware('profile')->group(function (): void {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::get('/pesan', [MessageController::class, 'index'])->name('messages.index');
 
+        // Notifikasi (lonceng)
+        Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::post('/notifikasi/{notification}', [NotificationController::class, 'open'])->whereUuid('notification')->name('notifications.open');
+
         // Jadwal & konsultasi
         Route::get('/jadwal', [ConsultationController::class, 'index'])->name('consultations.index');
         Route::get('/jadwal/slot', [ConsultationController::class, 'slots'])->name('consultations.slots');
+
+        Route::middleware('role:guru_bk')->group(function (): void {
+            Route::post('/jadwal/blokir', [JadwalBlokirController::class, 'store'])->name('schedule.blocks.store');
+            Route::delete('/jadwal/blokir/{block}', [JadwalBlokirController::class, 'destroy'])->whereNumber('block')->name('schedule.blocks.destroy');
+        });
 
         Route::middleware('role:siswa')->group(function (): void {
             Route::get('/jadwal/ajukan', [ConsultationController::class, 'create'])->name('consultations.create');
@@ -79,15 +101,38 @@ Route::middleware('auth')->group(function (): void {
             });
         });
 
+        // Rekap hasil konsultasi (siswa: miliknya sendiri, Guru BK: semua sesinya)
+        Route::get('/hasil-konsultasi', [HasilKonsultasiController::class, 'index'])->name('results.index');
+        Route::get('/hasil-konsultasi/ekspor/pdf', [HasilKonsultasiController::class, 'exportPdf'])
+            ->middleware('role:guru_bk')->name('results.export.pdf');
+
+        // Agenda tindak lanjut lintas kasus (Guru BK)
+        Route::middleware('role:guru_bk')->prefix('agenda-tindak-lanjut')->name('followups.agenda')->group(function (): void {
+            Route::get('/', [TindakLanjutController::class, 'index']);
+            Route::get('/ekspor/excel', [TindakLanjutController::class, 'exportExcel'])->name('.export');
+            Route::patch('/{followUp}', [TindakLanjutController::class, 'recordResult'])->whereNumber('followUp')->name('.update');
+        });
+
         // Laporan / kasus BK
         Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
 
         Route::prefix('laporan/{report}')->whereNumber('report')->group(function (): void {
             Route::get('/', [ReportController::class, 'show'])->name('reports.show');
             Route::get('/tindak-lanjut', [FollowUpController::class, 'index'])->name('reports.followups.index');
+            Route::get('/hasil', [ReportController::class, 'result'])->name('reports.result');
+
+            // Lampiran bukti
+            Route::post('/lampiran', [LampiranController::class, 'store'])->name('reports.attachments.store');
+            Route::get('/lampiran/{attachment}', [LampiranController::class, 'show'])->whereNumber('attachment')->name('reports.attachments.show');
+            Route::delete('/lampiran/{attachment}', [LampiranController::class, 'destroy'])->whereNumber('attachment')->name('reports.attachments.destroy');
 
             Route::middleware('role:guru_bk')->group(function (): void {
                 Route::patch('/', [ReportController::class, 'update'])->name('reports.update');
+                Route::patch('/proses', [ReportController::class, 'process'])->name('reports.process');
+                Route::post('/surat-panggilan', [SuratPanggilanController::class, 'store'])->name('reports.letters.store');
+                Route::get('/surat-panggilan/{letter}/pdf', [SuratPanggilanController::class, 'pdf'])
+                    ->whereNumber('letter')->name('reports.letters.pdf');
+                Route::patch('/selesai', [ReportController::class, 'complete'])->name('reports.complete');
                 Route::post('/tindak-lanjut', [FollowUpController::class, 'store'])->name('reports.followups.store');
                 Route::patch('/tindak-lanjut/{followUp}', [FollowUpController::class, 'update'])
                     ->whereNumber('followUp')->name('reports.followups.update');
@@ -106,6 +151,25 @@ Route::middleware('auth')->group(function (): void {
                     'update' => 'categories.update',
                     'destroy' => 'categories.destroy',
                 ]);
+
+            Route::resource('master/siswa', StudentMasterController::class)
+                ->only(['index', 'store', 'update', 'destroy'])
+                ->parameters(['siswa' => 'student'])
+                ->names('students');
+
+            Route::get('master/siswa/impor/template', [StudentImportController::class, 'template'])->name('students.import.template');
+            Route::post('master/siswa/impor', [StudentImportController::class, 'store'])->name('students.import');
+
+            Route::prefix('master/siswa/{student}')->whereNumber('student')->name('students.casebook')->group(function (): void {
+                Route::get('/buku-kasus', [StudentCaseBookController::class, 'show']);
+                Route::get('/buku-kasus/pdf', [StudentCaseBookController::class, 'pdf'])->name('.pdf');
+                Route::patch('/buku-kasus/catatan', [StudentCaseBookController::class, 'updateNote'])->name('.note');
+            });
+
+            Route::resource('master/guru-bk', TeacherMasterController::class)
+                ->only(['index', 'store', 'update', 'destroy'])
+                ->parameters(['guru-bk' => 'teacher'])
+                ->names('teachers');
         });
     });
 });

@@ -4,8 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi: menambah tanggal evaluasi pada tabel tb_hasil_konsultasi.
+ */
 return new class extends Migration
 {
+    /** Menjalankan migrasi (membuat/mengubah tabel). */
     public function up(): void
     {
         Schema::table('tb_hasil_konsultasi', function (Blueprint $table) {
@@ -13,6 +17,7 @@ return new class extends Migration
         });
     }
 
+    /** Membatalkan migrasi (mengembalikan seperti semula). */
     public function down(): void
     {
         Schema::table('tb_hasil_konsultasi', function (Blueprint $table) {

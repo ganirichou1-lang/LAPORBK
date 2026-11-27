@@ -78,7 +78,7 @@ if (root) {
         root.querySelector('[data-next]').disabled = view >= new Date(max.getFullYear(), max.getMonth(), 1);
     };
 
-    const renderSlots = (slots) => {
+    const renderSlots = (slots, blocked = []) => {
         slotBox.replaceChildren();
 
         slots.forEach((slot) => {
@@ -97,10 +97,12 @@ if (root) {
             slotBox.appendChild(button);
         });
 
+        const blockedNote = blocked.length ? ` Guru BK tidak tersedia: ${blocked.join('; ')}.` : '';
+
         if (!slots.some((s) => s.available)) {
-            slotHint.textContent = 'Semua jam pada tanggal ini sudah terisi. Coba tanggal lain.';
+            slotHint.textContent = (blocked.length ? 'Tidak ada jam tersedia pada tanggal ini.' : 'Semua jam pada tanggal ini sudah terisi. Coba tanggal lain.') + blockedNote;
         } else {
-            slotHint.textContent = 'Pilih jam yang masih tersedia.';
+            slotHint.textContent = 'Pilih jam yang masih tersedia.' + blockedNote;
         }
     };
 
@@ -134,7 +136,8 @@ if (root) {
 
             if (!response.ok) throw new Error('gagal');
 
-            renderSlots((await response.json()).slots);
+            const payload = await response.json();
+            renderSlots(payload.slots, payload.blocked ?? []);
         } catch (error) {
             slotBox.replaceChildren();
             slotHint.textContent = 'Jam tidak dapat dimuat. Periksa koneksi lalu pilih ulang tanggal.';

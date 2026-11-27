@@ -1,3 +1,4 @@
+{{-- Halaman lupa kata sandi: kirim tautan atur ulang ke email. --}}
 <x-layouts.auth title="Lupa kata sandi">
     <x-logo :href="route('welcome')" class="self-start" />
 

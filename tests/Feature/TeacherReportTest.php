@@ -55,6 +55,10 @@ class TeacherReportTest extends TestCase
 
         $this->actingAs($this->teacherUser)
             ->get(route('reports.show', $report))
+            ->assertRedirect(route('reports.followups.index', $report));
+
+        $this->actingAs($this->teacherUser)
+            ->get(route('reports.show', ['report' => $report, 'detail' => 1]))
             ->assertOk()
             ->assertSee('Laporan Guru BK')
             ->assertSee('Perlu ditindaklanjuti secara rahasia.');

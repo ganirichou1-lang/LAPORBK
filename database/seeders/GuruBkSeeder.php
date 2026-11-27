@@ -10,6 +10,9 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Membuat akun Guru BK awal dari pengaturan .env (BK_TEACHER_*).
+ */
 class GuruBkSeeder extends Seeder
 {
     /**

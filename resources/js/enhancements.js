@@ -61,6 +61,22 @@ document.addEventListener('change', (event) => {
     if (toggle) toggle.form?.requestSubmit();
 });
 
+// Dropdown ringan (details[data-dropdown]): tutup saat klik di luar atau menekan Escape.
+document.addEventListener('click', (event) => {
+    document.querySelectorAll('details[data-dropdown][open]').forEach((menu) => {
+        if (!menu.contains(event.target)) menu.removeAttribute('open');
+    });
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+
+    document.querySelectorAll('details[data-dropdown][open]').forEach((menu) => {
+        menu.removeAttribute('open');
+        menu.querySelector('summary')?.focus();
+    });
+});
+
 // Penghitung "n dipilih" pada kelompok chip kategori.
 const refreshChipCount = (group) => {
     const counter = group.querySelector('[data-chip-count]');

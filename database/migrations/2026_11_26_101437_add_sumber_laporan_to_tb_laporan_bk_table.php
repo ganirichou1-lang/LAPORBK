@@ -4,6 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Migrasi: menambah sumber laporan pada tabel tb_laporan_bk.
+ */
 return new class extends Migration
 {
     /**

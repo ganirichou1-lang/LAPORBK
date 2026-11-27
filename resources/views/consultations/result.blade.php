@@ -1,3 +1,4 @@
+{{-- Halaman hasil sebuah sesi konsultasi. --}}
 @php($isStudent = auth()->user()->isSiswa())
 <x-layouts.app title="Hasil konsultasi" nav="schedule">
     <x-page-header title="Hasil konsultasi" :subtitle="$isStudent ? 'Catatan untuk langkahmu' : 'Catatan sesi untuk siswa'" :back="route('consultations.show', $consultation)" />

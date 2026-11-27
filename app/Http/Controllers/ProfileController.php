@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\StatusOnline;
 use App\Http\Requests\Profile\UpdatePasswordRequest;
-use App\Http\Requests\Profile\UpdatePresenceRequest;
 use App\Models\LaporanBk;
 use App\Services\ProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
+/**
+ * Halaman profil: data akun, ganti kata sandi, dan sinyal kehadiran Guru BK.
+ */
 class ProfileController extends Controller
 {
+    /** Halaman profil beserta daftar laporan terkait. */
     public function show(Request $request): View
     {
         $user = $request->user()->load(['siswa', 'guruBk']);
@@ -39,6 +42,7 @@ class ProfileController extends Controller
         ]);
     }
 
+    /** Mengganti kata sandi. */
     public function updatePassword(UpdatePasswordRequest $request, ProfileService $profiles): RedirectResponse
     {
         $profiles->changePassword($request->user(), $request->validated('password'));
@@ -46,13 +50,12 @@ class ProfileController extends Controller
         return redirect()->route('profile.show')->with('status', 'Kata sandi berhasil diperbarui.');
     }
 
-    public function updatePresence(UpdatePresenceRequest $request, ProfileService $profiles): RedirectResponse
+    /**
+     * Sinyal "masih membuka website" dari browser Guru BK (setiap 45 detik).
+     * Pencatatan waktunya dilakukan middleware TrackTeacherPresence.
+     */
+    public function heartbeat(): Response
     {
-        $status = StatusOnline::from($request->validated('status_online'));
-        $profiles->setPresence($request->user(), $status);
-
-        return back()->with('status', $status === StatusOnline::Online
-            ? 'Kamu sekarang online dan siap mendampingi.'
-            : 'Status diubah menjadi offline.');
+        return response()->noContent();
     }
 }

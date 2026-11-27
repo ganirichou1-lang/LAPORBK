@@ -7,6 +7,7 @@ use App\Http\Requests\Consultation\SlotsRequest;
 use App\Http\Requests\Consultation\StoreConsultationRequest;
 use App\Http\Requests\Consultation\UpdateConsultationRequest;
 use App\Models\GuruBk;
+use App\Models\JadwalBlokir;
 use App\Models\Konsultasi;
 use App\Services\CounselingService;
 use App\Services\ScheduleService;
@@ -18,8 +19,20 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
+/**
+ * Konsultasi: daftar/jadwal, pengajuan oleh siswa, penjadwalan oleh Guru BK, ruang chat, dan slot jam kosong.
+ */
 class ConsultationController extends Controller
 {
+    /** @var array<string, string> */
+    public const SORTS = [
+        'prioritas' => 'Prioritas status',
+        'jadwal_terdekat' => 'Jadwal terdekat',
+        'jadwal_terjauh' => 'Jadwal terjauh',
+        'pengajuan_terbaru' => 'Pengajuan terbaru',
+    ];
+
+    /** Dependensi: layanan konsultasi & jadwal. */
     public function __construct(
         private readonly CounselingService $counseling,
         private readonly ScheduleService $schedule,
@@ -33,13 +46,14 @@ class ConsultationController extends Controller
             : $this->studentList($request);
     }
 
+    /** Formulir pengajuan konsultasi (siswa). */
     public function create(): View
     {
         Gate::authorize('create', Konsultasi::class);
 
         return view('consultations.create', [
             'teachers' => GuruBk::query()
-                ->orderByRaw("CASE WHEN status_online = 'online' THEN 0 ELSE 1 END")
+                ->onlineDulu()
                 ->orderBy('nama_guru')->get(),
             'minDate' => now()->toDateString(),
             'maxDate' => now()->addDays((int) config('bk.booking_window_days', 45))->toDateString(),
@@ -47,6 +61,7 @@ class ConsultationController extends Controller
         ]);
     }
 
+    /** Menyimpan pengajuan konsultasi siswa. */
     public function store(StoreConsultationRequest $request): RedirectResponse
     {
         Gate::authorize('create', Konsultasi::class);
@@ -73,6 +88,7 @@ class ConsultationController extends Controller
         return view('consultations.show', ['consultation' => $consultation]);
     }
 
+    /** Guru BK menerima, menjadwalkan ulang, atau membatalkan konsultasi. */
     public function update(UpdateConsultationRequest $request, Konsultasi $consultation): RedirectResponse
     {
         Gate::authorize('manage', $consultation);
@@ -89,6 +105,7 @@ class ConsultationController extends Controller
         return back()->with('status', $message);
     }
 
+    /** Siswa membatalkan pengajuannya. */
     public function cancel(Konsultasi $consultation): RedirectResponse
     {
         Gate::authorize('cancel', $consultation);
@@ -103,30 +120,45 @@ class ConsultationController extends Controller
     {
         $date = CarbonImmutable::createFromFormat('Y-m-d', $request->validated('tanggal'))->startOfDay();
 
+        $teacherId = (int) $request->validated('id_guru_bk');
+
         return response()->json([
             'tanggal' => $date->toDateString(),
             'working_day' => $this->schedule->isWorkingDay($date),
-            'slots' => $this->schedule->slotsFor((int) $request->validated('id_guru_bk'), $date)->all(),
+            'slots' => $this->schedule->slotsFor($teacherId, $date)->all(),
+            'blocked' => $this->schedule->blocksOn($teacherId, $date)
+                ->map(fn (JadwalBlokir $block) => $block->rentangLabel().' · '.$block->alasan)
+                ->values()
+                ->all(),
         ]);
     }
 
+    /** Daftar jadwal milik siswa (dengan filter, cari, urutkan). */
     private function studentList(Request $request): View
     {
         $filter = StatusKonsultasi::tryFrom((string) $request->query('status'));
+        $search = trim((string) $request->query('q'));
+        $sort = array_key_exists((string) $request->query('sort'), self::SORTS) ? (string) $request->query('sort') : 'prioritas';
 
         $consultations = Konsultasi::query()
             ->milikSiswa($request->user()->siswa?->nis)
             ->with('guruBk')
             ->when($filter, fn ($q) => $q->where('status_konsultasi', $filter->value))
-            ->orderByRaw("CASE status_konsultasi WHEN 'berlangsung' THEN 0 WHEN 'menunggu' THEN 1 WHEN 'selesai' THEN 2 ELSE 3 END")
-            ->orderByDesc('jadwal_konsultasi')
-            ->orderByDesc('id_konsultasi')
+            ->when($search !== '', fn ($q) => $q->cari($search))
+            ->urutkan($sort)
             ->paginate(10)
             ->withQueryString();
 
-        return view('consultations.index', ['consultations' => $consultations, 'filter' => $filter]);
+        return view('consultations.index', [
+            'consultations' => $consultations,
+            'filter' => $filter,
+            'search' => $search,
+            'sort' => $sort,
+            'sorts' => self::SORTS,
+        ]);
     }
 
+    /** Halaman "Atur jadwal" Guru BK: kalender, slot kosong, antrean, sesi, dan blokir. */
     private function teacherSchedule(Request $request): View
     {
         $teacherId = (int) $request->user()->guruBk->id_guru_bk;
@@ -148,9 +180,17 @@ class ConsultationController extends Controller
             'sessions' => $sessions,
             'pending' => $pending,
             'duration' => $this->schedule->durationMinutes(),
+            'blocks' => JadwalBlokir::query()
+                ->untukGuru($teacherId)
+                ->whereDate('tanggal', '>=', now()->toDateString())
+                ->orderBy('tanggal')
+                ->orderBy('jam_mulai')
+                ->limit(20)
+                ->get(),
         ]);
     }
 
+    /** Memastikan parameter tanggal berformat Y-m-d; jika tidak, memakai hari ini. */
     private function validDate(mixed $value): string
     {
         if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {

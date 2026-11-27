@@ -1,5 +1,10 @@
+{{-- Halaman "Atur jadwal" Guru BK: kalender, slot kosong, blokir jadwal, antrean, sesi. --}}
 <x-layouts.app title="Atur jadwal" nav="schedule" :wide="true">
-    <x-page-header title="Atur jadwal" subtitle="Kelola sesi konsultasi · Guru BK" />
+    <x-page-header title="Atur jadwal" subtitle="Kelola sesi konsultasi · Guru BK">
+        <x-slot:actions>
+            <a href="{{ route('results.index') }}" class="btn-secondary btn-sm"><x-icon name="check-circle" class="size-4" />Rekap hasil</a>
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start">
         {{-- Kalender & slot --}}
@@ -46,6 +51,60 @@
                         <p class="muted">Tidak ada slot kosong pada tanggal ini{{ ! in_array($date->dayOfWeekIso, config('bk.working_days'), true) ? ' (bukan hari sekolah)' : '' }}.</p>
                     @endforelse
                 </div>
+            </section>
+
+            <section class="card card-pad" aria-labelledby="blokir-title">
+                <h2 id="blokir-title" class="section-title">Blokir jadwal</h2>
+                <p class="mt-1 text-xs text-ink-500">Tutup tanggal atau jam saat Anda cuti/rapat. Siswa tidak dapat mengajukan konsultasi pada waktu tersebut.</p>
+
+                @if ($blocks->isNotEmpty())
+                    <ul class="mt-3 space-y-2">
+                        @foreach ($blocks as $block)
+                            <li class="flex items-center gap-3 rounded-xl border border-line bg-surface/60 px-3 py-2.5">
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[13px] font-semibold text-ink-900">{{ $block->tanggal->translatedFormat('D, j M Y') }} · {{ $block->rentangLabel() }}</p>
+                                    <p class="truncate text-xs text-ink-500">{{ $block->alasan }}</p>
+                                </div>
+                                <form method="POST" action="{{ route('schedule.blocks.destroy', $block) }}" data-confirm="Buka kembali jadwal {{ $block->tanggal->translatedFormat('j M') }}?">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="icon-btn size-9" aria-label="Hapus blokir {{ $block->tanggal->translatedFormat('j M') }}"><x-icon name="x" class="size-4" /></button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                <form method="POST" action="{{ route('schedule.blocks.store') }}" class="mt-4 space-y-3" novalidate>
+                    @csrf
+                    <div>
+                        <label for="blokir-tanggal" class="label">Tanggal</label>
+                        <input id="blokir-tanggal" type="date" name="tanggal" min="{{ now()->toDateString() }}" value="{{ old('tanggal', $date->toDateString()) }}" required class="input @error('tanggal') input-error @enderror">
+                        <x-field-error name="tanggal" />
+                    </div>
+                    <label class="flex items-center gap-2 text-[13px] font-medium text-ink-700">
+                        <input type="checkbox" name="seharian" value="1" @checked(old('seharian', true)) class="size-4 rounded border-line text-brand-600"
+                               onchange="document.getElementById('blokir-jam').classList.toggle('hidden', this.checked)">
+                        Seharian penuh
+                    </label>
+                    <div id="blokir-jam" class="grid grid-cols-2 gap-2.5 {{ old('seharian', true) ? 'hidden' : '' }}">
+                        <div>
+                            <label for="blokir-mulai" class="label">Mulai</label>
+                            <input id="blokir-mulai" type="time" name="jam_mulai" value="{{ old('jam_mulai', '08:00') }}" class="input @error('jam_mulai') input-error @enderror">
+                            <x-field-error name="jam_mulai" />
+                        </div>
+                        <div>
+                            <label for="blokir-selesai" class="label">Selesai</label>
+                            <input id="blokir-selesai" type="time" name="jam_selesai" value="{{ old('jam_selesai', '12:00') }}" class="input @error('jam_selesai') input-error @enderror">
+                            <x-field-error name="jam_selesai" />
+                        </div>
+                    </div>
+                    <div>
+                        <label for="blokir-alasan" class="label">Alasan</label>
+                        <input id="blokir-alasan" name="alasan" value="{{ old('alasan') }}" maxlength="150" required placeholder="Contoh: Rapat dinas" class="input @error('alasan') input-error @enderror">
+                        <x-field-error name="alasan" />
+                    </div>
+                    <button type="submit" class="btn-secondary btn-block">Tutup jadwal</button>
+                </form>
             </section>
         </div>
 

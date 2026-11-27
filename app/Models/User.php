@@ -10,6 +10,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
+/**
+ * Tabel users: akun masuk untuk siswa dan Guru BK.
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -19,6 +22,7 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
+    /** Konversi tipe kolom otomatis (tanggal, enum, hash). */
     protected function casts(): array
     {
         return [
@@ -28,21 +32,25 @@ class User extends Authenticatable
         ];
     }
 
+    /** Relasi Eloquent: memiliki satu Siswa (hasOne). */
     public function siswa(): HasOne
     {
         return $this->hasOne(Siswa::class, 'user_id');
     }
 
+    /** Relasi Eloquent: memiliki satu GuruBk (hasOne). */
     public function guruBk(): HasOne
     {
         return $this->hasOne(GuruBk::class, 'user_id');
     }
 
+    /** Akun berperan siswa. */
     public function isSiswa(): bool
     {
         return $this->role === Role::Siswa;
     }
 
+    /** Akun berperan Guru BK. */
     public function isGuruBk(): bool
     {
         return $this->role === Role::GuruBk;

@@ -1,11 +1,13 @@
+{{-- Kotak masuk pesan (daftar percakapan konsultasi). --}}
 @php($isStudent = auth()->user()->isSiswa())
-<x-layouts.app title="Pesan" nav="messages">
+<x-layouts.app title="Pesan" nav="messages" :wide="true" size="full">
     <x-page-header title="Pesan" :subtitle="$isStudent ? 'Percakapan pribadimu dengan Guru BK' : 'Percakapan dengan siswa'" />
 
+    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
     @forelse ($threads as $thread)
         @php($name = $isStudent ? $thread->guruBk?->nama_guru : $thread->siswa?->nama_siswa)
         @php($last = $thread->pesanTerakhir)
-        <a href="{{ route('consultations.show', $thread) }}" class="card card-pad card-link mb-3 flex items-center gap-3.5">
+        <a href="{{ route('consultations.show', $thread) }}" class="card card-pad card-link flex items-center gap-3.5">
             <x-avatar :name="$name ?? '?'" size="lg" />
             <div class="min-w-0 flex-1">
                 <div class="flex items-baseline justify-between gap-2">
@@ -24,11 +26,12 @@
             @endif
         </a>
     @empty
-        <x-empty-state icon="message" title="Belum ada percakapan"
+        <x-empty-state class="md:col-span-2 xl:col-span-3" icon="message" title="Belum ada percakapan"
                        :text="$isStudent ? 'Percakapan dimulai setelah kamu mengajukan konsultasi dan mengirim pesan.' : 'Percakapan akan muncul saat siswa mengirim pesan.'">
             @if ($isStudent)
                 <a href="{{ route('consultations.create') }}" class="btn-primary"><x-icon name="plus" class="size-4" />Ajukan konsultasi</a>
             @endif
         </x-empty-state>
     @endforelse
+    </div>
 </x-layouts.app>

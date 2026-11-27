@@ -9,10 +9,15 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
+/**
+ * Ekspor Excel daftar laporan BK milik seorang Guru BK (Maatwebsite Excel).
+ */
 class CaseReportExport implements FromCollection, ShouldAutoSize, WithHeadings, WithMapping
 {
+    /** Dependensi yang disuntikkan otomatis oleh Laravel. */
     public function __construct(private readonly ?int $teacherId) {}
 
+    /** Data laporan yang diekspor. */
     public function collection(): Collection
     {
         return LaporanBk::query()
@@ -22,6 +27,7 @@ class CaseReportExport implements FromCollection, ShouldAutoSize, WithHeadings, 
             ->get();
     }
 
+    /** Judul kolom Excel. */
     public function headings(): array
     {
         return [
@@ -39,6 +45,7 @@ class CaseReportExport implements FromCollection, ShouldAutoSize, WithHeadings, 
         ];
     }
 
+    /** Isi satu baris Excel untuk satu laporan. */
     public function map($report): array
     {
         return [

@@ -10,14 +10,16 @@ use Illuminate\View\View;
  */
 class NavigationComposer
 {
+    /** Dependensi yang disuntikkan otomatis oleh Laravel. */
     public function __construct(private readonly InboxService $inbox) {}
 
+    /** Mengirim daftar menu & jumlah pesan belum dibaca ke layout. */
     public function compose(View $view): void
     {
         $user = auth()->user();
 
         if (! $user) {
-            $view->with(['navItems' => [], 'unreadCount' => 0]);
+            $view->with(['navItems' => [], 'unreadCount' => 0, 'notificationCount' => 0]);
 
             return;
         }
@@ -43,6 +45,7 @@ class NavigationComposer
         $view->with([
             'navItems' => $items,
             'unreadCount' => $linked ? $this->inbox->unreadCount($user) : 0,
+            'notificationCount' => $user->unreadNotifications()->count(),
         ]);
     }
 }

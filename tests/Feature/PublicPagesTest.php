@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PublicPagesTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_welcome_page_shows_the_school_branding_and_student_registration_link(): void
     {
         $response = $this->withoutVite()->get(route('welcome'));

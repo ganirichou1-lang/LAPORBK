@@ -1,3 +1,4 @@
+{{-- Komponen <x-avatar>: lingkaran inisial nama. --}}
 @props(['name' => '', 'size' => 'md'])
 @php
     $initials = \Illuminate\Support\Str::of($name)->trim()->explode(' ')->filter()->take(2)

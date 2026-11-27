@@ -1,3 +1,4 @@
+{{-- Komponen <x-badge>: lencana status berwarna (menerima enum Badgeable). --}}
 @props(['status' => null, 'tone' => 'neutral', 'label' => null, 'dot' => false])
 @php
     if ($status instanceof \App\Contracts\Badgeable) {

@@ -1,3 +1,4 @@
+{{-- PDF rekap laporan BK (DomPDF). --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>

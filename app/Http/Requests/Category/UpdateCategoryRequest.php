@@ -6,6 +6,9 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Validasi ubah kategori masalah.
+ */
 class UpdateCategoryRequest extends FormRequest
 {
     /**

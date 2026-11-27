@@ -12,6 +12,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
+/**
+ * Pesan chat konsultasi: kotak masuk, kirim pesan, dan ambil pesan baru.
+ */
 class MessageController extends Controller
 {
     /** Tab "Pesan": daftar percakapan. */
@@ -20,6 +23,7 @@ class MessageController extends Controller
         return view('messages.index', ['threads' => $inbox->threadsFor($request->user())]);
     }
 
+    /** Mengirim pesan chat. */
     public function store(StoreMessageRequest $request, Konsultasi $consultation, CounselingService $service): RedirectResponse
     {
         Gate::authorize('view', $consultation);

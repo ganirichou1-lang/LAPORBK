@@ -1,3 +1,4 @@
+{{-- Komponen <x-page-header>: judul halaman, subjudul, tombol kembali, dan aksi. --}}
 @props(['title', 'subtitle' => null, 'back' => null])
 <header class="mb-6 flex items-start gap-3">
     @if ($back)

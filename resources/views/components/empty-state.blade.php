@@ -1,3 +1,4 @@
+{{-- Komponen <x-empty-state>: tampilan saat daftar masih kosong. --}}
 @props(['icon' => 'info', 'title', 'text' => null])
 <div {{ $attributes->class(['card flex flex-col items-center px-6 py-12 text-center']) }}>
     <span class="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-50 to-sage-100 text-brand-600 ring-8 ring-brand-50/60"><x-icon :name="$icon" class="size-6" /></span>

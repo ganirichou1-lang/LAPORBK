@@ -1,3 +1,4 @@
+{{-- Dashboard umum (cadangan). --}}
 @php
     $user = auth()->user();
     $roleLabel = $user->isGuruBk() ? 'Guru BK' : 'Siswa';

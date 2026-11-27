@@ -4,6 +4,9 @@ namespace App\Enums;
 
 use App\Contracts\Badgeable;
 
+/**
+ * Status konsultasi: menunggu, berlangsung, selesai, atau dibatalkan.
+ */
 enum StatusKonsultasi: string implements Badgeable
 {
     case Menunggu = 'menunggu';
@@ -11,6 +14,7 @@ enum StatusKonsultasi: string implements Badgeable
     case Selesai = 'selesai';
     case Dibatalkan = 'dibatalkan';
 
+    /** Teks yang ditampilkan ke pengguna. */
     public function label(): string
     {
         return match ($this) {
@@ -21,6 +25,7 @@ enum StatusKonsultasi: string implements Badgeable
         };
     }
 
+    /** Warna lencana (badge) untuk status ini. */
     public function tone(): string
     {
         return match ($this) {
@@ -43,6 +48,7 @@ enum StatusKonsultasi: string implements Badgeable
         return array_map(fn (self $s) => $s->value, self::aktif());
     }
 
+    /** Konsultasi sudah ditutup (selesai atau dibatalkan). */
     public function isClosed(): bool
     {
         return in_array($this, [self::Selesai, self::Dibatalkan], true);

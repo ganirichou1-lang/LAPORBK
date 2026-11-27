@@ -73,6 +73,7 @@ class CaseManagementTest extends TestCase
     public function test_teacher_updates_case_status_categories_and_note(): void
     {
         $report = $this->makeReport();
+        $report->update(['sumber_laporan' => 'guru_bk']);
         $report->detail()->create(['id_kategori' => $this->akademik->id_kategori]);
 
         $this->actingAs($this->teacherUser)
@@ -150,7 +151,7 @@ class CaseManagementTest extends TestCase
         $report->detail()->create(['id_kategori' => $this->akademik->id_kategori, 'catatan_spesifik' => 'Catatan']);
 
         $this->actingAs($this->teacherUser)->get(route('reports.show', $report))
-            ->assertOk()->assertSee('Detail laporan')->assertSee('Simpan detail laporan');
+            ->assertOk()->assertSee('Detail laporan')->assertSee('Lanjutkan proses')->assertDontSee('Simpan detail laporan');
         $this->actingAs($this->teacherUser)->get(route('reports.followups.index', $report))
             ->assertOk()->assertSee('Tambah tindakan');
         $this->actingAs($this->studentUser)->get(route('reports.show', $report))

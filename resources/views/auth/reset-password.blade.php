@@ -1,3 +1,4 @@
+{{-- Halaman membuat kata sandi baru dari tautan email. --}}
 <x-layouts.auth title="Kata sandi baru">
     <x-logo :href="route('welcome')" class="self-start" />
 

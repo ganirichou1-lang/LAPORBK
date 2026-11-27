@@ -43,6 +43,12 @@ async function build() {
         for (const word of words) {
             candidates.add(word);
         }
+        // Perbaikan: regex di atas menelan class PERTAMA pada atribut class="..."
+        // (mis. class="size-4" terbaca sebagai `="size-4"`). Pecah juga berdasarkan
+        // tanda kutip, =, <, >, { } dan backtick agar setiap class ikut terbaca.
+        for (const word of content.split(/[\s"'`=<>{}]+/)) {
+            if (word) candidates.add(word);
+        }
     }
 
     // Safety list of dynamic & component classes
@@ -98,7 +104,11 @@ async function build() {
         'password-toggle.js',
         'chat.js',
         'schedule-picker.js',
-        'enhancements.js'
+        'enhancements.js',
+        'dashboard-charts.js',
+        'landing.js',
+        'auth.js',
+        'presence.js'
     ];
     let bundledJs = '/* Ruang BK - SMK Wikrama Bogor */\n(() => {\n';
     for (const file of jsFilesToBundle) {
@@ -124,6 +134,15 @@ async function build() {
     fs.mkdirSync(path.resolve(projectDir, 'public/js'), { recursive: true });
     fs.writeFileSync(path.resolve(projectDir, 'public/css/app.css'), compiledCss);
     fs.writeFileSync(path.resolve(projectDir, 'public/js/app.js'), bundledJs);
+
+    // 4b. Library Chart.js (UMD) disalin apa adanya; hanya dimuat oleh dashboard Guru BK.
+    const chartSrc = path.resolve(projectDir, 'node_modules/chart.js/dist/chart.umd.min.js');
+    if (fs.existsSync(chartSrc)) {
+        fs.copyFileSync(chartSrc, path.resolve(buildAssetsDir, 'chart.umd.js'));
+        fs.copyFileSync(chartSrc, path.resolve(projectDir, 'public/js/chart.umd.js'));
+    } else {
+        console.warn('chart.js belum terpasang: jalankan `npm install` agar grafik dashboard tampil.');
+    }
 
     // 5. Write manifest.json
     const manifest = {

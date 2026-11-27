@@ -32,6 +32,7 @@ class InboxService
             ->values();
     }
 
+    /** Jumlah percakapan yang punya pesan belum dibaca. */
     public function unreadCount(User $user): int
     {
         $otherParty = $user->isSiswa() ? 'guru_bk' : 'siswa';

@@ -1,8 +1,11 @@
+{{-- Master kategori masalah: tambah, ubah, hapus. --}}
 <x-layouts.app title="Master Kategori" nav="master" wide>
     <div class="mb-5 flex items-end justify-between gap-3">
         <x-page-header title="Master Kategori" subtitle="Kelola kategori masalah untuk laporan BK." />
         <a href="{{ route('reports.index') }}" class="btn-secondary">Kembali</a>
     </div>
+
+    @include('partials.master-tabs')
 
     <section class="card p-4">
         <form action="{{ route('categories.store') }}" method="POST" class="mb-5 flex flex-col gap-3 sm:flex-row">
@@ -30,7 +33,7 @@
                     <form action="{{ route('categories.destroy', $category) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-danger" @disabled($category->detail_laporan_count > 0)>Hapus</button>
+                        <button type="submit" class="btn-danger-soft" @disabled($category->detail_laporan_count > 0)>Hapus</button>
                     </form>
                 </article>
             @empty

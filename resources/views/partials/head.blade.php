@@ -1,6 +1,7 @@
+{{-- Isi <head> bersama: meta, font, dan aset Vite. --}}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f8f6">
+<meta name="theme-color" content="#f4f6fa">
 <meta name="color-scheme" content="light">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="description" content="Ruang BK SMK Wikrama Bogor — layanan bimbingan dan konseling yang aman dan rahasia.">

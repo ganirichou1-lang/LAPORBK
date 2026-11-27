@@ -6,6 +6,9 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Validasi tambah kategori masalah.
+ */
 class StoreCategoryRequest extends FormRequest
 {
     /**
