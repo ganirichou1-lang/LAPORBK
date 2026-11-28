@@ -115,6 +115,8 @@ class TindakLanjutController extends Controller
     }
 
     /**
+     * Membaca & menormalkan filter dari query string (pencarian, tab, urutan).
+     *
      * @return array{search: string, tab: string, sort: string}
      */
     private function filters(Request $request): array
@@ -130,6 +132,8 @@ class TindakLanjutController extends Controller
     }
 
     /**
+     * Query agenda tindak lanjut milik Guru BK sesuai tab, pencarian, dan urutan.
+     *
      * @param  array{search: string, tab: string, sort: string}  $filters
      * @return Builder<TindakLanjut>
      */

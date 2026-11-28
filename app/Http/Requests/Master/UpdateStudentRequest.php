@@ -48,6 +48,8 @@ class UpdateStudentRequest extends FormRequest
     }
 
     /**
+     * Pesan galat validasi berbahasa Indonesia.
+     *
      * @return array<string, string>
      */
     public function messages(): array

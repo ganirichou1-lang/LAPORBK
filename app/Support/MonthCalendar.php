@@ -19,6 +19,8 @@ final class MonthCalendar
     ) {}
 
     /**
+     * Membuat kalender untuk bulan tertentu, dengan tanggal terpilih dan jumlah penanda per tanggal.
+     *
      * @param  array<string, int>  $marks
      */
     public static function make(CarbonInterface $month, ?CarbonInterface $selected = null, array $marks = []): self
@@ -48,13 +50,19 @@ final class MonthCalendar
         return $this->month->addMonthNoOverflow();
     }
 
-    /** @return list<string> */
+    /**
+     * Label nama hari (mulai Senin).
+     *
+     * @return list<string>
+     */
     public function weekdayLabels(): array
     {
         return ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
     }
 
     /**
+     * Grid kalender per minggu (Senin–Minggu) beserta info tiap tanggal.
+     *
      * @return list<list<array{date: CarbonImmutable, inMonth: bool, isToday: bool, isSelected: bool, count: int}>>
      */
     public function weeks(): array

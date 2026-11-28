@@ -3,6 +3,7 @@
 <x-layouts.app title="Linimasa tindak lanjut" :nav="$isTeacher ? 'cases' : 'home'">
     <x-page-header title="Linimasa tindak lanjut" subtitle="Pendampingan yang berkesinambungan" :back="route('reports.show', ['report' => $report, 'detail' => 1])" />
 
+    {{-- Kartu identitas siswa & status laporan --}}
     <div class="card card-pad flex items-center gap-3.5">
         <x-avatar :name="$report->siswa?->nama_siswa ?? '?'" size="lg" />
         <div class="min-w-0 flex-1">
@@ -12,6 +13,7 @@
         <x-badge :status="$report->status_kasus" />
     </div>
 
+    {{-- Linimasa tindak lanjut --}}
     <div class="mb-3 mt-6 flex items-baseline justify-between">
         <h2 class="section-title">Perjalanan pendampingan</h2>
         <span class="text-[13px] font-medium text-ink-500">{{ $doneCount }} dari {{ $totalCount }} terlaksana</span>
@@ -62,6 +64,7 @@
         </ol>
     @endif
 
+    {{-- Khusus Guru BK: tambah tindakan, surat panggilan, dan selesaikan laporan --}}
     @if ($isTeacher)
         <details class="card mt-6" @if ($errors->has('bentuk_tindakan') || $errors->has('tanggal_tindak_lanjut')) open @endif>
             <summary class="flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-2xl bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700">
@@ -90,6 +93,7 @@
     @endif
 
     @can('manage', $report)
+        {{-- Formulir surat panggilan orang tua --}}
         <section class="card card-pad mt-4" aria-labelledby="surat-title">
             <div class="flex items-baseline justify-between gap-3">
                 <h2 id="surat-title" class="section-title">Surat panggilan orang tua</h2>
@@ -156,6 +160,7 @@
             @endif
         </section>
 
+        {{-- Selesaikan laporan (atau info jika sudah selesai) --}}
         @if ($report->status_kasus === \App\Enums\StatusKasus::Selesai)
             <a href="{{ route('reports.result', $report) }}" class="btn-outline btn-block mt-4 min-h-12"><x-icon name="check-circle" class="size-4.5" />Lihat hasil laporan</a>
         @else

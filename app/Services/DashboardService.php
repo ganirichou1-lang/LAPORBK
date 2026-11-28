@@ -16,7 +16,11 @@ use App\Models\User;
  */
 class DashboardService
 {
-    /** @return array<string, mixed> */
+    /**
+     * Data dashboard untuk siswa.
+     *
+     * @return array<string, mixed>
+     */
     public function forStudent(User $user): array
     {
         $nis = $user->siswa?->nis;
@@ -40,7 +44,11 @@ class DashboardService
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Data dashboard untuk Guru BK.
+     *
+     * @return array<string, mixed>
+     */
     public function forTeacher(User $user): array
     {
         $teacherId = $user->guruBk?->id_guru_bk;

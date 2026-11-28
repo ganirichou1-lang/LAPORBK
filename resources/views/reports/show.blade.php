@@ -35,6 +35,7 @@
                 </div>
             </section>
 
+            {{-- Guru BK: formulir ubah kategori, catatan, dan status --}}
             @if ($isTeacher && $canEdit)
                 <form id="form-detail" method="POST" action="{{ route('reports.update', $report) }}" class="card space-y-6 p-5 sm:p-6" novalidate>
                     @csrf @method('PATCH')
@@ -88,6 +89,7 @@
 
                     <button type="submit" class="btn-primary btn-block min-h-12">Simpan detail laporan</button>
                 </form>
+            {{-- Tampilan baca saja: kategori & catatan --}}
             @else
                 <section class="card p-5 sm:p-6">
                     <div class="grid gap-6 sm:grid-cols-2">

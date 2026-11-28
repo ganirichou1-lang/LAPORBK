@@ -11,7 +11,11 @@ use Illuminate\Support\Collection;
  */
 class InboxService
 {
-    /** @return Collection<int, Konsultasi> */
+    /**
+     * Daftar percakapan pengguna beserta pesan terakhir dan jumlah pesan belum dibaca.
+     *
+     * @return Collection<int, Konsultasi>
+     */
     public function threadsFor(User $user): Collection
     {
         $otherParty = $user->isSiswa() ? 'guru_bk' : 'siswa';

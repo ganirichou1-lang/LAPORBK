@@ -11,10 +11,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesCounselingActors;
 use Tests\TestCase;
 
+/** Test laporan yang dibuat oleh Guru BK. */
 class TeacherReportTest extends TestCase
 {
     use CreatesCounselingActors, RefreshDatabase;
 
+    /** Menyiapkan akun siswa & Guru BK sebelum setiap test. */
     protected function setUp(): void
     {
         parent::setUp();

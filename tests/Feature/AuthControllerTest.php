@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
+/** Test registrasi siswa dan login. */
 class AuthControllerTest extends TestCase
 {
     use RefreshDatabase;

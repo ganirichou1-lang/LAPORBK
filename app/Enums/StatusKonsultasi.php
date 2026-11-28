@@ -42,7 +42,11 @@ enum StatusKonsultasi: string implements Badgeable
         return [self::Menunggu, self::Berlangsung];
     }
 
-    /** @return list<string> */
+    /**
+     * Nilai string dari status yang masih aktif, untuk query whereIn.
+     *
+     * @return list<string>
+     */
     public static function aktifValues(): array
     {
         return array_map(fn (self $s) => $s->value, self::aktif());

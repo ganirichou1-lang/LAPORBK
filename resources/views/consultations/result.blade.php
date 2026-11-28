@@ -3,6 +3,7 @@
 <x-layouts.app title="Hasil konsultasi" nav="schedule">
     <x-page-header title="Hasil konsultasi" :subtitle="$isStudent ? 'Catatan untuk langkahmu' : 'Catatan sesi untuk siswa'" :back="route('consultations.show', $consultation)" />
 
+    {{-- Ringkasan sesi konsultasi --}}
     <section class="card card-pad">
         <div class="flex items-center justify-between gap-3">
             <x-badge :status="$consultation->status_konsultasi" :dot="true" />
@@ -20,6 +21,7 @@
         </div>
     </section>
 
+    {{-- Hasil konsultasi (jika sudah ditulis Guru BK) --}}
     @if ($consultation->hasil)
         @php($hasil = $consultation->hasil)
 
@@ -52,6 +54,7 @@
         <a href="{{ route('consultations.result.download', $consultation) }}" class="btn-primary btn-block mt-5 min-h-12" data-keep-enabled>
             <x-icon name="download" class="size-5" />Unduh catatan konsultasi
         </a>
+    {{-- Hasil belum tersedia --}}
     @else
         <div class="mt-4">
             <x-empty-state icon="clipboard" title="Hasil konsultasi belum tersedia" text="Catatan akan muncul di sini setelah Guru BK menyelesaikan sesi.">

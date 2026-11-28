@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/** Contoh test bawaan Laravel. */
 class ExampleTest extends TestCase
 {
     use RefreshDatabase;

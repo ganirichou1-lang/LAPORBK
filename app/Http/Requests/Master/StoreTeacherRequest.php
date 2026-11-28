@@ -27,6 +27,8 @@ class StoreTeacherRequest extends FormRequest
     }
 
     /**
+     * Aturan validasi setiap kolom formulir.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -39,6 +41,8 @@ class StoreTeacherRequest extends FormRequest
     }
 
     /**
+     * Pesan galat validasi berbahasa Indonesia.
+     *
      * @return array<string, string>
      */
     public function messages(): array

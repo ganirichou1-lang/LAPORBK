@@ -8,6 +8,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use Carbon\Carbon;
 
+/** Helper testing: menyiapkan akun siswa & Guru BK beserta data konsultasi contoh. */
 trait CreatesCounselingActors
 {
     protected User $studentUser;
@@ -16,6 +17,7 @@ trait CreatesCounselingActors
 
     protected GuruBk $teacher;
 
+    /** Membuat akun siswa dan Guru BK utama yang dipakai di setiap test. */
     protected function setUpActors(): void
     {
         $this->withoutVite();
@@ -40,6 +42,7 @@ trait CreatesCounselingActors
         ]);
     }
 
+    /** Membuat akun siswa lain (untuk menguji akses data milik orang lain). */
     protected function otherStudent(int $nis = 654321, string $email = 'lain@example.test'): User
     {
         $user = User::create([
@@ -66,6 +69,7 @@ trait CreatesCounselingActors
         return $date;
     }
 
+    /** Membuat konsultasi contoh; kolom bisa ditimpa lewat $overrides. */
     protected function makeConsultation(array $overrides = []): Konsultasi
     {
         return Konsultasi::create($overrides + [

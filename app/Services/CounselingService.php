@@ -32,6 +32,8 @@ class CounselingService
     /* ------------------------------ Konsultasi ------------------------------ */
 
     /**
+     * Siswa mengajukan konsultasi baru (jadwal dicek dulu agar tidak bentrok).
+     *
      * @param  array{id_guru_bk: int, topik_konsultasi: string, metode: string, jadwal_konsultasi?: ?string}  $data
      */
     public function createConsultation(User $user, array $data): Konsultasi
@@ -63,6 +65,8 @@ class CounselingService
     }
 
     /**
+     * Guru BK mengubah status/jadwal konsultasi (konsultasi yang sudah ditutup tidak bisa dibuka lagi).
+     *
      * @param  array{status_konsultasi: string, jadwal_konsultasi?: ?string}  $data
      */
     public function updateConsultation(Konsultasi $consultation, array $data): void

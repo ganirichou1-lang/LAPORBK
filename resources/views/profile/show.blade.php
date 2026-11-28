@@ -3,7 +3,7 @@
     $siswa = $user->siswa;
     $guru = $user->guruBk;
 @endphp
-<x-layouts.app title="Profil" nav="profile" :wide="true" size="full" :sky="true">
+<x-layouts.app title="Profil" nav="profile" :wide="true" size="full">
     <x-page-header title="Profil" subtitle="Akun dan keamananmu" />
 
     <div class="grid items-start gap-5 lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
@@ -41,6 +41,7 @@
                 @endif
             </section>
 
+            {{-- Peringatan: akun belum tertaut ke data siswa / Guru BK --}}
             @if (($user->isSiswa() && ! $siswa) || ($user->isGuruBk() && ! $guru))
                 <div class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                     <x-icon name="alert" class="mt-0.5 size-5 shrink-0" />
@@ -48,6 +49,7 @@
                 </div>
             @endif
 
+            {{-- Ganti kata sandi --}}
             <section class="card card-pad" aria-labelledby="sandi-title">
                 <h2 id="sandi-title" class="flex items-center gap-2 text-[15px] font-bold text-ink-900"><x-icon name="lock" class="size-4.5 text-brand-600" />Ubah kata sandi</h2>
                 <form method="POST" action="{{ route('profile.password') }}" class="mt-4 space-y-4" novalidate>
@@ -70,6 +72,7 @@
                 </form>
             </section>
 
+            {{-- Tombol keluar --}}
             <form method="POST" action="{{ route('logout') }}" data-allow-resubmit>
                 @csrf
                 <button type="submit" class="btn-danger-soft btn-block min-h-12"><x-icon name="log-out" class="size-5" />Keluar</button>
@@ -180,29 +183,26 @@
                             <p class="muted mt-1 text-xs">Aduan siswa dan laporan yang Anda buat akan muncul di sini.</p>
                         </div>
                     @else
-                        <div class="grid gap-3.5 md:grid-cols-2 2xl:grid-cols-3">
+                        {{-- Daftar laporan: baris panjang ke samping seperti daftar chat WhatsApp. --}}
+                        <div class="card divide-y divide-line/80 overflow-hidden">
                             @foreach ($kasusList as $kasus)
-                                <article class="card card-pad flex flex-col">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div class="min-w-0">
+                                <a href="{{ route('reports.show', $kasus) }}" class="flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-brand-50/60 sm:px-5">
+                                    <x-avatar :name="$kasus->siswa?->nama_siswa ?? 'Siswa'" size="lg" />
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center justify-between gap-2">
                                             <p class="truncate text-sm font-bold text-ink-900">{{ $kasus->siswa?->nama_siswa ?? 'Siswa' }}</p>
-                                            <p class="text-xs text-ink-400">NIS {{ $kasus->nis }} · {{ $kasus->siswa?->rombel }} · {{ $kasus->sumber_laporan->label() }}</p>
+                                            <x-badge :status="$kasus->status_kasus" class="shrink-0" />
                                         </div>
-                                        <x-badge :status="$kasus->status_kasus" />
+                                        <p class="truncate text-xs text-ink-400">NIS {{ $kasus->nis }} · {{ $kasus->siswa?->rombel }} · {{ $kasus->sumber_laporan->label() }}</p>
+                                        <div class="mt-0.5 flex items-center justify-between gap-3">
+                                            <p class="min-w-0 truncate text-[13px] text-ink-600">{{ $kasus->isi_laporan }}</p>
+                                            <span class="flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700">
+                                                <x-icon name="sparkle" class="size-3.5 text-emerald-600" />
+                                                {{ $kasus->tindakLanjut->count() }} Tindak Lanjut
+                                            </span>
+                                        </div>
                                     </div>
-
-                                    <p class="mt-2 line-clamp-2 flex-1 text-xs text-ink-600">{{ $kasus->isi_laporan }}</p>
-
-                                    <div class="mt-3 flex items-center justify-between border-t border-line pt-2 text-xs">
-                                        <span class="flex items-center gap-1 font-semibold text-emerald-700">
-                                            <x-icon name="sparkle" class="size-3.5 text-emerald-600" />
-                                            {{ $kasus->tindakLanjut->count() }} Tindak Lanjut
-                                        </span>
-                                        <a href="{{ route('reports.show', $kasus) }}" class="font-bold text-brand-600 hover:text-brand-800">
-                                            Lihat laporan &rarr;
-                                        </a>
-                                    </div>
-                                </article>
+                                </a>
                             @endforeach
                         </div>
                     @endif

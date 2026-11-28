@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\Notification;
 use Tests\Concerns\CreatesCounselingActors;
 use Tests\TestCase;
 
+/** Test lupa & atur ulang kata sandi. */
 class PasswordResetTest extends TestCase
 {
     use CreatesCounselingActors, RefreshDatabase;
 
+    /** Menyiapkan akun siswa & Guru BK sebelum setiap test. */
     protected function setUp(): void
     {
         parent::setUp();

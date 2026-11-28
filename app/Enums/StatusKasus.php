@@ -36,7 +36,11 @@ enum StatusKasus: string implements Badgeable
         };
     }
 
-    /** @return list<string> */
+    /**
+     * Nilai status yang masih aktif (belum selesai), untuk query whereIn.
+     *
+     * @return list<string>
+     */
     public static function aktifValues(): array
     {
         return [self::Baru->value, self::Dibaca->value, self::Diproses->value];

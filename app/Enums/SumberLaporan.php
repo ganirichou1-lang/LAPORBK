@@ -3,14 +3,22 @@
 namespace App\Enums;
 
 /**
- * Sumber laporan: aduan dari siswa atau laporan yang dibuat Guru BK.
+ * Mewakili asal atau sumber pembuatan laporan.
+ *
+ * Nilai enum disimpan sebagai teks agar mudah digunakan pada database
+ * dan ditampilkan kembali dalam bentuk label yang ramah pengguna.
  */
 enum SumberLaporan: string
 {
+    // Aduan yang dibuat langsung oleh siswa.
     case Siswa = 'siswa';
+
+    // Laporan yang dibuat oleh Guru BK.
     case GuruBk = 'guru_bk';
 
-    /** Teks yang ditampilkan ke pengguna. */
+    /**
+     * Mengembalikan teks sumber laporan yang ditampilkan kepada pengguna.
+     */
     public function label(): string
     {
         return match ($this) {

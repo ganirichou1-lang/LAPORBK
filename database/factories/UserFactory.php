@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
+ * Pabrik data palsu akun pengguna untuk testing & seeder.
+ *
  * @extends Factory<User>
  */
 class UserFactory extends Factory

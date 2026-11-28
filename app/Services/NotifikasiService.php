@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Konsultasi;
+use App\Models\LaporanBk;
+use App\Models\TindakLanjut;
+use App\Models\User;
+use App\Notifications\BkNotification;
+use App\Notifications\LaporanBaruNotification;
+use App\Notifications\PengajuanKonsultasiNotification;
+use App\Notifications\StatusKonsultasiNotification;
+use App\Notifications\StatusLaporanNotification;
+use App\Notifications\TindakLanjutBaruNotification;
+
+/**
+ * Menentukan siapa yang perlu diberi tahu pada setiap peristiwa BK, lalu mengirim notifikasinya.
+ */
+class NotifikasiService
+{
+    /** Laporan baru: beri tahu Guru BK (aduan siswa) atau siswa (laporan Guru BK). */
+    public function reportCreated(LaporanBk $report): void
+    {
+        $report->loadMissing(['siswa.user', 'guruBk.user']);
+
+        $this->send(
+            $report->dibuatGuru() ? $report->siswa?->user : $report->guruBk?->user,
+            new LaporanBaruNotification($report),
+        );
+    }
+
+    /** Status laporan berubah: beri tahu siswa terkait. */
+    public function reportStatusChanged(LaporanBk $report): void
+    {
+        $report->loadMissing(['siswa.user', 'guruBk']);
+
+        $this->send($report->siswa?->user, new StatusLaporanNotification($report));
+    }
+
+    /** Tindak lanjut baru: beri tahu siswa terkait. */
+    public function followUpAdded(TindakLanjut $followUp): void
+    {
+        $followUp->loadMissing('laporan.siswa.user');
+
+        $this->send($followUp->laporan?->siswa?->user, new TindakLanjutBaruNotification($followUp));
+    }
+
+    /** Pengajuan baru/dibatalkan siswa: beri tahu Guru BK. */
+    public function consultationRequested(Konsultasi $consultation, bool $cancelled = false): void
+    {
+        $consultation->loadMissing(['siswa', 'guruBk.user']);
+
+        $this->send($consultation->guruBk?->user, new PengajuanKonsultasiNotification($consultation, $cancelled));
+    }
+
+    /** Konsultasi diterima/dijadwalkan ulang/dibatalkan/selesai: beri tahu siswa. */
+    public function consultationUpdated(Konsultasi $consultation, bool $rescheduled = false): void
+    {
+        $consultation->loadMissing(['siswa.user', 'guruBk']);
+
+        $this->send($consultation->siswa?->user, new StatusKonsultasiNotification($consultation, $rescheduled));
+    }
+
+    /** Mengirim notifikasi bila penerimanya ada. */
+    private function send(?User $recipient, BkNotification $notification): void
+    {
+        $recipient?->notify($notification);
+    }
+}

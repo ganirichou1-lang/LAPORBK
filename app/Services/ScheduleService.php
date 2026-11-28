@@ -149,7 +149,11 @@ class ScheduleService
             ->first(fn (JadwalBlokir $block) => $block->overlaps($at, $this->durationMinutes()));
     }
 
-    /** @return Collection<int, CarbonImmutable> */
+    /**
+     * Jam-jam konsultasi aktif milik Guru BK pada hari tertentu.
+     *
+     * @return Collection<int, CarbonImmutable>
+     */
     private function bookingsOn(int $teacherId, CarbonImmutable $day, ?int $ignoreConsultationId): Collection
     {
         return Konsultasi::query()

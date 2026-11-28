@@ -8,10 +8,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesCounselingActors;
 use Tests\TestCase;
 
+/** Test alur konsultasi: pengajuan, jadwal, status, dan chat. */
 class CounselingWorkflowTest extends TestCase
 {
     use CreatesCounselingActors, RefreshDatabase;
 
+    /** Menyiapkan akun siswa & Guru BK sebelum setiap test. */
     protected function setUp(): void
     {
         parent::setUp();

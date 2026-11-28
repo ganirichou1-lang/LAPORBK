@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 
+/** Contoh unit test bawaan Laravel. */
 class ExampleTest extends TestCase
 {
     /**

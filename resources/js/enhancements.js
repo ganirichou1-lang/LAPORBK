@@ -68,6 +68,7 @@ document.addEventListener('click', (event) => {
     });
 });
 
+// Menekan Escape menutup semua dropdown yang terbuka.
 document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
 
@@ -84,6 +85,7 @@ const refreshChipCount = (group) => {
     if (counter) counter.textContent = `${group.querySelectorAll('input[type="checkbox"]:checked').length} dipilih`;
 };
 
+// Perbarui penghitung setiap kali chip dicentang, dan sekali saat halaman dimuat.
 document.addEventListener('change', (event) => {
     const group = event.target.closest?.('[data-chip-group]');
 

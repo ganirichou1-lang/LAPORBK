@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/** Test halaman publik (tanpa login). */
 class PublicPagesTest extends TestCase
 {
     use RefreshDatabase;

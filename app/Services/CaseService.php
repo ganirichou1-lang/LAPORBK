@@ -53,6 +53,8 @@ class CaseService
     }
 
     /**
+     * Memperbarui detail kasus (kategori, catatan, status, kesimpulan) dalam satu transaksi.
+     *
      * @param  array{status_kasus: string, category_ids: list<int>, catatan_spesifik?: ?string, kesimpulan_laporan?: ?string}  $data
      */
     public function updateCase(LaporanBk $report, array $data): LaporanBk
@@ -91,6 +93,8 @@ class CaseService
     }
 
     /**
+     * Menambah tindak lanjut pada laporan; laporan "baru" otomatis menjadi "diproses".
+     *
      * @param  array{tanggal_tindak_lanjut: string, bentuk_tindakan: string, hasil_tindak_lanjut?: ?string}  $data
      */
     public function addFollowUp(LaporanBk $report, array $data): TindakLanjut

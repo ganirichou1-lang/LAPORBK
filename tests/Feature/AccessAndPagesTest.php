@@ -7,10 +7,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesCounselingActors;
 use Tests\TestCase;
 
+/** Test hak akses halaman, header keamanan, dan ganti kata sandi. */
 class AccessAndPagesTest extends TestCase
 {
     use CreatesCounselingActors, RefreshDatabase;
 
+    /** Menyiapkan akun siswa & Guru BK sebelum setiap test. */
     protected function setUp(): void
     {
         parent::setUp();

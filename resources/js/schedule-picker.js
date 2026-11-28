@@ -2,6 +2,7 @@
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
+// Helper tanggal: tambah nol di depan, Date → "YYYY-MM-DD", dan "YYYY-MM-DD" → Date (waktu lokal).
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parse = (s) => {
@@ -22,15 +23,18 @@ if (root) {
     const slotHint = root.querySelector('[data-slot-hint]');
     const summary = root.querySelector('[data-summary]');
 
+    // Batas tanggal yang boleh dipilih, hari kerja (1=Senin … 7=Minggu), dan bulan yang sedang ditampilkan.
     const min = parse(root.dataset.min);
     const max = parse(root.dataset.max);
     const working = JSON.parse(root.dataset.working || '[1,2,3,4,5]');
     let view = parse(dateInput.value || root.dataset.min);
     view.setDate(1);
 
+    // Nomor hari ISO (Senin = 1) dan pengecekan apakah tanggal bisa dipilih.
     const isoDow = (d) => (d.getDay() === 0 ? 7 : d.getDay());
     const selectable = (d) => d >= min && d <= max && working.includes(isoDow(d));
 
+    // Menampilkan ringkasan tanggal & jam yang dipilih.
     const renderSummary = () => {
         if (!summary) return;
         if (dateInput.value && timeInput.value) {
@@ -41,6 +45,7 @@ if (root) {
         }
     };
 
+    // Menggambar kalender bulan yang sedang ditampilkan (tanggal di luar batas dinonaktifkan).
     const renderCalendar = () => {
         title.textContent = `${MONTHS[view.getMonth()]} ${view.getFullYear()}`;
         grid.replaceChildren();
@@ -78,6 +83,7 @@ if (root) {
         root.querySelector('[data-next]').disabled = view >= new Date(max.getFullYear(), max.getMonth(), 1);
     };
 
+    // Menampilkan tombol slot jam beserta keterangan jam yang diblokir Guru BK.
     const renderSlots = (slots, blocked = []) => {
         slotBox.replaceChildren();
 
@@ -106,6 +112,7 @@ if (root) {
         }
     };
 
+    // Mengambil slot jam dari server untuk Guru BK & tanggal terpilih.
     const loadSlots = async () => {
         timeInput.value = timeInput.value && root.dataset.restoring === '1' ? timeInput.value : '';
         root.dataset.restoring = '0';
@@ -144,6 +151,7 @@ if (root) {
         }
     };
 
+    // Memilih tanggal: jam di-reset, kalender digambar ulang, slot dimuat.
     const selectDate = (date) => {
         dateInput.value = iso(date);
         timeInput.value = '';
@@ -151,6 +159,7 @@ if (root) {
         loadSlots();
     };
 
+    // Tombol bulan sebelumnya / berikutnya.
     root.querySelector('[data-prev]').addEventListener('click', () => {
         view = new Date(view.getFullYear(), view.getMonth() - 1, 1);
         renderCalendar();
@@ -166,6 +175,7 @@ if (root) {
         loadSlots();
     });
 
+    // Mulai: pertahankan jam lama (setelah validasi gagal), lalu gambar kalender & muat slot.
     root.dataset.restoring = timeInput.value ? '1' : '0';
     renderCalendar();
     loadSlots();

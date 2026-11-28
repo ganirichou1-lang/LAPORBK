@@ -7,11 +7,13 @@ if (room) {
     let lastId = Number(room.dataset.lastId || 0);
     let closed = room.dataset.closed === '1';
 
+    // Menggulir daftar pesan & halaman ke paling bawah.
     const scrollToEnd = (smooth = false) => {
         list.scrollTo({ top: list.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
         window.scrollTo({ top: document.body.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
     };
 
+    // Membuat elemen balon chat (kanan = pesan sendiri, kiri = lawan bicara).
     const bubble = ({ mine, text, time }) => {
         const row = document.createElement('div');
         row.className = `flex flex-col ${mine ? 'items-end' : 'items-start'}`;
@@ -29,6 +31,7 @@ if (room) {
         return row;
     };
 
+    // Mengambil pesan baru setelah lastId; halaman dimuat ulang jika sesi sudah ditutup.
     const poll = async () => {
         if (closed || document.hidden) return;
 
@@ -61,6 +64,7 @@ if (room) {
         }
     };
 
+    // Mulai: gulir ke bawah, cek pesan tiap 6 detik, dan cek lagi saat tab kembali dilihat.
     scrollToEnd();
     window.setInterval(poll, 6000);
     document.addEventListener('visibilitychange', () => !document.hidden && poll());

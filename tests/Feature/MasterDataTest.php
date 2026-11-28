@@ -12,10 +12,12 @@ use Illuminate\Support\Facades\Hash;
 use Tests\Concerns\CreatesCounselingActors;
 use Tests\TestCase;
 
+/** Test data master siswa dan Guru BK (tambah, ubah, hapus, cari). */
 class MasterDataTest extends TestCase
 {
     use CreatesCounselingActors, RefreshDatabase;
 
+    /** Menyiapkan akun siswa & Guru BK sebelum setiap test. */
     protected function setUp(): void
     {
         parent::setUp();

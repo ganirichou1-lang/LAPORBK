@@ -9,18 +9,21 @@
     <h1 class="au-title au-in" style="--d: 1">Selamat datang kembali</h1>
     <p class="au-sub au-in" style="--d: 2">Ruang aman untuk setiap ceritamu. Masuk untuk melanjutkan pendampinganmu.</p>
 
+    {{-- Pesan sukses (mis. setelah atur ulang kata sandi) --}}
     @if (session('status'))
         <div class="au-alert au-alert-ok au-in" style="--d: 3" role="status">
             <x-icon name="check-circle" class="mt-0.5 size-5 shrink-0" />{{ session('status') }}
         </div>
     @endif
 
+    {{-- Pesan galat login --}}
     @if ($errors->any())
         <div class="au-alert au-alert-error" role="alert" data-auth-error>
             <x-icon name="alert" class="mt-0.5 size-5 shrink-0" />{{ $errors->first() }}
         </div>
     @endif
 
+    {{-- Formulir masuk --}}
     <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-4" novalidate data-auth-form>
         @csrf
         <div class="au-field au-in" style="--d: 3">

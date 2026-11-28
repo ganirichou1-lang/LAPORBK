@@ -18,6 +18,7 @@
         <div class="au-progress-track"><span class="au-progress-bar" data-progress-bar></span></div>
     </div>
 
+    {{-- Pesan galat validasi --}}
     @if ($errors->any())
         <div class="au-alert au-alert-error" role="alert" data-auth-error>
             <x-icon name="alert" class="mt-0.5 size-5 shrink-0" />
@@ -32,6 +33,7 @@
         </div>
     @endif
 
+    {{-- Formulir pendaftaran --}}
     <form method="POST" action="{{ route('register.store') }}" class="mt-5 space-y-4" novalidate data-auth-form>
         @csrf
 

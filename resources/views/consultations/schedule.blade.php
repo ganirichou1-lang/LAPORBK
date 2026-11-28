@@ -9,6 +9,7 @@
     <div class="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start">
         {{-- Kalender & slot --}}
         <div class="space-y-4">
+            {{-- Kalender bulanan --}}
             <section class="card card-pad" aria-label="Kalender">
                 <div class="flex items-center justify-between">
                     <a href="{{ route('consultations.index', ['tanggal' => $calendar->previous()->toDateString()]) }}" class="icon-btn size-9" aria-label="Bulan sebelumnya"><x-icon name="chevron-left" class="size-4.5" /></a>
@@ -39,6 +40,7 @@
                 </p>
             </section>
 
+            {{-- Slot jam kosong pada tanggal terpilih --}}
             <section class="card card-pad" aria-labelledby="slot-title">
                 <div class="flex items-baseline justify-between">
                     <h2 id="slot-title" class="section-title">Slot jam kosong</h2>
@@ -53,6 +55,7 @@
                 </div>
             </section>
 
+            {{-- Blokir jadwal (rapat, cuti, dll.) --}}
             <section class="card card-pad" aria-labelledby="blokir-title">
                 <h2 id="blokir-title" class="section-title">Blokir jadwal</h2>
                 <p class="mt-1 text-xs text-ink-500">Tutup tanggal atau jam saat Anda cuti/rapat. Siswa tidak dapat mengajukan konsultasi pada waktu tersebut.</p>
@@ -110,6 +113,7 @@
 
         {{-- Pengajuan & sesi --}}
         <div class="space-y-7">
+            {{-- Antrean pengajuan konsultasi --}}
             <section aria-labelledby="pengajuan-title">
                 <div class="section-head">
                     <h2 id="pengajuan-title" class="section-title">Pengajuan konsultasi</h2>
@@ -179,6 +183,7 @@
                 @endforelse
             </section>
 
+            {{-- Sesi pada tanggal terpilih --}}
             <section aria-labelledby="sesi-title">
                 <div class="section-head">
                     <h2 id="sesi-title" class="section-title">Sesi {{ $date->isToday() ? 'hari ini' : 'pada '.$date->translatedFormat('j F') }}</h2>

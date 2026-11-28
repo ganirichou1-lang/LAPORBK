@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesCounselingActors;
 use Tests\TestCase;
 
+/** Test pengelolaan kasus (laporan BK) oleh Guru BK. */
 class CaseManagementTest extends TestCase
 {
     use CreatesCounselingActors, RefreshDatabase;
@@ -18,6 +19,7 @@ class CaseManagementTest extends TestCase
 
     private KategoriMasalah $kecemasan;
 
+    /** Menyiapkan akun dan kategori sebelum setiap test. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -27,6 +29,7 @@ class CaseManagementTest extends TestCase
         $this->kecemasan = KategoriMasalah::create(['nama_kategori' => 'Kecemasan']);
     }
 
+    /** Membuat laporan BK contoh. */
     private function makeReport(int $nis = 123456): LaporanBk
     {
         return LaporanBk::create([

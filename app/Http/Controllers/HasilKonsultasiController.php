@@ -87,6 +87,8 @@ class HasilKonsultasiController extends Controller
     }
 
     /**
+     * Membaca & menormalkan filter dari query string (pencarian, evaluasi, urutan).
+     *
      * @return array{search: string, evaluasi: string, sort: string}
      */
     private function filters(Request $request): array
@@ -102,6 +104,8 @@ class HasilKonsultasiController extends Controller
     }
 
     /**
+     * Query hasil konsultasi yang sudah dibatasi sesuai pengguna dan diberi filter.
+     *
      * @param  array{search: string, evaluasi: string, sort: string}  $filters
      * @return Builder<HasilKonsultasi>
      */
@@ -115,6 +119,8 @@ class HasilKonsultasiController extends Controller
     }
 
     /**
+     * Membatasi data: Guru BK melihat miliknya, siswa melihat miliknya sendiri.
+     *
      * @return Builder<HasilKonsultasi>
      */
     private function scoped(User $user): Builder

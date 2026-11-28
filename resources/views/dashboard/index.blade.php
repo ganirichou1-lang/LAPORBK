@@ -4,6 +4,7 @@
     $roleLabel = $user->isGuruBk() ? 'Guru BK' : 'Siswa';
 @endphp
 <x-layouts.app :title="'Ringkasan · Ruang BK'" nav="home" :wide="true">
+    {{-- Sapaan & tombol aksi cepat (siswa) --}}
     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
             <p class="text-xs font-bold uppercase tracking-wider text-brand-600">{{ $roleLabel }} · Ruang BK</p>
@@ -24,6 +25,7 @@
         @endif
     </div>
 
+    {{-- Peringatan: akun belum tertaut ke profil --}}
     @if (!empty($profileMissing))
         <div class="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <x-icon name="alert" class="mt-0.5 size-5 shrink-0 text-amber-600" />
@@ -34,6 +36,7 @@
         </div>
     @endif
 
+    {{-- Kartu statistik --}}
     <section class="mt-6 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4" aria-label="Statistik">
         <article class="card p-4">
             <div class="flex items-center justify-between">
@@ -72,6 +75,7 @@
         </article>
     </section>
 
+    {{-- Konsultasi & laporan terbaru --}}
     <section class="mt-7 grid gap-6 xl:grid-cols-2">
         <div class="card card-pad">
             <div class="section-head">
@@ -120,6 +124,7 @@
         </div>
     </section>
 
+    {{-- Catatan privasi & keamanan data --}}
     <aside class="mt-6 flex flex-col gap-3 rounded-2xl border border-brand-100 bg-brand-50/70 p-4 sm:flex-row sm:items-center">
         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-brand-600 shadow-sm"><x-icon name="heart" class="size-5" /></span>
         <div>

@@ -2188,6 +2188,11 @@
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
+  .transition-colors {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
   .transition-transform {
     transition-property: transform, translate, scale, rotate;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
@@ -2286,6 +2291,14 @@
   @media (hover: hover) {
     .hover\:border-brand-300:hover {
       border-color: var(--color-brand-300);
+    }
+    .hover\:bg-brand-50\/60:hover {
+      background-color: color-mix(in srgb, #f0f5fe 60%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-brand-50\/60:hover {
+        background-color: color-mix(in oklab, var(--color-brand-50) 60%, transparent);
+      }
     }
     .hover\:bg-brand-700:hover {
       background-color: var(--color-brand-700);
@@ -2820,11 +2833,6 @@
     }
     .xl\:pl-5 {
       padding-left: calc(var(--spacing) * 5);
-    }
-  }
-  @media (width >= 96rem) {
-    .\32 xl\:grid-cols-3 {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   .\[\&_\.bubble\]\:max-w-\[min\(82\%\,42rem\)\] .bubble {

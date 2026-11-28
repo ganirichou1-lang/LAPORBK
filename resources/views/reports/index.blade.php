@@ -22,6 +22,7 @@
         @endif
     </x-page-header>
 
+    {{-- Formulir cari & urutan --}}
     <form method="GET" action="{{ route('reports.index') }}" class="card mb-4 grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end" role="search">
         @if ($filter)
             <input type="hidden" name="status" value="{{ $filter->value }}">
@@ -47,6 +48,7 @@
         </div>
     </form>
 
+    {{-- Filter status --}}
     <nav class="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" aria-label="Saring status">
         @foreach ($filters as $value => $label)
             @php($active = ($filter?->value ?? '') === (string) $value)
@@ -56,6 +58,7 @@
         @endforeach
     </nav>
 
+    {{-- Daftar laporan --}}
     <div class="grid gap-3.5 {{ $isStudent ? '' : 'lg:grid-cols-2' }}">
         @forelse ($reports as $report)
             <a href="{{ route('reports.show', $report) }}" class="card card-pad card-link block">
@@ -94,5 +97,6 @@
         @endforelse
     </div>
 
+    {{-- Navigasi halaman --}}
     <div class="mt-5">{{ $reports->links() }}</div>
 </x-layouts.app>
