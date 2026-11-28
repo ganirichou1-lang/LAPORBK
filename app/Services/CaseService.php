@@ -6,6 +6,7 @@ use App\Enums\StatusKasus;
 use App\Models\LaporanBk;
 use App\Models\TindakLanjut;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Pengelolaan kasus BK oleh Guru BK: detail kasus dan linimasa tindak lanjut.
@@ -99,17 +100,39 @@ class CaseService
      */
     public function addFollowUp(LaporanBk $report, array $data): TindakLanjut
     {
-        $followUp = DB::transaction(function () use ($report, $data): TindakLanjut {
-            $followUp = $report->tindakLanjut()->create([
-                'tanggal_tindak_lanjut' => $data['tanggal_tindak_lanjut'],
-                'bentuk_tindakan' => trim($data['bentuk_tindakan']),
-                'hasil_tindak_lanjut' => filled($data['hasil_tindak_lanjut'] ?? null) ? trim($data['hasil_tindak_lanjut']) : null,
-            ]);
+        // SQL mentah (dulu ORM: DB::transaction + $report->tindakLanjut()->create() + update status).
+        // Kedua langkah harus berhasil bersama: jika salah satu gagal, semuanya di-ROLLBACK.
+        // Trigger trg_tindak_lanjut_update_status juga mengubah status baru → diproses saat INSERT,
+        // dan trigger trg_laporan_status_activity mencatat perubahan status ke tb_activity_log.
+        DB::beginTransaction(); // START TRANSACTION
 
-            $this->advanceStatusIfNew($report);
+        try {
+            DB::insert(
+                'INSERT INTO tb_tindak_lanjut (id_laporan, tanggal_tindak_lanjut, bentuk_tindakan, hasil_tindak_lanjut)
+                 VALUES (?, ?, ?, ?)',
+                [
+                    $report->id_laporan,
+                    (new TindakLanjut)->fromDateTime($data['tanggal_tindak_lanjut']), // format Y-m-d H:i:s, sama seperti ORM
+                    trim($data['bentuk_tindakan']),
+                    filled($data['hasil_tindak_lanjut'] ?? null) ? trim($data['hasil_tindak_lanjut']) : null,
+                ]
+            );
+            $followUpId = (int) DB::getPdo()->lastInsertId();
 
-            return $followUp;
-        });
+            DB::update(
+                'UPDATE tb_laporan_bk SET status_kasus = ? WHERE id_laporan = ? AND status_kasus = ?',
+                [StatusKasus::Diproses->value, $report->id_laporan, StatusKasus::Baru->value]
+            );
+
+            DB::commit(); // COMMIT
+        } catch (Throwable $exception) {
+            DB::rollBack(); // ROLLBACK
+
+            throw $exception;
+        }
+
+        $report->refresh(); // status terbaru (diproses) ikut terbaca di objek $report
+        $followUp = TindakLanjut::query()->findOrFail($followUpId);
 
         $this->notifier->followUpAdded($followUp);
 
@@ -122,13 +145,5 @@ class CaseService
         $followUp->update(['hasil_tindak_lanjut' => trim($result)]);
 
         return $followUp;
-    }
-
-    /** Kasus yang mulai didampingi otomatis berpindah dari "baru" menjadi "diproses". */
-    private function advanceStatusIfNew(LaporanBk $report): void
-    {
-        if ($report->status_kasus === StatusKasus::Baru) {
-            $report->update(['status_kasus' => StatusKasus::Diproses]);
-        }
     }
 }

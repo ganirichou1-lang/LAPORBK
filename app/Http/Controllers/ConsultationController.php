@@ -9,6 +9,7 @@ use App\Http\Requests\Consultation\UpdateConsultationRequest;
 use App\Models\GuruBk;
 use App\Models\JadwalBlokir;
 use App\Models\Konsultasi;
+use App\Models\Siswa;
 use App\Services\CounselingService;
 use App\Services\ScheduleService;
 use App\Support\MonthCalendar;
@@ -16,6 +17,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -169,9 +171,34 @@ class ConsultationController extends Controller
             ->untukGuru($teacherId)->berstatus(StatusKonsultasi::Berlangsung)->jadwalPada($date)
             ->with('siswa')->orderBy('jadwal_konsultasi')->get();
 
-        $pending = Konsultasi::query()
-            ->untukGuru($teacherId)->berstatus(StatusKonsultasi::Menunggu)
-            ->with('siswa')->orderBy('jadwal_konsultasi')->orderBy('tanggal_pengajuan')->get();
+        // SQL mentah (dulu ORM: Konsultasi::untukGuru()->berstatus(Menunggu)->with('siswa')->orderBy(...)->get()).
+        // INNER JOIN tb_siswa lewat kolom nis menggantikan with('siswa').
+        $pending = Konsultasi::fromQuery(
+            'SELECT tb_konsultasi.*,
+                    tb_siswa.user_id       AS siswa_user_id,
+                    tb_siswa.nama_siswa    AS siswa_nama_siswa,
+                    tb_siswa.rombel        AS siswa_rombel,
+                    tb_siswa.riwayat_kasus AS siswa_riwayat_kasus
+             FROM tb_konsultasi
+             INNER JOIN tb_siswa ON tb_siswa.nis = tb_konsultasi.nis
+             WHERE tb_konsultasi.id_guru_bk = ?
+               AND tb_konsultasi.status_konsultasi IN (?)
+             ORDER BY tb_konsultasi.jadwal_konsultasi ASC, tb_konsultasi.tanggal_pengajuan ASC',
+            [$teacherId, StatusKonsultasi::Menunggu->value]
+        )->each(function (Konsultasi $item): void {
+            // Kolom hasil JOIN dipindah menjadi relasi "siswa" agar view tetap bisa memakai $item->siswa->...
+            $columns = ['siswa_user_id', 'siswa_nama_siswa', 'siswa_rombel', 'siswa_riwayat_kasus'];
+            $row = $item->getAttributes();
+
+            $item->setRelation('siswa', (new Siswa)->newFromBuilder([
+                'nis' => $row['nis'],
+                'user_id' => $row['siswa_user_id'],
+                'nama_siswa' => $row['siswa_nama_siswa'],
+                'rombel' => $row['siswa_rombel'],
+                'riwayat_kasus' => $row['siswa_riwayat_kasus'],
+            ]));
+            $item->setRawAttributes(Arr::except($row, $columns), true);
+        });
 
         return view('consultations.schedule', [
             'date' => $date,

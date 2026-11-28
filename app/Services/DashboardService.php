@@ -3,13 +3,14 @@
 namespace App\Services;
 
 use App\Enums\StatusKonsultasi;
+use App\Enums\StatusOnline;
 use App\Models\GuruBk;
 use App\Models\HasilKonsultasi;
-use App\Models\KategoriMasalah;
 use App\Models\Konsultasi;
 use App\Models\LaporanBk;
 use App\Models\TindakLanjut;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Menyusun data ringkasan untuk beranda siswa dan dashboard Guru BK.
@@ -27,10 +28,15 @@ class DashboardService
 
         return [
             'siswa' => $user->siswa,
-            'teachers' => GuruBk::query()
-                ->onlineDulu()
-                ->orderBy('nama_guru')
-                ->get(),
+            // SQL mentah (dulu ORM: GuruBk::query()->onlineDulu()->orderBy('nama_guru')->get()).
+            // fromQuery() menjalankan SQL apa adanya lalu membungkus hasilnya menjadi model GuruBk.
+            'teachers' => GuruBk::fromQuery(
+                'SELECT id_guru_bk, nama_guru, status_online, terakhir_aktif, user_id
+                 FROM tb_guru_bk
+                 ORDER BY CASE WHEN status_online = ? AND terakhir_aktif >= ? THEN 0 ELSE 1 END,
+                          nama_guru ASC',
+                [StatusOnline::Online->value, now()->subSeconds(PresenceService::WINDOW_SECONDS)->toDateTimeString()]
+            ),
             'todaySessions' => Konsultasi::query()
                 ->milikSiswa($nis)->aktif()->jadwalPada(now())
                 ->with('guruBk')->orderBy('jadwal_konsultasi')->get(),
@@ -107,14 +113,21 @@ class DashboardService
      */
     private function reportsPerCategory(?int $teacherId): array
     {
-        $categories = KategoriMasalah::query()
-            ->withCount(['detailLaporan as total' => fn ($query) => $query
-                ->whereHas('laporan', fn ($laporan) => $laporan->untukGuru($teacherId))])
-            ->orderByDesc('total')
-            ->orderBy('nama_kategori')
-            ->get()
-            ->filter(fn (KategoriMasalah $category) => $category->total > 0)
-            ->values();
+        // SQL mentah (dulu ORM: withCount('detailLaporan') + whereHas('laporan') + filter total > 0).
+        // COUNT + GROUP BY menghitung per kategori; HAVING membuang kategori yang tidak dipakai.
+        $categories = collect(DB::select(
+            'SELECT tb_kategori_masalah.id_kategori,
+                    tb_kategori_masalah.nama_kategori,
+                    COUNT(tb_detail_laporan.id_detail_laporan) AS total
+             FROM tb_kategori_masalah
+             INNER JOIN tb_detail_laporan ON tb_detail_laporan.id_kategori = tb_kategori_masalah.id_kategori
+             INNER JOIN tb_laporan_bk     ON tb_laporan_bk.id_laporan     = tb_detail_laporan.id_laporan
+             WHERE tb_laporan_bk.id_guru_bk = ?
+             GROUP BY tb_kategori_masalah.id_kategori, tb_kategori_masalah.nama_kategori
+             HAVING COUNT(tb_detail_laporan.id_detail_laporan) > ?
+             ORDER BY total DESC, tb_kategori_masalah.nama_kategori ASC',
+            [$teacherId ?? -1, 0]
+        ));
 
         return [
             'labels' => $categories->pluck('nama_kategori')->all(),

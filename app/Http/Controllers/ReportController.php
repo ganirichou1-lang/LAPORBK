@@ -16,6 +16,7 @@ use App\Services\CounselingService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -185,11 +186,47 @@ class ReportController extends Controller
         $user = $request->user();
         Gate::authorize('viewAny', LaporanBk::class);
 
-        $reports = LaporanBk::query()
-            ->untukGuru($user->guruBk?->id_guru_bk)
-            ->with(['siswa', 'guruBk', 'detail.kategori', 'tindakLanjut'])
-            ->latest('tanggal_laporan')
-            ->get();
+        // SQL mentah (dulu ORM: LaporanBk::untukGuru()->with(['siswa', 'guruBk', ...])->latest('tanggal_laporan')->get()).
+        // Dua INNER JOIN menggantikan with('siswa') (kolom nis) dan with('guruBk') (kolom id_guru_bk).
+        $reports = LaporanBk::fromQuery(
+            'SELECT tb_laporan_bk.*,
+                    tb_siswa.user_id         AS siswa_user_id,
+                    tb_siswa.nama_siswa      AS siswa_nama_siswa,
+                    tb_siswa.rombel          AS siswa_rombel,
+                    tb_siswa.riwayat_kasus   AS siswa_riwayat_kasus,
+                    tb_guru_bk.nama_guru     AS guru_nama_guru,
+                    tb_guru_bk.status_online AS guru_status_online,
+                    tb_guru_bk.user_id       AS guru_user_id,
+                    tb_guru_bk.terakhir_aktif AS guru_terakhir_aktif
+             FROM tb_laporan_bk
+             INNER JOIN tb_siswa   ON tb_siswa.nis = tb_laporan_bk.nis
+             INNER JOIN tb_guru_bk ON tb_guru_bk.id_guru_bk = tb_laporan_bk.id_guru_bk
+             WHERE tb_laporan_bk.id_guru_bk = ?
+             ORDER BY tb_laporan_bk.tanggal_laporan DESC',
+            [$user->guruBk?->id_guru_bk ?? -1]
+        )->each(function (LaporanBk $report): void {
+            // Kolom hasil JOIN dipindah menjadi relasi "siswa" dan "guruBk" agar view PDF tetap sama.
+            $row = $report->getAttributes();
+
+            $report->setRelation('siswa', (new Siswa)->newFromBuilder([
+                'nis' => $row['nis'],
+                'user_id' => $row['siswa_user_id'],
+                'nama_siswa' => $row['siswa_nama_siswa'],
+                'rombel' => $row['siswa_rombel'],
+                'riwayat_kasus' => $row['siswa_riwayat_kasus'],
+            ]));
+            $report->setRelation('guruBk', (new GuruBk)->newFromBuilder([
+                'id_guru_bk' => $row['id_guru_bk'],
+                'nama_guru' => $row['guru_nama_guru'],
+                'status_online' => $row['guru_status_online'],
+                'user_id' => $row['guru_user_id'],
+                'terakhir_aktif' => $row['guru_terakhir_aktif'],
+            ]));
+            $report->setRawAttributes(Arr::except($row, [
+                'siswa_user_id', 'siswa_nama_siswa', 'siswa_rombel', 'siswa_riwayat_kasus',
+                'guru_nama_guru', 'guru_status_online', 'guru_user_id', 'guru_terakhir_aktif',
+            ]), true);
+        })->load(['detail.kategori', 'tindakLanjut']); // relasi hasMany tetap dimuat terpisah agar laporan tidak tergandakan
 
         return Pdf::loadView('reports.pdf', [
             'reports' => $reports,
