@@ -7,13 +7,22 @@
 <html lang="id">
 <head>
     @include('partials.head', ['title' => $title])
-    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=space-grotesk:500,600,700|jetbrains-mono:500&display=swap">
+    <link
+        rel="stylesheet"
+        href="https://fonts.bunny.net/css?family=space-grotesk:500,600,700|jetbrains-mono:500&display=swap"
+    />
 </head>
 <body class="au-body" data-auth>
     {{-- Filter awan (sama dengan halaman muka) --}}
     <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
-        <filter id="lp-cloud-back" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="170"/></filter>
-        <filter id="lp-cloud-mid" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="3" seed="21"/><feDisplacementMap in="SourceGraphic" scale="150"/></filter>
+        <filter id="lp-cloud-back" x="-50%" y="-50%" width="200%" height="200%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="7" />
+            <feDisplacementMap in="SourceGraphic" scale="170" />
+        </filter>
+        <filter id="lp-cloud-mid" x="-50%" y="-50%" width="200%" height="200%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="3" seed="21" />
+            <feDisplacementMap in="SourceGraphic" scale="150" />
+        </filter>
     </svg>
 
     <div class="au-sky" aria-hidden="true">
@@ -35,8 +44,14 @@
                 <div class="au-panel-cloud au-panel-cloud-a"></div>
                 <div class="au-panel-cloud au-panel-cloud-b"></div>
 
-                <div class="au-chip au-chip-a"><span class="au-chip-icon bg-brand-600 text-white"><x-icon name="bell" class="size-3.5" /></span>Laporanmu sudah dibaca</div>
-                <div class="au-chip au-chip-b"><span class="au-chip-icon bg-[#d6f65e] text-[#0d1b33]"><x-icon name="lock" class="size-3.5" /></span>Rahasia &amp; aman</div>
+                <div class="au-chip au-chip-a">
+                    <span class="au-chip-icon bg-brand-600 text-white"><x-icon name="bell" class="size-3.5" /></span
+                    >Laporanmu sudah dibaca
+                </div>
+                <div class="au-chip au-chip-b">
+                    <span class="au-chip-icon bg-[#d6f65e] text-[#0d1b33]"><x-icon name="lock" class="size-3.5" /></span
+                    >Rahasia &amp; aman
+                </div>
 
                 @include('partials.auth.mascot', ['mood' => $mood])
 
@@ -52,9 +67,7 @@
             </aside>
 
             {{-- Formulir --}}
-            <section class="au-form">
-                {{ $slot }}
-            </section>
+            <section class="au-form">{{ $slot }}</section>
         </div>
     </main>
 </body>

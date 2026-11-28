@@ -9,43 +9,70 @@
     $isFinished = $report->status_kasus === \App\Enums\StatusKasus::Selesai;
 @endphp
 <x-layouts.app title="Detail laporan" :nav="$isTeacher ? 'cases' : 'home'" size="full">
-    <x-page-header title="Detail laporan"
-                   :subtitle="$report->kode().' · Laporan '.$report->tanggal_laporan?->translatedFormat('j F Y')"
-                   :back="route('reports.index')" />
+    <x-page-header
+        title="Detail laporan"
+        :subtitle="$report->kode().' · Laporan '.$report->tanggal_laporan?->translatedFormat('j F Y')"
+        :back="route('reports.index')"
+    />
 
     <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_23rem]">
         {{-- Kolom utama --}}
         <div class="space-y-5">
             <section class="card overflow-hidden">
-                <div class="flex items-center gap-4 border-b border-line/80 p-5 sm:p-6">
-                    <x-avatar :name="($isTeacher ? $report->siswa?->nama_siswa : $report->guruBk?->nama_guru) ?? '?'" size="lg" />
+                <div class="border-line/80 flex items-center gap-4 border-b p-5 sm:p-6">
+                    <x-avatar
+                        :name="($isTeacher ? $report->siswa?->nama_siswa : $report->guruBk?->nama_guru) ?? '?'"
+                        size="lg"
+                    />
                     <div class="min-w-0 flex-1">
                         @if ($isTeacher && $report->siswa)
-                            <a href="{{ route('students.casebook', $report->siswa) }}" class="block truncate text-lg font-bold text-ink-900 hover:text-brand-700 hover:underline" title="Buka buku kasus siswa">{{ $report->siswa->nama_siswa }}</a>
+                            <a
+                                href="{{ route('students.casebook', $report->siswa) }}"
+                                class="text-ink-900 hover:text-brand-700 block truncate text-lg font-bold hover:underline"
+                                title="Buka buku kasus siswa"
+                            >{{ $report->siswa->nama_siswa }}</a>
                         @else
-                            <p class="truncate text-lg font-bold text-ink-900">{{ $isTeacher ? $report->siswa?->nama_siswa : 'Untuk '.$report->guruBk?->nama_guru }}</p>
+                            <p class="text-ink-900 truncate text-lg font-bold">
+                                {{ $isTeacher ? $report->siswa?->nama_siswa : 'Untuk '.$report->guruBk?->nama_guru }}
+                            </p>
                         @endif
-                        <p class="muted mt-0.5">{{ $isTeacher ? 'NIS '.$report->nis.' · '.$report->siswa?->rombel.' · '.$report->sumber_laporan->label() : $report->sumber_laporan->label().' · Guru BK '.$report->guruBk?->nama_guru }}</p>
+                        <p class="muted mt-0.5">
+                            {{ $isTeacher ? 'NIS '.$report->nis.' · '.$report->siswa?->rombel.' · '.$report->sumber_laporan->label() : $report->sumber_laporan->label().' · Guru BK '.$report->guruBk?->nama_guru }}
+                        </p>
                     </div>
                     <x-badge :status="$report->status_kasus" />
                 </div>
                 <div class="p-5 sm:p-6">
                     <h2 class="section-title">Laporan awal</h2>
-                    <p class="mt-3 whitespace-pre-line text-[15px] leading-7 text-ink-800">{{ $report->isi_laporan }}</p>
+                    <p class="text-ink-800 mt-3 text-[15px] leading-7 whitespace-pre-line">
+                        {{ $report->isi_laporan }}
+                    </p>
                 </div>
             </section>
 
             {{-- Guru BK: formulir ubah kategori, catatan, dan status --}}
             @if ($isTeacher && $canEdit)
-                <form id="form-detail" method="POST" action="{{ route('reports.update', $report) }}" class="card space-y-6 p-5 sm:p-6" novalidate>
-                    @csrf @method('PATCH')
+                <form
+                    id="form-detail"
+                    method="POST"
+                    action="{{ route('reports.update', $report) }}"
+                    class="card space-y-6 p-5 sm:p-6"
+                    novalidate
+                >
+                    @csrf
+                    @method('PATCH')
 
                     <fieldset>
                         <legend class="label">Status laporan</legend>
                         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                             @foreach ($steps as $status)
                                 <label class="choice">
-                                    <input type="radio" name="status_kasus" value="{{ $status->value }}" @checked(old('status_kasus', $report->status_kasus?->value) === $status->value)>
+                                    <input
+                                        type="radio"
+                                        name="status_kasus"
+                                        value="{{ $status->value }}"
+                                        @checked(old('status_kasus', $report->status_kasus?->value) === $status->value)
+                                    />
                                     {{ $status->label() }}
                                 </label>
                             @endforeach
@@ -56,13 +83,19 @@
                     <fieldset data-chip-group>
                         <div class="mb-1.5 flex items-baseline justify-between">
                             <legend class="label !mb-0">Kategori masalah</legend>
-                            <span class="text-xs font-semibold text-brand-600" data-chip-count>{{ count($selected) }} dipilih</span>
+                            <span class="text-brand-600 text-xs font-semibold" data-chip-count
+                                >{{ count($selected) }} dipilih</span>
                         </div>
-                        <p class="hint mb-3 mt-0">Pilih satu atau lebih sesuai hasil penilaianmu.</p>
+                        <p class="hint mt-0 mb-3">Pilih satu atau lebih sesuai hasil penilaianmu.</p>
                         <div class="flex flex-wrap gap-2">
                             @foreach ($categories as $category)
                                 <label class="chip">
-                                    <input type="checkbox" name="category_ids[]" value="{{ $category->id_kategori }}" @checked(in_array((int) $category->id_kategori, $selected, true))>
+                                    <input
+                                        type="checkbox"
+                                        name="category_ids[]"
+                                        value="{{ $category->id_kategori }}"
+                                        @checked(in_array((int) $category->id_kategori, $selected, true))
+                                    />
                                     <x-icon name="check" class="chip-check" />{{ $category->nama_kategori }}
                                 </label>
                             @endforeach
@@ -73,23 +106,34 @@
                     <div class="grid gap-5 xl:grid-cols-2">
                         <div>
                             <label for="catatan_spesifik" class="label">Catatan spesifik</label>
-                            <textarea id="catatan_spesifik" name="catatan_spesifik" rows="5" maxlength="2000"
-                                      placeholder="Catatan penting untuk penanganan laporan ini."
-                                      class="input @error('catatan_spesifik') input-error @enderror">{{ old('catatan_spesifik', $report->catatanSpesifik()) }}</textarea>
+                            <textarea
+                                id="catatan_spesifik"
+                                name="catatan_spesifik"
+                                rows="5"
+                                maxlength="2000"
+                                placeholder="Catatan penting untuk penanganan laporan ini."
+                                class="input @error('catatan_spesifik') input-error @enderror"
+                            >{{ old('catatan_spesifik', $report->catatanSpesifik()) }}</textarea>
                             <x-field-error name="catatan_spesifik" />
                         </div>
                         <div>
-                            <label for="kesimpulan_laporan" class="label">Kesimpulan <span class="font-normal text-ink-500">(wajib jika Selesai)</span></label>
-                            <textarea id="kesimpulan_laporan" name="kesimpulan_laporan" rows="5" maxlength="2000"
-                                      placeholder="Ringkasan akhir penanganan laporan ini."
-                                      class="input @error('kesimpulan_laporan') input-error @enderror">{{ old('kesimpulan_laporan', $report->kesimpulan_laporan) }}</textarea>
+                            <label for="kesimpulan_laporan" class="label"
+                                >Kesimpulan <span class="text-ink-500 font-normal">(wajib jika Selesai)</span></label>
+                            <textarea
+                                id="kesimpulan_laporan"
+                                name="kesimpulan_laporan"
+                                rows="5"
+                                maxlength="2000"
+                                placeholder="Ringkasan akhir penanganan laporan ini."
+                                class="input @error('kesimpulan_laporan') input-error @enderror"
+                            >{{ old('kesimpulan_laporan', $report->kesimpulan_laporan) }}</textarea>
                             <x-field-error name="kesimpulan_laporan" />
                         </div>
                     </div>
 
                     <button type="submit" class="btn-primary btn-block min-h-12">Simpan detail laporan</button>
                 </form>
-            {{-- Tampilan baca saja: kategori & catatan --}}
+                {{-- Tampilan baca saja: kategori & catatan --}}
             @else
                 <section class="card p-5 sm:p-6">
                     <div class="grid gap-6 sm:grid-cols-2">
@@ -97,7 +141,7 @@
                             <h2 class="section-title">Kategori masalah</h2>
                             <div class="mt-3 flex flex-wrap gap-2">
                                 @forelse ($categoryNames as $category)
-                                    <span class="rounded-full bg-brand-50 px-3 py-1 text-[13px] font-semibold text-brand-700">{{ $category }}</span>
+                                    <span class="bg-brand-50 text-brand-700 rounded-full px-3 py-1 text-[13px] font-semibold">{{ $category }}</span>
                                 @empty
                                     <span class="muted">Belum ada kategori.</span>
                                 @endforelse
@@ -105,7 +149,9 @@
                         </div>
                         <div>
                             <h2 class="section-title">{{ $isTeacher ? 'Catatan spesifik' : 'Catatan tambahan' }}</h2>
-                            <p class="mt-3 whitespace-pre-line text-sm leading-7 text-ink-700">{{ $report->catatanSpesifik() ?: 'Tidak ada catatan.' }}</p>
+                            <p class="text-ink-700 mt-3 text-sm leading-7 whitespace-pre-line">
+                                {{ $report->catatanSpesifik() ?: 'Tidak ada catatan.' }}
+                            </p>
                         </div>
                     </div>
                 </section>
@@ -126,38 +172,70 @@
                         @endphp
                         <li class="flex items-center gap-3">
                             <span class="grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold {{ $done ? 'bg-brand-600 text-white' : ($active ? 'bg-brand-50 text-brand-700 ring-2 ring-brand-500' : 'bg-surface text-ink-400') }}">
-                                @if ($done) <x-icon name="check" class="size-3.5" /> @else {{ $i + 1 }} @endif
+                                @if ($done)
+                                    <x-icon name="check" class="size-3.5" />
+                                @else
+                                    {{ $i + 1 }}
+                                @endif
                             </span>
                             <span class="text-sm {{ $active ? 'font-bold text-ink-900' : ($done ? 'font-semibold text-ink-700' : 'text-ink-400') }}">{{ $step->label() }}</span>
                         </li>
                     @endforeach
                 </ol>
 
-                <dl class="mt-5 space-y-2 border-t border-line/80 pt-4 text-[13px]">
-                    <div class="flex justify-between gap-3"><dt class="text-ink-500">Kode</dt><dd class="font-semibold text-ink-900">{{ $report->kode() }}</dd></div>
-                    <div class="flex justify-between gap-3"><dt class="text-ink-500">Tanggal</dt><dd class="font-semibold text-ink-900">{{ $report->tanggal_laporan?->translatedFormat('j M Y') }}</dd></div>
-                    <div class="flex justify-between gap-3"><dt class="text-ink-500">Sumber</dt><dd class="font-semibold text-ink-900">{{ $report->sumber_laporan->label() }}</dd></div>
-                    <div class="flex justify-between gap-3"><dt class="text-ink-500">Guru BK</dt><dd class="truncate font-semibold text-ink-900">{{ $report->guruBk?->nama_guru }}</dd></div>
-                    <div class="flex justify-between gap-3"><dt class="text-ink-500">Tindak lanjut</dt><dd class="font-semibold text-ink-900">{{ $report->tindakLanjut->count() }} tindakan tercatat</dd></div>
+                <dl class="border-line/80 mt-5 space-y-2 border-t pt-4 text-[13px]">
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-ink-500">Kode</dt>
+                        <dd class="text-ink-900 font-semibold">{{ $report->kode() }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-ink-500">Tanggal</dt>
+                        <dd class="text-ink-900 font-semibold">
+                            {{ $report->tanggal_laporan?->translatedFormat('j M Y') }}
+                        </dd>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-ink-500">Sumber</dt>
+                        <dd class="text-ink-900 font-semibold">{{ $report->sumber_laporan->label() }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-ink-500">Guru BK</dt>
+                        <dd class="text-ink-900 truncate font-semibold">{{ $report->guruBk?->nama_guru }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-ink-500">Tindak lanjut</dt>
+                        <dd class="text-ink-900 font-semibold">
+                            {{ $report->tindakLanjut->count() }} tindakan tercatat
+                        </dd>
+                    </div>
                 </dl>
 
                 <div class="mt-5 space-y-2.5">
                     @can('process', $report)
                         <form method="POST" action="{{ route('reports.process', $report) }}">
-                            @csrf @method('PATCH')
-                            <button type="submit" class="btn-primary btn-block min-h-12">Lanjutkan proses <x-icon name="arrow-right" class="size-4" /></button>
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn-primary btn-block min-h-12">
+                                Lanjutkan proses <x-icon name="arrow-right" class="size-4" />
+                            </button>
                         </form>
-                        <p class="text-center text-xs text-ink-500">Status menjadi Diproses dan Anda langsung masuk ke halaman tindak lanjut.</p>
+                        <p class="text-ink-500 text-center text-xs">
+                            Status menjadi Diproses dan Anda langsung masuk ke halaman tindak lanjut.
+                        </p>
                     @endcan
 
                     @if ($isFinished)
-                        <a href="{{ route('reports.result', $report) }}" class="btn-primary btn-block min-h-12"><x-icon name="check-circle" class="size-4" />Lihat hasil laporan</a>
+                        <a href="{{ route('reports.result', $report) }}" class="btn-primary btn-block min-h-12"
+                            ><x-icon name="check-circle" class="size-4" />Lihat hasil laporan</a>
                     @elseif ($report->status_kasus === \App\Enums\StatusKasus::Diproses && $isTeacher)
-                        <a href="{{ route('reports.followups.index', $report) }}" class="btn-primary btn-block min-h-12">Buka tindak lanjut <x-icon name="arrow-right" class="size-4" /></a>
+                        <a href="{{ route('reports.followups.index', $report) }}" class="btn-primary btn-block min-h-12"
+                            >Buka tindak lanjut <x-icon name="arrow-right" class="size-4"
+                        /></a>
                     @endif
 
                     @unless ($isTeacher)
-                        <a href="{{ route('reports.followups.index', $report) }}" class="btn-outline btn-block min-h-12"><x-icon name="clock" class="size-4" />Linimasa tindak lanjut</a>
+                        <a href="{{ route('reports.followups.index', $report) }}" class="btn-outline btn-block min-h-12"
+                            ><x-icon name="clock" class="size-4" />Linimasa tindak lanjut</a>
                     @endunless
                 </div>
             </section>

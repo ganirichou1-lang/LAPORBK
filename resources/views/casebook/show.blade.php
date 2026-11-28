@@ -1,8 +1,13 @@
 {{-- Halaman Buku Kasus Siswa untuk Guru BK: ringkasan, laporan, konsultasi, catatan. --}}
 <x-layouts.app :title="'Buku kasus · '.$student->nama_siswa" nav="master" size="full">
-    <x-page-header title="Buku kasus siswa" subtitle="Riwayat penanganan BK yang Anda tangani untuk siswa ini." :back="route('students.index')">
+    <x-page-header
+        title="Buku kasus siswa"
+        subtitle="Riwayat penanganan BK yang Anda tangani untuk siswa ini."
+        :back="route('students.index')"
+    >
         <x-slot:actions>
-            <a href="{{ route('students.casebook.pdf', $student) }}" class="btn-secondary btn-sm"><x-icon name="download" class="size-4" />PDF</a>
+            <a href="{{ route('students.casebook.pdf', $student) }}" class="btn-secondary btn-sm"
+                ><x-icon name="download" class="size-4" />PDF</a>
         </x-slot:actions>
     </x-page-header>
 
@@ -12,8 +17,10 @@
             <section class="card flex flex-wrap items-center gap-4 p-5 sm:p-6">
                 <x-avatar :name="$student->nama_siswa" size="lg" />
                 <div class="min-w-0 flex-1">
-                    <p class="text-lg font-bold text-ink-900">{{ $student->nama_siswa }}</p>
-                    <p class="muted mt-0.5">NIS {{ $student->nis }} · {{ $student->rombel }} · {{ $student->user?->email ?? 'Belum punya akun' }}</p>
+                    <p class="text-ink-900 text-lg font-bold">{{ $student->nama_siswa }}</p>
+                    <p class="muted mt-0.5">
+                        NIS {{ $student->nis }} · {{ $student->rombel }} · {{ $student->user?->email ?? 'Belum punya akun' }}
+                    </p>
                 </div>
             </section>
 
@@ -26,57 +33,66 @@
                     ['Terlambat', $stats['tindak_lanjut_terlambat'], 'tindak lanjut belum dicatat'],
                 ] as [$label, $value, $hint])
                     <div class="card p-4">
-                        <p class="text-xs font-semibold text-ink-500">{{ $label }}</p>
-                        <p class="mt-1 text-2xl font-extrabold {{ $label === 'Terlambat' && $value > 0 ? 'text-rose-600' : 'text-ink-900' }}">{{ $value }}</p>
-                        <p class="mt-0.5 text-[11.5px] text-ink-500">{{ $hint }}</p>
+                        <p class="text-ink-500 text-xs font-semibold">{{ $label }}</p>
+                        <p class="mt-1 text-2xl font-extrabold {{ $label === 'Terlambat' && $value > 0 ? 'text-rose-600' : 'text-ink-900' }}">
+                            {{ $value }}
+                        </p>
+                        <p class="text-ink-500 mt-0.5 text-[11.5px]">{{ $hint }}</p>
                     </div>
                 @endforeach
             </section>
 
             {{-- Laporan --}}
             <section class="card overflow-hidden" aria-labelledby="cb-laporan">
-                <h2 id="cb-laporan" class="section-title border-b border-line/80 px-5 py-4">Laporan BK</h2>
+                <h2 id="cb-laporan" class="section-title border-line/80 border-b px-5 py-4">Laporan BK</h2>
                 @forelse ($reports as $report)
-                    <a href="{{ route('reports.show', ['report' => $report, 'detail' => 1]) }}" class="flex flex-col gap-1.5 border-b border-line/60 px-5 py-3.5 transition last:border-b-0 hover:bg-surface sm:flex-row sm:items-center sm:gap-4">
+                    <a
+                        href="{{ route('reports.show', ['report' => $report, 'detail' => 1]) }}"
+                        class="border-line/60 hover:bg-surface flex flex-col gap-1.5 border-b px-5 py-3.5 transition last:border-b-0 sm:flex-row sm:items-center sm:gap-4"
+                    >
                         <div class="min-w-0 flex-1">
-                            <p class="text-[13px] font-semibold text-ink-900">{{ $report->kode() }} · {{ $report->tanggal_laporan?->translatedFormat('j M Y') }} · {{ $report->sumber_laporan->label() }}</p>
-                            <p class="mt-0.5 line-clamp-1 text-[13px] text-ink-600">{{ $report->isi_laporan }}</p>
-                            <p class="mt-0.5 text-xs text-ink-500">
-                                {{ $report->detail->pluck('kategori.nama_kategori')->filter()->unique()->implode(', ') ?: 'Tanpa kategori' }}
-                                · {{ $report->tindakLanjut->count() }} tindak lanjut
+                            <p class="text-ink-900 text-[13px] font-semibold">
+                                {{ $report->kode() }} · {{ $report->tanggal_laporan?->translatedFormat('j M Y') }} · {{ $report->sumber_laporan->label() }}
+                            </p>
+                            <p class="text-ink-600 mt-0.5 line-clamp-1 text-[13px]">{{ $report->isi_laporan }}</p>
+                            <p class="text-ink-500 mt-0.5 text-xs">
+                                {{ $report->detail->pluck('kategori.nama_kategori')->filter()->unique()->implode(', ') ?: 'Tanpa kategori' }} · {{ $report->tindakLanjut->count() }} tindak
+                                lanjut
                             </p>
                         </div>
                         <x-badge :status="$report->status_kasus" />
                     </a>
                 @empty
-                    <p class="px-5 py-6 text-sm text-ink-500">Belum ada laporan yang Anda tangani untuk siswa ini.</p>
+                    <p class="text-ink-500 px-5 py-6 text-sm">Belum ada laporan yang Anda tangani untuk siswa ini.</p>
                 @endforelse
             </section>
 
             {{-- Konsultasi --}}
             <section class="card overflow-hidden" aria-labelledby="cb-konsultasi">
-                <h2 id="cb-konsultasi" class="section-title border-b border-line/80 px-5 py-4">Konsultasi</h2>
+                <h2 id="cb-konsultasi" class="section-title border-line/80 border-b px-5 py-4">Konsultasi</h2>
                 @forelse ($consultations as $consultation)
-                    <div class="flex flex-col gap-1.5 border-b border-line/60 px-5 py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:gap-4">
+                    <div class="border-line/60 flex flex-col gap-1.5 border-b px-5 py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:gap-4">
                         <div class="min-w-0 flex-1">
-                            <p class="text-[13px] font-semibold text-ink-900">{{ $consultation->topik_konsultasi }}</p>
-                            <p class="mt-0.5 text-xs text-ink-500">
-                                {{ $consultation->metode->label() }}
-                                · {{ $consultation->jadwal_konsultasi?->translatedFormat('j M Y · H.i') ?? 'Belum dijadwalkan' }}
+                            <p class="text-ink-900 text-[13px] font-semibold">{{ $consultation->topik_konsultasi }}</p>
+                            <p class="text-ink-500 mt-0.5 text-xs">
+                                {{ $consultation->metode->label() }} · {{ $consultation->jadwal_konsultasi?->translatedFormat('j M Y · H.i') ?? 'Belum dijadwalkan' }}
                             </p>
                             @if ($consultation->hasil)
-                                <p class="mt-1 line-clamp-2 text-[13px] text-ink-600">{{ $consultation->hasil->rangkuman_masalah }}</p>
+                                <p class="text-ink-600 mt-1 line-clamp-2 text-[13px]">
+                                    {{ $consultation->hasil->rangkuman_masalah }}
+                                </p>
                             @endif
                         </div>
                         <div class="flex items-center gap-2">
                             <x-badge :status="$consultation->status_konsultasi" />
                             @if ($consultation->hasil)
-                                <a href="{{ route('consultations.result', $consultation) }}" class="btn-soft btn-sm">Hasil</a>
+                                <a href="{{ route('consultations.result', $consultation) }}" class="btn-soft btn-sm"
+                                    >Hasil</a>
                             @endif
                         </div>
                     </div>
                 @empty
-                    <p class="px-5 py-6 text-sm text-ink-500">Belum ada konsultasi dengan Anda.</p>
+                    <p class="text-ink-500 px-5 py-6 text-sm">Belum ada konsultasi dengan Anda.</p>
                 @endforelse
             </section>
         </div>
@@ -87,32 +103,47 @@
                 <ul class="mt-3 space-y-2">
                     @forelse ($topCategories as $name => $total)
                         <li class="flex items-center justify-between gap-3 text-[13px]">
-                            <span class="font-semibold text-ink-800">{{ $name }}</span>
-                            <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-700">{{ $total }}×</span>
+                            <span class="text-ink-800 font-semibold">{{ $name }}</span>
+                            <span class="bg-brand-50 text-brand-700 rounded-full px-2.5 py-0.5 text-xs font-bold">{{ $total }}×</span>
                         </li>
                     @empty
-                        <li class="text-[13px] text-ink-500">Belum ada data kategori.</li>
+                        <li class="text-ink-500 text-[13px]">Belum ada data kategori.</li>
                     @endforelse
                 </ul>
             </section>
 
             <section class="card p-5" aria-labelledby="cb-catatan">
                 <h2 id="cb-catatan" class="section-title">Catatan riwayat kasus</h2>
-                <p class="mt-1 text-xs text-ink-500">Catatan umum tim BK tentang siswa ini (terlihat oleh semua Guru BK).</p>
-                <form method="POST" action="{{ route('students.casebook.note', $student) }}" class="mt-3 space-y-3" novalidate>
-                    @csrf @method('PATCH')
+                <p class="text-ink-500 mt-1 text-xs">
+                    Catatan umum tim BK tentang siswa ini (terlihat oleh semua Guru BK).
+                </p>
+                <form
+                    method="POST"
+                    action="{{ route('students.casebook.note', $student) }}"
+                    class="mt-3 space-y-3"
+                    novalidate
+                >
+                    @csrf
+                    @method('PATCH')
                     <label for="riwayat_kasus" class="sr-only">Catatan riwayat kasus</label>
-                    <textarea id="riwayat_kasus" name="riwayat_kasus" rows="6" maxlength="5000" class="input @error('riwayat_kasus') input-error @enderror"
-                              placeholder="Misalnya: latar belakang keluarga, pola masalah, kesepakatan dengan orang tua.">{{ old('riwayat_kasus', $student->riwayat_kasus) }}</textarea>
+                    <textarea
+                        id="riwayat_kasus"
+                        name="riwayat_kasus"
+                        rows="6"
+                        maxlength="5000"
+                        class="input @error('riwayat_kasus') input-error @enderror"
+                        placeholder="Misalnya: latar belakang keluarga, pola masalah, kesepakatan dengan orang tua."
+                    >{{ old('riwayat_kasus', $student->riwayat_kasus) }}</textarea>
                     <x-field-error name="riwayat_kasus" />
                     <button type="submit" class="btn-primary btn-block">Simpan catatan</button>
                 </form>
             </section>
 
             @if ($otherTeachers['laporan'] + $otherTeachers['konsultasi'] > 0)
-                <div class="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">
-                    <x-icon name="lock" class="mt-0.5 size-5 shrink-0 text-ink-500" />
-                    <p class="text-[13px] leading-5 text-ink-600">Siswa ini juga memiliki {{ $otherTeachers['laporan'] }} laporan dan {{ $otherTeachers['konsultasi'] }} konsultasi dengan Guru BK lain. Isinya dirahasiakan.</p>
+                <div class="border-line bg-surface flex items-start gap-3 rounded-2xl border p-4">
+                    <x-icon name="lock" class="text-ink-500 mt-0.5 size-5 shrink-0" />
+                    {{-- prettier-ignore --}}
+                    <p class="text-ink-600 text-[13px] leading-5">Siswa ini juga memiliki {{ $otherTeachers['laporan'] }} laporan dan {{ $otherTeachers['konsultasi'] }} konsultasi dengan Guru BK lain. Isinya dirahasiakan.</p>
                 </div>
             @endif
         </aside>

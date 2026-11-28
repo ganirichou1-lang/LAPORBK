@@ -23,11 +23,17 @@
 @endphp
 <div class="lp-clouds" aria-hidden="true">
     @foreach ($layers as [$depth, $speed, $parallax, $clouds])
-        <div class="absolute inset-0" @if ($parallax) data-depth="{{ $parallax }}" @endif style="transition: transform 1s cubic-bezier(.16,1,.3,1)">
+        <div
+            class="absolute inset-0"
+            @if ($parallax) data-depth="{{ $parallax }}" @endif
+            style="transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1)"
+        >
             <div class="lp-cloud-layer" style="--lp-speed: {{ $speed }}; animation-delay: -{{ $loop->index * 9 }}s">
                 @foreach ($clouds as [$x, $y, $w, $h, $blur, $alpha])
-                    <div class="lp-cloud lp-cloud-{{ $depth }}"
-                         style="--x: {{ $x }}vw; --y: {{ $y }}px; --w: {{ $w }}px; --h: {{ $h }}px; --blur: {{ $blur }}px; --a: {{ $alpha }}"></div>
+                    <div
+                        class="lp-cloud lp-cloud-{{ $depth }}"
+                        style="--x: {{ $x }}vw; --y: {{ $y }}px; --w: {{ $w }}px; --h: {{ $h }}px; --blur: {{ $blur }}px; --a: {{ $alpha }}"
+                    ></div>
                 @endforeach
             </div>
         </div>

@@ -35,13 +35,16 @@ class StudentImportTest extends TestCase
     {
         $export = new class($rows) implements FromArray, WithHeadings
         {
+            // Menyimpan data yang akan dipakai untuk membuat file uji.
             public function __construct(private array $rows) {}
 
+            // Mengembalikan baris data untuk isi spreadsheet.
             public function array(): array
             {
                 return $this->rows;
             }
 
+            // Memberi nama pada setiap kolom spreadsheet.
             public function headings(): array
             {
                 return ['nis', 'nama_siswa', 'rombel', 'email', 'password'];

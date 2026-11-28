@@ -5,7 +5,8 @@
     const url = document.body.dataset.presenceUrl;
     if (!url) return;
 
-    const token = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+    const token =
+        document.querySelector('meta[name="csrf-token"]')?.content ?? "";
     const INTERVAL = 45_000;
     let timer = 0;
     let lastSent = Date.now(); // pemuatan halaman sendiri sudah tercatat oleh server
@@ -14,11 +15,17 @@
     const ping = () => {
         lastSent = Date.now();
         fetch(url, {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
-            credentials: 'same-origin',
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": token,
+                "X-Requested-With": "XMLHttpRequest",
+                Accept: "application/json",
+            },
+            credentials: "same-origin",
             keepalive: true,
-        }).catch(() => { /* jaringan putus: coba lagi pada interval berikutnya */ });
+        }).catch(() => {
+            /* jaringan putus: coba lagi pada interval berikutnya */
+        });
     };
 
     // Memulai (ulang) pengiriman sinyal berkala.
@@ -28,8 +35,8 @@
     };
 
     // Tab terlihat: kirim sinyal & lanjutkan. Tab disembunyikan: hentikan sinyal.
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
             if (Date.now() - lastSent > INTERVAL / 2) ping();
             start();
         } else {
@@ -37,5 +44,5 @@
         }
     });
 
-    if (document.visibilityState === 'visible') start();
+    if (document.visibilityState === "visible") start();
 })();

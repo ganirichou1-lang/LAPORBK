@@ -12,28 +12,52 @@
             @csrf
             <div class="flex-1">
                 <label class="field-label" for="nama_kategori">Nama kategori</label>
-                <input id="nama_kategori" name="nama_kategori" class="field-input" value="{{ old('nama_kategori') }}" minlength="3" maxlength="100" required>
+                <input
+                    id="nama_kategori"
+                    name="nama_kategori"
+                    class="field-input"
+                    value="{{ old('nama_kategori') }}"
+                    minlength="3"
+                    maxlength="100"
+                    required
+                />
             </div>
             <button type="submit" class="btn-primary self-end">Tambah</button>
         </form>
 
-        <div class="divide-y divide-ink-100">
+        <div class="divide-ink-100 divide-y">
             @forelse ($categories as $category)
                 <article class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center">
                     <div class="flex-1">
-                        <p class="font-semibold text-ink-900">{{ $category->nama_kategori }}</p>
-                        <p class="mt-1 text-xs text-ink-500">{{ $category->detail_laporan_count }} laporan menggunakan kategori ini</p>
+                        <p class="text-ink-900 font-semibold">{{ $category->nama_kategori }}</p>
+                        <p class="text-ink-500 mt-1 text-xs">
+                            {{ $category->detail_laporan_count }} laporan menggunakan kategori ini
+                        </p>
                     </div>
                     <form action="{{ route('categories.update', $category) }}" method="POST" class="flex gap-2">
                         @csrf
                         @method('PATCH')
-                        <input name="nama_kategori" class="field-input min-w-44" value="{{ $category->nama_kategori }}" minlength="3" maxlength="100" aria-label="Nama kategori" required>
+                        <input
+                            name="nama_kategori"
+                            class="field-input min-w-44"
+                            value="{{ $category->nama_kategori }}"
+                            minlength="3"
+                            maxlength="100"
+                            aria-label="Nama kategori"
+                            required
+                        />
                         <button type="submit" class="btn-secondary">Simpan</button>
                     </form>
-                    <form action="{{ route('categories.destroy', $category) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?')">
+                    <form
+                        action="{{ route('categories.destroy', $category) }}"
+                        method="POST"
+                        onsubmit="return confirm('Hapus kategori ini?');"
+                    >
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-danger-soft" @disabled($category->detail_laporan_count > 0)>Hapus</button>
+                        <button type="submit" class="btn-danger-soft" @disabled($category->detail_laporan_count > 0)>
+                            Hapus
+                        </button>
                     </form>
                 </article>
             @empty

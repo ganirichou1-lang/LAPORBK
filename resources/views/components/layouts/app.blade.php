@@ -38,22 +38,34 @@
 <head>
     @include('partials.head', ['title' => $title])
 </head>
-<body class="app-body {{ $sky ? 'app-body-sky' : '' }}" @if ($teacherProfile) data-presence-url="{{ route('presence.heartbeat') }}" @endif>
+<body
+    class="app-body {{ $sky ? 'app-body-sky' : '' }}"
+    @if ($teacherProfile) data-presence-url="{{ route('presence.heartbeat') }}" @endif
+>
     {{-- ===================== Latar langit & awan (khusus dashboard) ===================== --}}
     @if ($sky)
         {{-- Lapisan langit ringan: awan statis dari gradasi (tanpa filter SVG) + kilau kecil.
              Format awan: [kiri (vw), atas (vh), lebar (px), transparansi]. --}}
         <div class="app-sky" aria-hidden="true">
             @foreach ([[-6, 4, 520, 0.7], [62, 10, 600, 0.6], [-10, 72, 760, 0.95], [30, 80, 820, 1], [70, 70, 780, 0.95]] as [$x, $y, $w, $a])
-                <span class="app-sky-cloud" style="--x: {{ $x }}vw; --y: {{ $y }}vh; --w: {{ $w }}px; --a: {{ $a }}"></span>
+                <span
+                    class="app-sky-cloud"
+                    style="--x: {{ $x }}vw; --y: {{ $y }}vh; --w: {{ $w }}px; --a: {{ $a }}"
+                ></span>
             @endforeach
             @foreach ([[34, 9, '3.4s', '0s'], [58, 5, '4s', '1.4s'], [88, 22, '4.4s', '2.1s']] as [$left, $top, $t, $d])
-                <span class="lp-sparkle" style="left: {{ $left }}%; top: {{ $top }}%; --t: {{ $t }}; --d: {{ $d }}"></span>
+                <span
+                    class="lp-sparkle"
+                    style="left: {{ $left }}%; top: {{ $top }}%; --t: {{ $t }}; --d: {{ $d }}"
+                ></span>
             @endforeach
         </div>
     @endif
 
-    <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-float">Lewati ke konten</a>
+    <a
+        href="#konten"
+        class="focus:shadow-float sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
+    >Lewati ke konten</a>
 
     {{-- ===================== Sidebar (desktop) ===================== --}}
     <aside class="sidebar" aria-label="Navigasi samping">
@@ -67,11 +79,18 @@
                 <ul class="space-y-1">
                     @foreach ($mainItems as $item)
                         <li>
-                            <a href="{{ $item['href'] }}" class="side-link" @if ($activeKey === $item['key']) aria-current="page" @endif>
+                            <a
+                                href="{{ $item['href'] }}"
+                                class="side-link"
+                                @if ($activeKey === $item['key']) aria-current="page" @endif
+                            >
                                 <x-icon :name="$iconOverrides[$item['key']] ?? $item['icon']" />
                                 <span class="truncate">{{ $item['label'] }}</span>
                                 @if ($item['key'] === 'messages' && $unread > 0)
-                                    <span class="side-count" aria-label="{{ $unread }} pesan belum dibaca">{{ $unread > 99 ? '99+' : $unread }}</span>
+                                    <span
+                                        class="side-count"
+                                        aria-label="{{ $unread }} pesan belum dibaca"
+                                    >{{ $unread > 99 ? '99+' : $unread }}</span>
                                 @endif
                             </a>
                         </li>
@@ -85,7 +104,11 @@
                     <ul class="space-y-1">
                         @foreach ($manageItems as $item)
                             <li>
-                                <a href="{{ $item['href'] }}" class="side-link" @if ($activeKey === $item['key']) aria-current="page" @endif>
+                                <a
+                                    href="{{ $item['href'] }}"
+                                    class="side-link"
+                                    @if ($activeKey === $item['key']) aria-current="page" @endif
+                                >
                                     <x-icon :name="$iconOverrides[$item['key']] ?? $item['icon']" />
                                     <span class="truncate">Data master</span>
                                 </a>
@@ -101,7 +124,11 @@
                     <ul class="space-y-1">
                         @foreach ($accountItems as $item)
                             <li>
-                                <a href="{{ $item['href'] }}" class="side-link" @if ($activeKey === $item['key']) aria-current="page" @endif>
+                                <a
+                                    href="{{ $item['href'] }}"
+                                    class="side-link"
+                                    @if ($activeKey === $item['key']) aria-current="page" @endif
+                                >
                                     <x-icon :name="$item['icon']" />
                                     <span class="truncate">{{ $item['label'] }}</span>
                                 </a>
@@ -115,25 +142,42 @@
         <div class="sidebar-foot">
             @if ($teacherProfile)
                 {{-- Status layanan Guru BK: otomatis online saat website dibuka, offline saat ditutup (tanpa tombol) --}}
-                <div class="flex items-center gap-3 rounded-2xl border border-line bg-surface/70 p-3">
+                <div class="border-line bg-surface/70 flex items-center gap-3 rounded-2xl border p-3">
                     <span class="relative">
                         <x-avatar :name="$user->name" size="sm" />
                         <span class="presence-dot {{ $teacherOnline ? 'bg-sage-500' : 'bg-ink-300' }}"></span>
                     </span>
                     <div class="min-w-0 flex-1 leading-tight">
-                        <p class="text-[13px] font-semibold text-ink-900">{{ $teacherOnline ? 'Online' : 'Offline' }}</p>
-                        <p class="mt-0.5 truncate text-[11.5px] text-ink-500">{{ $teacherOnline ? 'Siap mendampingi' : 'Tidak menerima sesi baru' }}</p>
+                        <p class="text-ink-900 text-[13px] font-semibold">
+                            {{ $teacherOnline ? 'Online' : 'Offline' }}
+                        </p>
+                        <p class="text-ink-500 mt-0.5 truncate text-[11.5px]">
+                            {{ $teacherOnline ? 'Siap mendampingi' : 'Tidak menerima sesi baru' }}
+                        </p>
                     </div>
-                    <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2 py-1 text-[10.5px] font-semibold text-ink-500 ring-1 ring-line" title="Status online diatur otomatis: online saat Anda membuka Ruang BK, offline saat ditutup.">
-                        <span class="relative flex size-1.5"><span class="absolute inline-flex size-full animate-ping rounded-full bg-sage-400 opacity-75"></span><span class="relative inline-flex size-1.5 rounded-full bg-sage-500"></span></span>Otomatis
+                    <span
+                        class="text-ink-500 ring-line inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2 py-1 text-[10.5px] font-semibold ring-1"
+                        title="Status online diatur otomatis: online saat Anda membuka Ruang BK, offline saat ditutup."
+                    >
+                        <span class="relative flex size-1.5"
+                            ><span
+                                class="bg-sage-400 absolute inline-flex size-full animate-ping rounded-full opacity-75"
+                            ></span
+                            ><span class="bg-sage-500 relative inline-flex size-1.5 rounded-full"></span></span
+                        >Otomatis
                     </span>
                 </div>
             @elseif (! $isTeacher)
-                <div class="rounded-2xl bg-brand-50 p-4">
-                    <span class="grid size-9 place-items-center rounded-xl bg-white text-brand-600 shadow-sm"><x-icon name="heart" class="size-4.5" /></span>
-                    <p class="mt-3 text-sm font-bold text-ink-900">Butuh teman bicara?</p>
-                    <p class="mt-1 text-xs leading-5 text-ink-600">Ceritakan yang kamu rasakan. Kami siap mendengarkan.</p>
-                    <a href="{{ route('consultations.create') }}" class="btn-primary btn-sm btn-block mt-3.5">Ajukan konsultasi</a>
+                <div class="bg-brand-50 rounded-2xl p-4">
+                    <span class="text-brand-600 grid size-9 place-items-center rounded-xl bg-white shadow-sm"
+                        ><x-icon name="heart" class="size-4.5"
+                    /></span>
+                    <p class="text-ink-900 mt-3 text-sm font-bold">Butuh teman bicara?</p>
+                    <p class="text-ink-600 mt-1 text-xs leading-5">
+                        Ceritakan yang kamu rasakan. Kami siap mendengarkan.
+                    </p>
+                    <a href="{{ route('consultations.create') }}" class="btn-primary btn-sm btn-block mt-3.5"
+                        >Ajukan konsultasi</a>
                 </div>
             @endif
         </div>
@@ -148,13 +192,17 @@
                 </div>
 
                 <div class="hidden min-w-0 lg:block">
-                    <p class="truncate text-[15px] font-bold tracking-tight text-ink-900">{{ $title }}</p>
-                    <p class="mt-0.5 text-xs text-ink-500">{{ now()->translatedFormat('l, j F Y') }}</p>
+                    <p class="text-ink-900 truncate text-[15px] font-bold tracking-tight">{{ $title }}</p>
+                    <p class="text-ink-500 mt-0.5 text-xs">{{ now()->translatedFormat('l, j F Y') }}</p>
                 </div>
 
                 <div class="ml-auto flex items-center gap-2 sm:gap-3">
                     @php $notificationTotal = (int) ($notificationCount ?? 0); @endphp
-                    <a href="{{ route('notifications.index') }}" class="icon-btn" aria-label="Notifikasi{{ $notificationTotal > 0 ? ' ('.$notificationTotal.' belum dibaca)' : '' }}">
+                    <a
+                        href="{{ route('notifications.index') }}"
+                        class="icon-btn"
+                        aria-label="Notifikasi{{ $notificationTotal > 0 ? ' ('.$notificationTotal.' belum dibaca)' : '' }}"
+                    >
                         <x-icon name="bell" class="size-5" />
                         @if ($notificationTotal > 0)
                             <span class="nav-badge">{{ $notificationTotal > 9 ? '9+' : $notificationTotal }}</span>
@@ -166,29 +214,32 @@
                             <summary class="dropdown-trigger" aria-label="Menu akun">
                                 <x-avatar :name="$user->name" size="sm" />
                                 <span class="hidden max-w-40 text-left leading-tight sm:block">
-                                    <span class="block truncate text-[13px] font-semibold text-ink-900">{{ $user->name }}</span>
-                                    <span class="block text-[11.5px] text-ink-500">{{ $roleLabel }}</span>
+                                    <span class="text-ink-900 block truncate text-[13px] font-semibold">{{ $user->name }}</span>
+                                    <span class="text-ink-500 block text-[11.5px]">{{ $roleLabel }}</span>
                                 </span>
                                 <x-icon name="chevron-down" class="dropdown-chevron" />
                             </summary>
 
                             <div class="dropdown-menu">
-                                <div class="px-3 pb-2.5 pt-2">
-                                    <p class="truncate text-sm font-semibold text-ink-900">{{ $user->name }}</p>
-                                    <p class="truncate text-xs text-ink-500">{{ $user->email }}</p>
+                                <div class="px-3 pt-2 pb-2.5">
+                                    <p class="text-ink-900 truncate text-sm font-semibold">{{ $user->name }}</p>
+                                    <p class="text-ink-500 truncate text-xs">{{ $user->email }}</p>
                                 </div>
-                                <div class="mx-1.5 mb-1.5 h-px bg-line"></div>
-                                <a href="{{ route('profile.show') }}" class="dropdown-item"><x-icon name="user" />Profil & kata sandi</a>
+                                <div class="bg-line mx-1.5 mb-1.5 h-px"></div>
+                                <a href="{{ route('profile.show') }}" class="dropdown-item"
+                                    ><x-icon name="user" />Profil & kata sandi</a>
                                 <a href="{{ route('messages.index') }}" class="dropdown-item">
                                     <x-icon name="message" />Pesan
                                     @if ($unread > 0)
                                         <span class="nav-count ml-auto">{{ $unread }}</span>
                                     @endif
                                 </a>
-                                <div class="mx-1.5 my-1.5 h-px bg-line"></div>
+                                <div class="bg-line mx-1.5 my-1.5 h-px"></div>
                                 <form method="POST" action="{{ route('logout') }}" data-allow-resubmit>
                                     @csrf
-                                    <button type="submit" class="dropdown-item dropdown-item-danger"><x-icon name="log-out" />Keluar</button>
+                                    <button type="submit" class="dropdown-item dropdown-item-danger">
+                                        <x-icon name="log-out" />Keluar
+                                    </button>
                                 </form>
                             </div>
                         </details>
@@ -198,7 +249,10 @@
         </header>
 
         {{-- ===================== Konten ===================== --}}
-        <main id="konten" class="page-enter mx-auto w-full flex-1 px-4 pb-28 pt-5 sm:px-6 sm:pt-6 lg:px-10 lg:pb-14 lg:pt-8 {{ $maxWidth }}">
+        <main
+            id="konten"
+            class="page-enter mx-auto w-full flex-1 px-4 pb-28 pt-5 sm:px-6 sm:pt-6 lg:px-10 lg:pb-14 lg:pt-8 {{ $maxWidth }}"
+        >
             @if (session('status'))
                 <div class="alert alert-success" role="status">
                     <x-icon name="check-circle" class="mt-0.5 size-5 shrink-0" />
@@ -235,9 +289,11 @@
     <nav class="bottom-nav" aria-label="Navigasi utama (ponsel)">
         <div class="bottom-nav-inner">
             @foreach ($menuItems as $item)
-                <a href="{{ $item['href'] }}"
-                   class="bottom-nav-link"
-                   @if ($activeKey === $item['key']) aria-current="page" @endif>
+                <a
+                    href="{{ $item['href'] }}"
+                    class="bottom-nav-link"
+                    @if ($activeKey === $item['key']) aria-current="page" @endif
+                >
                     <span class="nav-pill">
                         <x-icon :name="$iconOverrides[$item['key']] ?? $item['icon']" class="size-5.5" />
                         @if ($item['key'] === 'messages' && $unread > 0)

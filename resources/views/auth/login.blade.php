@@ -1,9 +1,17 @@
 {{-- Halaman masuk (layout langit + maskot "Awan"). --}}
-<x-layouts.auth-sky title="Masuk" :panel-title="['Cerita.', 'Didengar.', 'Didampingi.']"
-                    panel-text="Ruang BK SMK Wikrama Bogor — tempat aman untuk bertanya dan bercerita.">
+<x-layouts.auth-sky
+    title="Masuk"
+    :panel-title="['Cerita.', 'Didengar.', 'Didampingi.']"
+    panel-text="Ruang BK SMK Wikrama Bogor — tempat aman untuk bertanya dan bercerita."
+>
     <div class="au-head au-in" style="--d: 0">
-        <span class="au-logo"><img src="{{ asset('images/smk-wikrama-logo.png') }}" alt="Logo SMK Wikrama Bogor" class="size-full object-contain"></span>
-        <p class="lp-mono mt-2 text-[10.5px] text-ink-500">Ruang BK · SMK Wikrama Bogor</p>
+        <span class="au-logo"
+            ><img
+                src="{{ asset('images/smk-wikrama-logo.png') }}"
+                alt="Logo SMK Wikrama Bogor"
+                class="size-full object-contain"
+        /></span>
+        <p class="lp-mono text-ink-500 mt-2 text-[10.5px]">Ruang BK · SMK Wikrama Bogor</p>
     </div>
 
     <h1 class="au-title au-in" style="--d: 1">Selamat datang kembali</h1>
@@ -30,9 +38,19 @@
             <label for="email" class="label">Email</label>
             <div class="relative">
                 <x-icon name="mail" class="field-icon" />
-                <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" maxlength="255" required autofocus
-                       placeholder="nama@smkwikrama.sch.id" data-watch="look"
-                       class="input input-with-icon @error('email') input-error @enderror">
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value="{{ old('email') }}"
+                    autocomplete="username"
+                    maxlength="255"
+                    required
+                    autofocus
+                    placeholder="nama@smkwikrama.sch.id"
+                    data-watch="look"
+                    class="input input-with-icon @error('email') input-error @enderror"
+                />
             </div>
         </div>
 
@@ -46,7 +64,7 @@
         </div>
 
         <label class="au-check au-in" style="--d: 5">
-            <input type="checkbox" name="remember" value="1" class="peer sr-only" @checked(old('remember'))>
+            <input type="checkbox" name="remember" value="1" class="peer sr-only" @checked(old('remember')) />
             <span class="au-check-box"><x-icon name="check" class="size-3.5" /></span>
             Ingat saya di perangkat ini
         </label>
@@ -68,8 +86,13 @@
 
     <div class="au-note au-in" style="--d: 7">
         <span class="au-note-icon"><x-icon name="shield-check" class="size-4.5" /></span>
-        <p><b class="text-ink-900">Satu akun, akses yang tepat</b> — tampilan siswa atau Guru BK dikenali otomatis dari akunmu.</p>
+        <p>
+            <b class="text-ink-900">Satu akun, akses yang tepat</b> — tampilan siswa atau Guru BK dikenali otomatis dari
+            akunmu.
+        </p>
     </div>
 
-    <p class="au-in mt-5 text-center text-xs text-ink-500" style="--d: 8">Kesulitan masuk? Hubungi Guru BK atau admin sekolah.</p>
+    <p class="au-in text-ink-500 mt-5 text-center text-xs" style="--d: 8">
+        Kesulitan masuk? Hubungi Guru BK atau admin sekolah.
+    </p>
 </x-layouts.auth-sky>

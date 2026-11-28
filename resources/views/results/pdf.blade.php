@@ -2,18 +2,51 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="utf-8">
+    <meta charset="utf-8" />
     <title>Rekap Hasil Konsultasi</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #172033; }
-        h1 { font-size: 18px; margin-bottom: 4px; }
-        .meta { color: #64748b; margin-bottom: 16px; }
-        table { width: 100%; border-collapse: collapse; }
-        th { background: #eef2ff; text-align: left; }
-        th, td { border: 1px solid #cbd5e1; padding: 6px; vertical-align: top; }
-        ol { margin: 0; padding-left: 14px; }
-        .late { color: #be123c; font-weight: bold; }
-        .note { margin-top: 14px; color: #64748b; font-size: 9px; }
+        body {
+            font-family:
+                DejaVu Sans,
+                sans-serif;
+            font-size: 10px;
+            color: #172033;
+        }
+        h1 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        .meta {
+            color: #64748b;
+            margin-bottom: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #eef2ff;
+            text-align: left;
+        }
+        th,
+        td {
+            border: 1px solid #cbd5e1;
+            padding: 6px;
+            vertical-align: top;
+        }
+        ol {
+            margin: 0;
+            padding-left: 14px;
+        }
+        .late {
+            color: #be123c;
+            font-weight: bold;
+        }
+        .note {
+            margin-top: 14px;
+            color: #64748b;
+            font-size: 9px;
+        }
     </style>
 </head>
 <body>
@@ -38,7 +71,9 @@
             @forelse ($results as $result)
                 <tr>
                     <td>{{ $result->tanggal_selesai?->format('d/m/Y') ?? '-' }}</td>
-                    <td>{{ $result->konsultasi?->siswa?->nama_siswa ?? '-' }}<br>{{ $result->konsultasi?->siswa?->rombel }}</td>
+                    <td>
+                        {{ $result->konsultasi?->siswa?->nama_siswa ?? '-' }}<br />{{ $result->konsultasi?->siswa?->rombel }}
+                    </td>
                     <td>{{ $result->konsultasi?->topik_konsultasi }}</td>
                     <td>{{ $result->rangkuman_masalah }}</td>
                     <td>
@@ -53,10 +88,14 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6">Tidak ada hasil konsultasi yang cocok.</td></tr>
+                <tr>
+                    <td colspan="6">Tidak ada hasil konsultasi yang cocok.</td>
+                </tr>
             @endforelse
         </tbody>
     </table>
-    <p class="note">Dokumen ini berisi data konseling yang bersifat rahasia. Simpan dan bagikan hanya untuk kepentingan layanan BK.</p>
+    <p class="note">
+        Dokumen ini berisi data konseling yang bersifat rahasia. Simpan dan bagikan hanya untuk kepentingan layanan BK.
+    </p>
 </body>
 </html>
