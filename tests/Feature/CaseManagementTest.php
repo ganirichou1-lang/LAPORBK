@@ -38,6 +38,9 @@ class CaseManagementTest extends TestCase
         ]);
     }
 
+    /**
+     * Menjalankan proses test student submits a report with categories.
+     */
     public function test_student_submits_a_report_with_categories(): void
     {
         $this->otherStudent();
@@ -73,6 +76,9 @@ class CaseManagementTest extends TestCase
             ->assertSee('Saya merasa cemas setiap kali ujian dimulai.');
     }
 
+    /**
+     * Menjalankan proses test teacher updates case status categories and note.
+     */
     public function test_teacher_updates_case_status_categories_and_note(): void
     {
         $report = $this->makeReport();
@@ -93,6 +99,9 @@ class CaseManagementTest extends TestCase
         $this->assertSame('Fokus regulasi emosi.', $report->catatanSpesifik());
     }
 
+    /**
+     * Menjalankan proses test student cannot modify or view other students cases.
+     */
     public function test_student_cannot_modify_or_view_other_students_cases(): void
     {
         $report = $this->makeReport();
@@ -105,6 +114,9 @@ class CaseManagementTest extends TestCase
             ->assertForbidden();
     }
 
+    /**
+     * Menjalankan proses test follow up timeline flow.
+     */
     public function test_follow_up_timeline_flow(): void
     {
         $report = $this->makeReport();
@@ -137,6 +149,9 @@ class CaseManagementTest extends TestCase
             ->assertForbidden();
     }
 
+    /**
+     * Menjalankan proses test follow up must belong to the report in the url.
+     */
     public function test_follow_up_must_belong_to_the_report_in_the_url(): void
     {
         $report = $this->makeReport();
@@ -148,6 +163,9 @@ class CaseManagementTest extends TestCase
             ->assertNotFound();
     }
 
+    /**
+     * Menjalankan proses test report pages render for both roles.
+     */
     public function test_report_pages_render_for_both_roles(): void
     {
         $report = $this->makeReport();
@@ -161,6 +179,9 @@ class CaseManagementTest extends TestCase
             ->assertOk()->assertSee('Detail laporan');
     }
 
+    /**
+     * Menjalankan proses test teacher can manage master categories.
+     */
     public function test_teacher_can_manage_master_categories(): void
     {
         $this->actingAs($this->teacherUser)
@@ -182,6 +203,9 @@ class CaseManagementTest extends TestCase
         $this->assertModelMissing($category);
     }
 
+    /**
+     * Menjalankan proses test student cannot manage master categories.
+     */
     public function test_student_cannot_manage_master_categories(): void
     {
         $this->actingAs($this->studentUser)
@@ -193,6 +217,9 @@ class CaseManagementTest extends TestCase
             ->assertForbidden();
     }
 
+    /**
+     * Menjalankan proses test category cannot be deleted when still used by a report.
+     */
     public function test_category_cannot_be_deleted_when_still_used_by_a_report(): void
     {
         $report = $this->makeReport();
@@ -205,6 +232,9 @@ class CaseManagementTest extends TestCase
         $this->assertModelExists($this->akademik);
     }
 
+    /**
+     * Menjalankan proses test teacher can download excel and pdf reports.
+     */
     public function test_teacher_can_download_excel_and_pdf_reports(): void
     {
         $this->makeReport();
@@ -220,6 +250,9 @@ class CaseManagementTest extends TestCase
             ->assertDownload('laporan-bk.pdf');
     }
 
+    /**
+     * Menjalankan proses test follow up trigger updates report status.
+     */
     public function test_follow_up_trigger_updates_report_status(): void
     {
         $report = $this->makeReport();

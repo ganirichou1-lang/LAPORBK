@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Hash;
  *   php artisan db:seed --class=PembimbingSeeder
  * Bawaan: pembimbing@smkwikrama.test / password, Pak Dedi, Rayon Cicurug 1.
  */
+/**
+ * Mendefinisikan PembimbingSeeder beserta aturan dan perilakunya.
+ */
 class PembimbingSeeder extends Seeder
 {
     /** Menjalankan seeder. */

@@ -16,6 +16,9 @@ use Illuminate\View\View;
  * Halaman muka (landing page). Angka statistik diambil langsung dari sistem (bukan angka karangan)
  * dan disimpan di cache selama 10 menit agar halaman publik tetap ringan.
  */
+/**
+ * Mendefinisikan WelcomeController beserta aturan dan perilakunya.
+ */
 class WelcomeController extends Controller
 {
     /** Menampilkan halaman muka beserta statistik dari database. */

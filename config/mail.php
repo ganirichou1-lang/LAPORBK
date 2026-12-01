@@ -1,4 +1,5 @@
 <?php
+// Berkas mail.php mengelola bagian config.
 
 return [
 

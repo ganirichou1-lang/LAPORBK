@@ -21,6 +21,9 @@ use Illuminate\View\View;
  * Isi laporan, percakapan, dan hasil konseling tetap rahasia antara siswa & Guru BK;
  * Pembimbing Siswa hanya melihat kode, kategori, status, dan tanggalnya.
  */
+/**
+ * Mendefinisikan SiswaBimbinganController beserta aturan dan perilakunya.
+ */
 class SiswaBimbinganController extends Controller
 {
     /** Daftar siswa bimbingan, dikelompokkan per rombel (cari & filter). */

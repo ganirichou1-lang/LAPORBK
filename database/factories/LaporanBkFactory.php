@@ -14,12 +14,18 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  *
  * @extends Factory<LaporanBk>
  */
+/**
+ * Mendefinisikan LaporanBkFactory beserta aturan dan perilakunya.
+ */
 class LaporanBkFactory extends Factory
 {
     /**
      * Nilai bawaan laporan BK palsu.
      *
      * @return array<string, mixed>
+     */
+    /**
+     * Menjalankan proses definition.
      */
     public function definition(): array
     {

@@ -41,6 +41,9 @@ class NotificationTest extends TestCase
         return LaporanBk::firstOrFail();
     }
 
+    /**
+     * Menjalankan proses test report lifecycle notifies teacher and student.
+     */
     public function test_report_lifecycle_notifies_teacher_and_student(): void
     {
         $report = $this->studentReport();
@@ -68,6 +71,9 @@ class NotificationTest extends TestCase
         $this->assertSame(1, $this->studentUser->notifications()->where('type', TindakLanjutBaruNotification::class)->count());
     }
 
+    /**
+     * Menjalankan proses test consultation flow notifies both sides.
+     */
     public function test_consultation_flow_notifies_both_sides(): void
     {
         $this->actingAs($this->studentUser)->post(route('consultations.store'), [
@@ -87,6 +93,9 @@ class NotificationTest extends TestCase
         $this->assertSame('Pengajuan konsultasimu diterima', $notification->data['judul']);
     }
 
+    /**
+     * Menjalankan proses test bell page lists opens and marks notifications as read.
+     */
     public function test_bell_page_lists_opens_and_marks_notifications_as_read(): void
     {
         $report = $this->studentReport();
@@ -105,6 +114,9 @@ class NotificationTest extends TestCase
         $this->assertNotNull($notification->fresh()->read_at);
     }
 
+    /**
+     * Menjalankan proses test mark all as read and filter unread.
+     */
     public function test_mark_all_as_read_and_filter_unread(): void
     {
         $this->studentReport();
@@ -118,6 +130,9 @@ class NotificationTest extends TestCase
         $this->assertSame(0, $this->teacherUser->unreadNotifications()->count());
     }
 
+    /**
+     * Menjalankan proses test user cannot open someone elses notification.
+     */
     public function test_user_cannot_open_someone_elses_notification(): void
     {
         $this->studentReport();
@@ -127,6 +142,9 @@ class NotificationTest extends TestCase
         $this->assertNull($notification->fresh()->read_at);
     }
 
+    /**
+     * Menjalankan proses test external urls in notifications are never followed.
+     */
     public function test_external_urls_in_notifications_are_never_followed(): void
     {
         $this->teacherUser->notifications()->create([

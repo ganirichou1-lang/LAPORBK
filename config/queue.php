@@ -1,4 +1,5 @@
 <?php
+// Berkas queue.php mengelola bagian config.
 
 return [
 

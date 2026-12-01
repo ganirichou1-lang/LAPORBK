@@ -19,6 +19,9 @@ use Illuminate\View\View;
  * Rekap seluruh hasil konsultasi (lintas sesi), lengkap dengan pencarian, filter evaluasi, dan ekspor PDF.
  * Detail per sesi tetap ditangani ConsultationResultController.
  */
+/**
+ * Mendefinisikan HasilKonsultasiController beserta aturan dan perilakunya.
+ */
 class HasilKonsultasiController extends Controller
 {
     /** @var array<string, string> */
@@ -91,6 +94,9 @@ class HasilKonsultasiController extends Controller
      *
      * @return array{search: string, evaluasi: string, sort: string}
      */
+    /**
+     * Menjalankan proses filters.
+     */
     private function filters(Request $request): array
     {
         $evaluation = (string) $request->query('evaluasi');
@@ -109,6 +115,9 @@ class HasilKonsultasiController extends Controller
      * @param  array{search: string, evaluasi: string, sort: string}  $filters
      * @return Builder<HasilKonsultasi>
      */
+    /**
+     * Menjalankan proses query.
+     */
     private function query(User $user, array $filters): Builder
     {
         return $this->scoped($user)
@@ -122,6 +131,9 @@ class HasilKonsultasiController extends Controller
      * Membatasi data: Guru BK melihat miliknya, siswa melihat miliknya sendiri.
      *
      * @return Builder<HasilKonsultasi>
+     */
+    /**
+     * Menjalankan proses scoped.
      */
     private function scoped(User $user): Builder
     {

@@ -35,6 +35,9 @@ class ConsultationResultRecapTest extends TestCase
         ]);
     }
 
+    /**
+     * Menjalankan proses test each role only sees own results.
+     */
     public function test_each_role_only_sees_own_results(): void
     {
         $this->makeResult('Cemas ujian', 'Rangkuman milik siswa satu.', now()->addDays(10)->toDateString());
@@ -53,6 +56,9 @@ class ConsultationResultRecapTest extends TestCase
             ->assertOk()->assertSee('Cemas ujian')->assertDontSee('Topik rahasia lain');
     }
 
+    /**
+     * Menjalankan proses test results can be searched filtered by evaluation and sorted.
+     */
     public function test_results_can_be_searched_filtered_by_evaluation_and_sorted(): void
     {
         $this->makeResult('Topik lewat', 'Kesulitan tidur.', now()->subDays(2)->toDateString());
@@ -73,6 +79,9 @@ class ConsultationResultRecapTest extends TestCase
             ->assertOk()->assertSeeInOrder(['Topik lewat', 'Topik dekat', 'Topik jauh']);
     }
 
+    /**
+     * Menjalankan proses test teacher exports results as pdf and students cannot.
+     */
     public function test_teacher_exports_results_as_pdf_and_students_cannot(): void
     {
         $this->makeResult('Cemas ujian', 'Rangkuman untuk PDF.', now()->addDays(5)->toDateString());

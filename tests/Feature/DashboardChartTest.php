@@ -20,6 +20,9 @@ class DashboardChartTest extends TestCase
         $this->setUpActors();
     }
 
+    /**
+     * Menjalankan proses test teacher dashboard provides chart data for own reports only.
+     */
     public function test_teacher_dashboard_provides_chart_data_for_own_reports_only(): void
     {
         $this->travelTo(now()->setDate(2026, 11, 15));
@@ -52,6 +55,9 @@ class DashboardChartTest extends TestCase
             ->assertSee('js/chart.umd.js', false);
     }
 
+    /**
+     * Menjalankan proses test student dashboard does not load charts.
+     */
     public function test_student_dashboard_does_not_load_charts(): void
     {
         $this->actingAs($this->studentUser)->get(route('dashboard'))

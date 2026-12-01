@@ -21,6 +21,9 @@ class ReminderCommandTest extends TestCase
         $this->setUpActors();
     }
 
+    /**
+     * Menjalankan proses test daily reminders are sent once to the right people.
+     */
     public function test_daily_reminders_are_sent_once_to_the_right_people(): void
     {
         $tomorrow = now()->addDay()->startOfDay();
@@ -61,6 +64,9 @@ class ReminderCommandTest extends TestCase
         $this->assertSame(5, $this->studentUser->notifications()->count() + $this->teacherUser->notifications()->where('type', PengingatNotification::class)->count());
     }
 
+    /**
+     * Menjalankan proses test command is scheduled daily.
+     */
     public function test_command_is_scheduled_daily(): void
     {
         $this->artisan('schedule:list')->expectsOutputToContain('bk:kirim-pengingat')->assertSuccessful();

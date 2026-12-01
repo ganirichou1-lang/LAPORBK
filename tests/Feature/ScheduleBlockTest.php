@@ -30,6 +30,9 @@ class ScheduleBlockTest extends TestCase
             ->json();
     }
 
+    /**
+     * Menjalankan proses test full day block closes all slots and rejects booking.
+     */
     public function test_full_day_block_closes_all_slots_and_rejects_booking(): void
     {
         $day = $this->nextSchoolDay()->toDateString();
@@ -51,6 +54,9 @@ class ScheduleBlockTest extends TestCase
         ])->assertSessionHasErrors('jam');
     }
 
+    /**
+     * Menjalankan proses test partial block only closes overlapping slots.
+     */
     public function test_partial_block_only_closes_overlapping_slots(): void
     {
         $day = $this->nextSchoolDay()->toDateString();
@@ -71,6 +77,9 @@ class ScheduleBlockTest extends TestCase
         ])->assertSessionHasNoErrors();
     }
 
+    /**
+     * Menjalankan proses test teacher is warned about existing sessions and can reopen the slot.
+     */
     public function test_teacher_is_warned_about_existing_sessions_and_can_reopen_the_slot(): void
     {
         $day = $this->nextSchoolDay();
@@ -89,6 +98,9 @@ class ScheduleBlockTest extends TestCase
         $this->assertSame(0, JadwalBlokir::count());
     }
 
+    /**
+     * Menjalankan proses test block validation and ownership.
+     */
     public function test_block_validation_and_ownership(): void
     {
         $this->actingAs($this->teacherUser)->post(route('schedule.blocks.store'), [

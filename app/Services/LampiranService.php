@@ -26,6 +26,9 @@ class LampiranService
      * @param  array<int, UploadedFile>  $files
      * @return list<LampiranLaporan>
      */
+    /**
+     * Menjalankan proses store.
+     */
     public function store(LaporanBk $report, array $files, ?User $uploader): array
     {
         $storedPaths = [];

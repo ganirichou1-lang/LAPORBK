@@ -1,4 +1,5 @@
 <?php
+// Berkas bk.php mengelola bagian config.
 
 return [
     'teacher' => [

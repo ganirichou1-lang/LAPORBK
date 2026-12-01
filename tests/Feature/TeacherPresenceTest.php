@@ -19,6 +19,9 @@ class TeacherPresenceTest extends TestCase
         $this->setUpActors();
     }
 
+    /**
+     * Menjalankan proses test teacher becomes online automatically when opening the website.
+     */
     public function test_teacher_becomes_online_automatically_when_opening_the_website(): void
     {
         $this->assertFalse($this->teacher->fresh()->isOnline());
@@ -35,6 +38,9 @@ class TeacherPresenceTest extends TestCase
         $this->assertNotNull($teacher->terakhir_aktif);
     }
 
+    /**
+     * Menjalankan proses test teacher goes offline after two minutes without activity.
+     */
     public function test_teacher_goes_offline_after_two_minutes_without_activity(): void
     {
         $this->actingAs($this->teacherUser)->get(route('dashboard'));
@@ -49,6 +55,9 @@ class TeacherPresenceTest extends TestCase
         $this->assertSame(StatusOnline::Offline, $this->teacher->fresh()->status_online);
     }
 
+    /**
+     * Menjalankan proses test heartbeat keeps teacher online while page stays open.
+     */
     public function test_heartbeat_keeps_teacher_online_while_page_stays_open(): void
     {
         $this->actingAs($this->teacherUser)->get(route('dashboard'));
@@ -61,6 +70,9 @@ class TeacherPresenceTest extends TestCase
         $this->assertTrue($this->teacher->fresh()->isOnline());
     }
 
+    /**
+     * Menjalankan proses test logout sets teacher offline immediately.
+     */
     public function test_logout_sets_teacher_offline_immediately(): void
     {
         $this->actingAs($this->teacherUser)->get(route('dashboard'));
@@ -71,6 +83,9 @@ class TeacherPresenceTest extends TestCase
         $this->assertFalse($this->teacher->fresh()->isOnline());
     }
 
+    /**
+     * Menjalankan proses test students see live status and cannot send heartbeat or toggle.
+     */
     public function test_students_see_live_status_and_cannot_send_heartbeat_or_toggle(): void
     {
         $this->actingAs($this->studentUser)->post(route('presence.heartbeat'))->assertForbidden();

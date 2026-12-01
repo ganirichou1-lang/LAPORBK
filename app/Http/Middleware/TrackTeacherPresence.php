@@ -11,6 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
  * Setiap kali Guru BK membuka halaman (atau browser mengirim sinyal kehadiran),
  * waktu aktivitas terakhirnya dicatat sehingga statusnya otomatis menjadi online.
  */
+/**
+ * Mendefinisikan TrackTeacherPresence beserta aturan dan perilakunya.
+ */
 class TrackTeacherPresence
 {
     /** Dependensi yang disuntikkan otomatis oleh Laravel. */

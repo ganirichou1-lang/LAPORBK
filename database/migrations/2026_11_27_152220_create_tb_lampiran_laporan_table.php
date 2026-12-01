@@ -1,4 +1,5 @@
 <?php
+// Berkas 2026_11_27_152220_create_tb_lampiran_laporan_table.php mengelola bagian database/migrations.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

@@ -12,6 +12,9 @@ use App\Models\SuratPanggilan;
  * Guru BK membuat surat → dititipkan ke Pembimbing Siswa (menunggu) → PS mengonfirmasi diterima
  * → PS menyerahkannya ke orang tua (diserahkan). Setiap langkah mengirim notifikasi.
  */
+/**
+ * Mendefinisikan RujukanService beserta aturan dan perilakunya.
+ */
 class RujukanService
 {
     /** Dependensi yang disuntikkan otomatis oleh Laravel. */

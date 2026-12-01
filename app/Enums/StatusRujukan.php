@@ -8,6 +8,9 @@ use App\Contracts\Badgeable;
  * Perjalanan surat panggilan orang tua lewat Pembimbing Siswa:
  * dikirim Guru BK (menunggu) → diterima Pembimbing Siswa → diserahkan ke orang tua.
  */
+/**
+ * Mendefinisikan StatusRujukan beserta aturan dan perilakunya.
+ */
 enum StatusRujukan: string implements Badgeable
 {
     case Menunggu = 'menunggu';
@@ -38,6 +41,9 @@ enum StatusRujukan: string implements Badgeable
      * Nilai status yang belum sampai ke orang tua, untuk query whereIn.
      *
      * @return list<string>
+     */
+    /**
+     * Menjalankan proses belum selesai values.
      */
     public static function belumSelesaiValues(): array
     {

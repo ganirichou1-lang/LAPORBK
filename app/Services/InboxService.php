@@ -16,6 +16,9 @@ class InboxService
      *
      * @return Collection<int, Konsultasi>
      */
+    /**
+     * Menjalankan proses threads for.
+     */
     public function threadsFor(User $user): Collection
     {
         $otherParty = $user->isSiswa() ? 'guru_bk' : 'siswa';

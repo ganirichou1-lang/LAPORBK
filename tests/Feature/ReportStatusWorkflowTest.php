@@ -36,6 +36,9 @@ class ReportStatusWorkflowTest extends TestCase
         return $report;
     }
 
+    /**
+     * Menjalankan proses test student report becomes read when assigned teacher opens it.
+     */
     public function test_student_report_becomes_read_when_assigned_teacher_opens_it(): void
     {
         $report = $this->makeReport('siswa');
@@ -49,6 +52,9 @@ class ReportStatusWorkflowTest extends TestCase
         $this->actingAs($this->studentUser)->get(route('reports.index'))->assertOk()->assertSee('Dibaca');
     }
 
+    /**
+     * Menjalankan proses test teacher processes a student report without editing its content.
+     */
     public function test_teacher_processes_a_student_report_without_editing_its_content(): void
     {
         $report = $this->makeReport('siswa');
@@ -80,6 +86,9 @@ class ReportStatusWorkflowTest extends TestCase
         $this->assertSame(StatusKasus::Selesai, $report->fresh()->status_kasus);
     }
 
+    /**
+     * Menjalankan proses test only the assigned teacher can process and not twice.
+     */
     public function test_only_the_assigned_teacher_can_process_and_not_twice(): void
     {
         $report = $this->makeReport('siswa');
@@ -93,6 +102,9 @@ class ReportStatusWorkflowTest extends TestCase
             ->assertOk()->assertDontSee('Lanjutkan proses')->assertSee('Buka tindak lanjut');
     }
 
+    /**
+     * Menjalankan proses test teacher own report stays new and is editable without follow up button.
+     */
     public function test_teacher_own_report_stays_new_and_is_editable_without_follow_up_button(): void
     {
         $report = $this->makeReport('guru_bk');
@@ -106,6 +118,9 @@ class ReportStatusWorkflowTest extends TestCase
         $this->assertSame(StatusKasus::Baru, $report->fresh()->status_kasus);
     }
 
+    /**
+     * Menjalankan proses test setting status to processed goes straight to follow up page.
+     */
     public function test_setting_status_to_processed_goes_straight_to_follow_up_page(): void
     {
         $report = $this->makeReport('guru_bk');
@@ -126,6 +141,9 @@ class ReportStatusWorkflowTest extends TestCase
         $this->actingAs($this->studentUser)->get(route('reports.show', $report))->assertOk();
     }
 
+    /**
+     * Menjalankan proses test finishing requires conclusion and opens result page.
+     */
     public function test_finishing_requires_conclusion_and_opens_result_page(): void
     {
         $report = $this->makeReport('guru_bk', 'diproses');
@@ -155,6 +173,9 @@ class ReportStatusWorkflowTest extends TestCase
         $this->actingAs($this->otherStudent())->get(route('reports.result', $report))->assertForbidden();
     }
 
+    /**
+     * Menjalankan proses test finishing from follow up page opens result page.
+     */
     public function test_finishing_from_follow_up_page_opens_result_page(): void
     {
         $report = $this->makeReport('guru_bk', 'diproses');
@@ -170,6 +191,9 @@ class ReportStatusWorkflowTest extends TestCase
             ->assertOk()->assertSee('Kasus tuntas setelah dua kali konseling.')->assertSee('Konseling individual')->assertSee('Siswa lebih tenang.');
     }
 
+    /**
+     * Menjalankan proses test result page redirects when report is not finished.
+     */
     public function test_result_page_redirects_when_report_is_not_finished(): void
     {
         $report = $this->makeReport('guru_bk');

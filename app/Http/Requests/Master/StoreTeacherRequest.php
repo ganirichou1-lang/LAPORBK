@@ -31,6 +31,9 @@ class StoreTeacherRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
+    /**
+     * Menjalankan proses rules.
+     */
     public function rules(): array
     {
         return [
@@ -44,6 +47,9 @@ class StoreTeacherRequest extends FormRequest
      * Pesan galat validasi berbahasa Indonesia.
      *
      * @return array<string, string>
+     */
+    /**
+     * Menjalankan proses messages.
      */
     public function messages(): array
     {

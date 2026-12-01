@@ -1,4 +1,5 @@
 <?php
+// Berkas session.php mengelola bagian config.
 
 use Illuminate\Support\Str;
 

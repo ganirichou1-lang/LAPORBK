@@ -93,6 +93,9 @@ class ReportController extends Controller
      * Aduan siswa yang baru dibuka Guru BK yang dituju berubah menjadi "Dibaca";
      * laporan berstatus "Diproses" langsung diarahkan ke halaman tindak lanjut (kecuali ?detail=1).
      */
+    /**
+     * Menjalankan proses show.
+     */
     public function show(Request $request, LaporanBk $report, CaseService $cases): View|RedirectResponse
     {
         Gate::authorize('view', $report);

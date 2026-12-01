@@ -15,12 +15,18 @@ use App\Notifications\PengingatNotification;
  * Pengingat harian (dijalankan scheduler lewat perintah `bk:kirim-pengingat`).
  * Setiap pengingat membawa kunci unik sehingga menjalankan perintah berulang kali tidak menggandakan notifikasi.
  */
+/**
+ * Mendefinisikan ReminderService beserta aturan dan perilakunya.
+ */
 class ReminderService
 {
     /**
      * Mengirim semua jenis pengingat dan mengembalikan jumlah yang terkirim per jenis.
      *
      * @return array{konsultasi: int, tindak_lanjut: int, terlambat: int, evaluasi: int, rujukan: int}
+     */
+    /**
+     * Menjalankan proses send all.
      */
     public function sendAll(): array
     {

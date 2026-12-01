@@ -1,4 +1,5 @@
 <?php
+// Berkas cache.php mengelola bagian config.
 
 use Illuminate\Support\Str;
 

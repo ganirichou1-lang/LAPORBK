@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Tabel tb_rujukan: surat panggilan orang tua yang dititipkan Guru BK ke Pembimbing Siswa
  * sebelum sampai ke orang tua, beserta status penyerahannya.
  */
+/**
+ * Mendefinisikan Rujukan beserta aturan dan perilakunya.
+ */
 class Rujukan extends Model
 {
     protected $table = 'tb_rujukan';

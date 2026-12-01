@@ -1,4 +1,5 @@
 <?php
+// Berkas app.php mengelola bagian config.
 
 return [
 

@@ -36,6 +36,9 @@ class CounselingService
      *
      * @param  array{id_guru_bk: int, topik_konsultasi: string, metode: string, jadwal_konsultasi?: ?string}  $data
      */
+    /**
+     * Menjalankan proses create consultation.
+     */
     public function createConsultation(User $user, array $data): Konsultasi
     {
         $student = $user->siswa;
@@ -68,6 +71,9 @@ class CounselingService
      * Guru BK mengubah status/jadwal konsultasi (konsultasi yang sudah ditutup tidak bisa dibuka lagi).
      *
      * @param  array{status_konsultasi: string, jadwal_konsultasi?: ?string}  $data
+     */
+    /**
+     * Menjalankan proses update consultation.
      */
     public function updateConsultation(Konsultasi $consultation, array $data): void
     {
@@ -120,6 +126,9 @@ class CounselingService
      * Mengakhiri sesi: menyimpan hasil konsultasi dan menandai konsultasi selesai.
      *
      * @param  array{rangkuman_masalah: string, saran_solusi: string, tanggal_evaluasi?: ?string}  $data
+     */
+    /**
+     * Menjalankan proses complete consultation.
      */
     public function completeConsultation(Konsultasi $consultation, array $data): HasilKonsultasi
     {
@@ -179,6 +188,9 @@ class CounselingService
      *
      * @return Collection<int, Pesan>
      */
+    /**
+     * Menjalankan proses messages after.
+     */
     public function messagesAfter(Konsultasi $consultation, int $afterId): Collection
     {
         return $consultation->pesan()->where('id_pesan', '>', $afterId)->orderBy('id_pesan')->get();
@@ -196,6 +208,9 @@ class CounselingService
      * Laporan, kategori, dan lampiran bukti disimpan dalam satu transaksi.
      *
      * @param  array{id_guru_bk?: int, nis?: int, isi_laporan: string, category_ids: list<int>, catatan_spesifik?: ?string, lampiran?: array<int, UploadedFile>}  $data
+     */
+    /**
+     * Menjalankan proses create report.
      */
     public function createReport(User $user, array $data): LaporanBk
     {

@@ -32,6 +32,9 @@ class StudentCaseBookTest extends TestCase
         ]);
     }
 
+    /**
+     * Menjalankan proses test casebook shows own history and hides other teachers content.
+     */
     public function test_casebook_shows_own_history_and_hides_other_teachers_content(): void
     {
         $category = KategoriMasalah::create(['nama_kategori' => 'Kecemasan']);
@@ -65,6 +68,9 @@ class StudentCaseBookTest extends TestCase
             ->assertOk()->assertSee(route('students.casebook', 123456), false);
     }
 
+    /**
+     * Menjalankan proses test casebook pdf and note.
+     */
     public function test_casebook_pdf_and_note(): void
     {
         $this->makeReport($this->teacher->id_guru_bk, 'Sering terlambat masuk kelas.');
@@ -81,6 +87,9 @@ class StudentCaseBookTest extends TestCase
         $this->assertSame('Orang tua bekerja di luar kota.', $this->studentUser->siswa->fresh()->riwayat_kasus);
     }
 
+    /**
+     * Menjalankan proses test students cannot open casebooks.
+     */
     public function test_students_cannot_open_casebooks(): void
     {
         $this->actingAs($this->studentUser)->get(route('students.casebook', 123456))->assertForbidden();

@@ -13,6 +13,9 @@ use Illuminate\Validation\ValidationException;
  * Membuat surat panggilan orang tua sekaligus mencatatnya sebagai tindak lanjut laporan (satu transaksi).
  * Surat tidak langsung ke orang tua: surat dititipkan ke Pembimbing Siswa (pembimbing rayon) siswa terlebih dahulu.
  */
+/**
+ * Mendefinisikan SuratPanggilanService beserta aturan dan perilakunya.
+ */
 class SuratPanggilanService
 {
     private const ROMAN_MONTHS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -29,6 +32,9 @@ class SuratPanggilanService
      * @param  array{nama_orang_tua: string, hubungan: string, tanggal: string, jam: string, tempat: string, keperluan: string}  $data
      *
      * @throws ValidationException bila siswa belum memiliki Pembimbing Siswa
+     */
+    /**
+     * Menjalankan proses create.
      */
     public function create(LaporanBk $report, array $data): SuratPanggilan
     {

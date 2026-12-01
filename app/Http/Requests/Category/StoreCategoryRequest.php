@@ -24,6 +24,9 @@ class StoreCategoryRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
+    /**
+     * Menjalankan proses rules.
+     */
     public function rules(): array
     {
         return [

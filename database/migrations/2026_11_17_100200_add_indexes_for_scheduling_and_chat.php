@@ -1,4 +1,5 @@
 <?php
+// Berkas 2026_11_17_100200_add_indexes_for_scheduling_and_chat.php mengelola bagian database/migrations.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

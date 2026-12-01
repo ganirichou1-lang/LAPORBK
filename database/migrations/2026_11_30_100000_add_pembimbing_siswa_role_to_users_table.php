@@ -1,4 +1,5 @@
 <?php
+// Berkas 2026_11_30_100000_add_pembimbing_siswa_role_to_users_table.php mengelola bagian database/migrations.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -28,6 +29,9 @@ return new class extends Migration
      * Mengubah daftar nilai ENUM users.role (MySQL/MariaDB langsung diubah; SQLite lewat pembuatan ulang tabel).
      *
      * @param  list<string>  $roles
+     */
+    /**
+     * Menjalankan proses set roles.
      */
     private function setRoles(array $roles): void
     {

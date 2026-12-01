@@ -1,4 +1,5 @@
 <?php
+// Berkas 2026_11_30_100200_add_rayon_and_pembimbing_to_tb_siswa_table.php mengelola bagian database/migrations.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

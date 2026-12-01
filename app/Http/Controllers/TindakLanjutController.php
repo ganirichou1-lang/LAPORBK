@@ -22,6 +22,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * dikelompokkan menjadi terlambat, terjadwal, dan terlaksana.
  * Linimasa per kasus tetap ditangani FollowUpController.
  */
+/**
+ * Mendefinisikan TindakLanjutController beserta aturan dan perilakunya.
+ */
 class TindakLanjutController extends Controller
 {
     /** @var array<string, string> */
@@ -119,6 +122,9 @@ class TindakLanjutController extends Controller
      *
      * @return array{search: string, tab: string, sort: string}
      */
+    /**
+     * Menjalankan proses filters.
+     */
     private function filters(Request $request): array
     {
         $tab = (string) $request->query('tab');
@@ -136,6 +142,9 @@ class TindakLanjutController extends Controller
      *
      * @param  array{search: string, tab: string, sort: string}  $filters
      * @return Builder<TindakLanjut>
+     */
+    /**
+     * Menjalankan proses query.
      */
     private function query(int $teacherId, array $filters): Builder
     {

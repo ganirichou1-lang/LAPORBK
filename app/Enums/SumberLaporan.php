@@ -8,6 +8,9 @@ namespace App\Enums;
  * Nilai enum disimpan sebagai teks agar mudah digunakan pada database
  * dan ditampilkan kembali dalam bentuk label yang ramah pengguna.
  */
+/**
+ * Mendefinisikan SumberLaporan beserta aturan dan perilakunya.
+ */
 enum SumberLaporan: string
 {
     // Aduan yang dibuat langsung oleh siswa.

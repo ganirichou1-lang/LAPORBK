@@ -26,6 +26,9 @@ enum Role: string
      *
      * @return list<string>
      */
+    /**
+     * Menjalankan proses values.
+     */
     public static function values(): array
     {
         return array_map(fn (self $role) => $role->value, self::cases());

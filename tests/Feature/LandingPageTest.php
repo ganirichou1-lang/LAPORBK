@@ -23,6 +23,9 @@ class LandingPageTest extends TestCase
         Cache::flush();
     }
 
+    /**
+     * Menjalankan proses test landing page renders all sections and guest actions.
+     */
     public function test_landing_page_renders_all_sections_and_guest_actions(): void
     {
         $this->get(route('welcome'))
@@ -36,6 +39,9 @@ class LandingPageTest extends TestCase
             ->assertDontSee(route('dashboard'));
     }
 
+    /**
+     * Menjalankan proses test statistics and categories come from the database.
+     */
     public function test_statistics_and_categories_come_from_the_database(): void
     {
         KategoriMasalah::create(['nama_kategori' => 'Perundungan Daring']);
@@ -59,6 +65,9 @@ class LandingPageTest extends TestCase
             ->assertSee('data-count="1"', false);
     }
 
+    /**
+     * Menjalankan proses test logged in users see a dashboard shortcut.
+     */
     public function test_logged_in_users_see_a_dashboard_shortcut(): void
     {
         $this->actingAs($this->studentUser)->get(route('welcome'))

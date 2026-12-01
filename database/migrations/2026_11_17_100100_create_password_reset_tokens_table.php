@@ -1,4 +1,5 @@
 <?php
+// Berkas 2026_11_17_100100_create_password_reset_tokens_table.php mengelola bagian database/migrations.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

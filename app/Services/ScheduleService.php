@@ -32,6 +32,9 @@ class ScheduleService
      *
      * @return Collection<int, array{time: string, label: string, available: bool}>
      */
+    /**
+     * Menjalankan proses slots for.
+     */
     public function slotsFor(int $teacherId, CarbonInterface $date, ?int $ignoreConsultationId = null): Collection
     {
         $day = CarbonImmutable::parse($date->format('Y-m-d'))->startOfDay();
@@ -118,6 +121,9 @@ class ScheduleService
      *
      * @return array<string, int>
      */
+    /**
+     * Menjalankan proses marks for month.
+     */
     public function marksForMonth(int $teacherId, CarbonInterface $month): array
     {
         $start = CarbonImmutable::parse($month->format('Y-m-01'))->startOfDay();
@@ -137,6 +143,9 @@ class ScheduleService
      *
      * @return Collection<int, JadwalBlokir>
      */
+    /**
+     * Menjalankan proses blocks on.
+     */
     public function blocksOn(int $teacherId, CarbonInterface $day): Collection
     {
         return JadwalBlokir::query()->untukGuru($teacherId)->pada($day)->orderBy('jam_mulai')->get();
@@ -153,6 +162,9 @@ class ScheduleService
      * Jam-jam konsultasi aktif milik Guru BK pada hari tertentu.
      *
      * @return Collection<int, CarbonImmutable>
+     */
+    /**
+     * Menjalankan proses bookings on.
      */
     private function bookingsOn(int $teacherId, CarbonImmutable $day, ?int $ignoreConsultationId): Collection
     {

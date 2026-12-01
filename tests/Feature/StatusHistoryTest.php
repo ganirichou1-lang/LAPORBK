@@ -13,6 +13,9 @@ class StatusHistoryTest extends TestCase
 {
     use CreatesCounselingActors, RefreshDatabase;
 
+    /**
+     * Menjalankan proses test database trigger history is shown on report pages.
+     */
     public function test_database_trigger_history_is_shown_on_report_pages(): void
     {
         $this->setUpActors();

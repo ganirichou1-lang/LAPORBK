@@ -1,4 +1,5 @@
 <?php
+// Berkas 2026_11_11_151335_create_users_table.php mengelola bagian database/migrations.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

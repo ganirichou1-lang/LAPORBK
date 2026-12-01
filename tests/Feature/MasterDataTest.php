@@ -24,6 +24,9 @@ class MasterDataTest extends TestCase
         $this->setUpActors();
     }
 
+    /**
+     * Menjalankan proses test students cannot open master data.
+     */
     public function test_students_cannot_open_master_data(): void
     {
         $this->actingAs($this->studentUser)->get(route('students.index'))->assertForbidden();
@@ -35,6 +38,9 @@ class MasterDataTest extends TestCase
         $this->assertDatabaseMissing('tb_siswa', ['nis' => 999]);
     }
 
+    /**
+     * Menjalankan proses test teacher creates student with login account in one transaction.
+     */
     public function test_teacher_creates_student_with_login_account_in_one_transaction(): void
     {
         $this->actingAs($this->teacherUser)
@@ -60,6 +66,9 @@ class MasterDataTest extends TestCase
             ->assertRedirect(route('dashboard'));
     }
 
+    /**
+     * Menjalankan proses test student creation rolls back when the student row fails.
+     */
     public function test_student_creation_rolls_back_when_the_student_row_fails(): void
     {
         $this->actingAs($this->teacherUser)
@@ -75,6 +84,9 @@ class MasterDataTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'kembar@example.test']);
     }
 
+    /**
+     * Menjalankan proses test teacher updates student and optionally password.
+     */
     public function test_teacher_updates_student_and_optionally_password(): void
     {
         $student = Siswa::findOrFail(123456);
@@ -106,6 +118,9 @@ class MasterDataTest extends TestCase
         $this->assertTrue(Hash::check('sandiBaru123', $student->user->fresh()->password));
     }
 
+    /**
+     * Menjalankan proses test student update rejects an email used by another account.
+     */
     public function test_student_update_rejects_an_email_used_by_another_account(): void
     {
         $this->actingAs($this->teacherUser)
@@ -115,6 +130,9 @@ class MasterDataTest extends TestCase
             ->assertSessionHasErrors('email');
     }
 
+    /**
+     * Menjalankan proses test student without history is deleted with account.
+     */
     public function test_student_without_history_is_deleted_with_account(): void
     {
         $otherUser = $this->otherStudent();
@@ -128,6 +146,9 @@ class MasterDataTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $otherUser->id]);
     }
 
+    /**
+     * Menjalankan proses test student with history cannot be deleted.
+     */
     public function test_student_with_history_cannot_be_deleted(): void
     {
         LaporanBk::create([
@@ -144,6 +165,9 @@ class MasterDataTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $this->studentUser->id]);
     }
 
+    /**
+     * Menjalankan proses test student list can be searched filtered and sorted.
+     */
     public function test_student_list_can_be_searched_filtered_and_sorted(): void
     {
         $this->otherStudent();
@@ -166,6 +190,9 @@ class MasterDataTest extends TestCase
             ->assertSeeInOrder(['Siswa Satu', 'Siswa Lain']);
     }
 
+    /**
+     * Menjalankan proses test teacher creates updates and deletes another teacher.
+     */
     public function test_teacher_creates_updates_and_deletes_another_teacher(): void
     {
         $this->actingAs($this->teacherUser)
@@ -202,6 +229,9 @@ class MasterDataTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $userId]);
     }
 
+    /**
+     * Menjalankan proses test teacher cannot delete own account or teacher with history.
+     */
     public function test_teacher_cannot_delete_own_account_or_teacher_with_history(): void
     {
         $this->actingAs($this->teacherUser)

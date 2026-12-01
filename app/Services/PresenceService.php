@@ -12,6 +12,9 @@ use App\Models\GuruBk;
  *             (setiap permintaan halaman + sinyal "masih di sini" dari browser setiap 45 detik).
  * - Offline : tidak ada aktivitas melewati batas waktu tersebut, atau Guru BK keluar (logout).
  */
+/**
+ * Mendefinisikan PresenceService beserta aturan dan perilakunya.
+ */
 class PresenceService
 {
     /** Batas waktu tanpa aktivitas sebelum dianggap offline. */
@@ -42,6 +45,9 @@ class PresenceService
      * Menyelaraskan kolom status_online untuk Guru BK yang sudah tidak aktif (dijalankan scheduler tiap menit).
      *
      * @return int Jumlah Guru BK yang diubah menjadi offline.
+     */
+    /**
+     * Menjalankan proses expire inactive.
      */
     public function expireInactive(): int
     {

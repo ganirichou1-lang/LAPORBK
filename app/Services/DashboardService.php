@@ -26,6 +26,9 @@ class DashboardService
      *
      * @return array<string, mixed>
      */
+    /**
+     * Menjalankan proses for student.
+     */
     public function forStudent(User $user): array
     {
         $nis = $user->siswa?->nis;
@@ -59,6 +62,9 @@ class DashboardService
      *
      * @return array<string, mixed>
      */
+    /**
+     * Menjalankan proses for teacher.
+     */
     public function forTeacher(User $user): array
     {
         $teacherId = $user->guruBk?->id_guru_bk;
@@ -91,6 +97,9 @@ class DashboardService
      * Data dashboard untuk Pembimbing Siswa (pembimbing rayon).
      *
      * @return array<string, mixed>
+     */
+    /**
+     * Menjalankan proses for mentor.
      */
     public function forMentor(User $user): array
     {
@@ -140,6 +149,9 @@ class DashboardService
      *
      * @return array{labels: list<string>, values: list<int>}
      */
+    /**
+     * Menjalankan proses monthly reports.
+     */
     private function monthlyReports(?int $teacherId): array
     {
         $start = now()->startOfMonth()->subMonths(5);
@@ -162,6 +174,9 @@ class DashboardService
      * Jumlah laporan per kategori masalah milik Guru BK ini, dari yang terbanyak.
      *
      * @return array{labels: list<string>, values: list<int>}
+     */
+    /**
+     * Menjalankan proses reports per category.
      */
     private function reportsPerCategory(?int $teacherId): array
     {

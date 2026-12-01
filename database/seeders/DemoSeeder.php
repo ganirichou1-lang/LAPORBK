@@ -23,6 +23,9 @@ use RuntimeException;
  *   php artisan db:seed --class=DemoSeeder
  * Semua akun demo memakai kata sandi "password".
  */
+/**
+ * Mendefinisikan DemoSeeder beserta aturan dan perilakunya.
+ */
 class DemoSeeder extends Seeder
 {
     /** Mengisi data demo (dilarang di production). */

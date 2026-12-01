@@ -1,4 +1,5 @@
 <?php
+// Berkas auth.php mengelola bagian config.
 
 use App\Models\User;
 

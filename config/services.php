@@ -1,4 +1,5 @@
 <?php
+// Berkas services.php mengelola bagian config.
 
 return [
 

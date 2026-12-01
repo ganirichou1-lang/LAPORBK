@@ -21,11 +21,17 @@ class PasswordResetTest extends TestCase
         $this->setUpActors();
     }
 
+    /**
+     * Menjalankan proses test forgot password page renders.
+     */
     public function test_forgot_password_page_renders(): void
     {
         $this->get(route('password.request'))->assertOk()->assertSee('Atur ulang kata sandi');
     }
 
+    /**
+     * Menjalankan proses test response does not reveal whether an email exists.
+     */
     public function test_response_does_not_reveal_whether_an_email_exists(): void
     {
         Notification::fake();
@@ -36,6 +42,9 @@ class PasswordResetTest extends TestCase
         Notification::assertNothingSent();
     }
 
+    /**
+     * Menjalankan proses test user can reset password with a valid token.
+     */
     public function test_user_can_reset_password_with_a_valid_token(): void
     {
         Notification::fake();
@@ -60,6 +69,9 @@ class PasswordResetTest extends TestCase
         $this->assertTrue(Hash::check('kata-sandi-baru-9', $this->studentUser->siswa->fresh()->password));
     }
 
+    /**
+     * Menjalankan proses test invalid token is rejected.
+     */
     public function test_invalid_token_is_rejected(): void
     {
         $this->post(route('password.update'), [

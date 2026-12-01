@@ -16,6 +16,9 @@ class StudentImportTemplateExport implements FromArray, ShouldAutoSize, WithHead
      *
      * @return list<list<string|int>>
      */
+    /**
+     * Menjalankan proses array.
+     */
     public function array(): array
     {
         return [
@@ -27,6 +30,9 @@ class StudentImportTemplateExport implements FromArray, ShouldAutoSize, WithHead
      * Judul kolom Excel (harus sama dengan yang dibaca saat impor). Kolom "rayon" opsional.
      *
      * @return list<string>
+     */
+    /**
+     * Menjalankan proses headings.
      */
     public function headings(): array
     {

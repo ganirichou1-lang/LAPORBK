@@ -23,6 +23,9 @@ final class MonthCalendar
      *
      * @param  array<string, int>  $marks
      */
+    /**
+     * Menjalankan proses make.
+     */
     public static function make(CarbonInterface $month, ?CarbonInterface $selected = null, array $marks = []): self
     {
         return new self(
@@ -55,6 +58,9 @@ final class MonthCalendar
      *
      * @return list<string>
      */
+    /**
+     * Menjalankan proses weekday labels.
+     */
     public function weekdayLabels(): array
     {
         return ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
@@ -64,6 +70,9 @@ final class MonthCalendar
      * Grid kalender per minggu (Senin–Minggu) beserta info tiap tanggal.
      *
      * @return list<list<array{date: CarbonImmutable, inMonth: bool, isToday: bool, isSelected: bool, count: int}>>
+     */
+    /**
+     * Menjalankan proses weeks.
      */
     public function weeks(): array
     {

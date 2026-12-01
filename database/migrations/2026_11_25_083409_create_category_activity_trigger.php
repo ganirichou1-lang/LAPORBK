@@ -1,4 +1,5 @@
 <?php
+// Berkas 2026_11_25_083409_create_category_activity_trigger.php mengelola bagian database/migrations.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

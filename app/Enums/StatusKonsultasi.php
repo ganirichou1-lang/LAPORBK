@@ -47,6 +47,9 @@ enum StatusKonsultasi: string implements Badgeable
      *
      * @return list<string>
      */
+    /**
+     * Menjalankan proses aktif values.
+     */
     public static function aktifValues(): array
     {
         return array_map(fn (self $s) => $s->value, self::aktif());

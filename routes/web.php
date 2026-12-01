@@ -1,4 +1,5 @@
 <?php
+// Berkas web.php mengelola bagian routes.
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;

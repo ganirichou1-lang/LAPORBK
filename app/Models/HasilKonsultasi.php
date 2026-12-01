@@ -101,6 +101,9 @@ class HasilKonsultasi extends Model
      *
      * @return Collection<int, string>
      */
+    /**
+     * Menjalankan proses langkah.
+     */
     public function langkah(): Collection
     {
         return collect(preg_split('/\R/u', (string) $this->saran_solusi))

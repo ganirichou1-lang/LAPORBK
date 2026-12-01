@@ -20,6 +20,9 @@ class DatabaseSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Menjalankan proses test default seeder fills dummy data for every main table.
+     */
     public function test_default_seeder_fills_dummy_data_for_every_main_table(): void
     {
         $this->seed(DatabaseSeeder::class);
@@ -33,6 +36,9 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(0, Siswa::whereNull('user_id')->count(), 'Setiap siswa dummy harus punya akun login.');
     }
 
+    /**
+     * Menjalankan proses test seeder creates a mentor account that can log in.
+     */
     public function test_seeder_creates_a_mentor_account_that_can_log_in(): void
     {
         $this->withoutVite();
@@ -55,6 +61,9 @@ class DatabaseSeederTest extends TestCase
         $this->get(route('dashboard'))->assertOk()->assertSee('Ruang pembimbing');
     }
 
+    /**
+     * Menjalankan proses test seeder can run twice without duplicating dummy students.
+     */
     public function test_seeder_can_run_twice_without_duplicating_dummy_students(): void
     {
         $this->seed(DatabaseSeeder::class);

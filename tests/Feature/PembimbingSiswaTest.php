@@ -53,6 +53,9 @@ class PembimbingSiswaTest extends TestCase
         return Rujukan::query()->firstOrFail();
     }
 
+    /**
+     * Menjalankan proses test mentor dashboard and pages render.
+     */
     public function test_mentor_dashboard_and_pages_render(): void
     {
         $this->sendLetter();
@@ -78,6 +81,9 @@ class PembimbingSiswaTest extends TestCase
             ->assertDontSee('konflik keluarga');
     }
 
+    /**
+     * Menjalankan proses test mentor only reaches own pages and students.
+     */
     public function test_mentor_only_reaches_own_pages_and_students(): void
     {
         $this->actingAs($this->mentor->user);
@@ -97,6 +103,9 @@ class PembimbingSiswaTest extends TestCase
         $this->actingAs($this->teacherUser)->get(route('mentees.index'))->assertForbidden();
     }
 
+    /**
+     * Menjalankan proses test letter reaches parents only through the mentor.
+     */
     public function test_letter_reaches_parents_only_through_the_mentor(): void
     {
         $referral = $this->sendLetter();
@@ -139,6 +148,9 @@ class PembimbingSiswaTest extends TestCase
             ->assertOk()->assertSee('Diserahkan ke ortu')->assertSee('Diserahkan langsung ke ayah siswa.');
     }
 
+    /**
+     * Menjalankan proses test other mentor cannot handle someone elses letter.
+     */
     public function test_other_mentor_cannot_handle_someone_elses_letter(): void
     {
         $referral = $this->sendLetter();
@@ -153,6 +165,9 @@ class PembimbingSiswaTest extends TestCase
         $this->assertSame(StatusRujukan::Menunggu, $referral->fresh()->status_rujukan);
     }
 
+    /**
+     * Menjalankan proses test mentor writes notes that the teacher can read.
+     */
     public function test_mentor_writes_notes_that_the_teacher_can_read(): void
     {
         $this->actingAs($this->mentor->user)
@@ -174,6 +189,9 @@ class PembimbingSiswaTest extends TestCase
         $this->assertSame(0, CatatanPembimbing::count());
     }
 
+    /**
+     * Menjalankan proses test teacher manages mentors and assigns students.
+     */
     public function test_teacher_manages_mentors_and_assigns_students(): void
     {
         $this->actingAs($this->teacherUser)->get(route('mentors.index'))->assertOk()->assertSee('Cicurug 1');
@@ -216,6 +234,9 @@ class PembimbingSiswaTest extends TestCase
         $this->actingAs($rina->user->fresh())->get(route('dashboard'))->assertOk()->assertSee('Ruang pembimbing');
     }
 
+    /**
+     * Menjalankan proses test reminder goes to mentor when tomorrows letter is not delivered.
+     */
     public function test_reminder_goes_to_mentor_when_tomorrows_letter_is_not_delivered(): void
     {
         $referral = $this->sendLetter();

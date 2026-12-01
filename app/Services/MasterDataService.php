@@ -17,12 +17,18 @@ use Illuminate\Validation\ValidationException;
  * Setiap siswa / Guru BK / Pembimbing Siswa punya akun login di tabel `users`, sehingga simpan dan hapus
  * selalu dijalankan dalam satu transaksi: kedua tabel berhasil, atau tidak ada yang berubah.
  */
+/**
+ * Mendefinisikan MasterDataService beserta aturan dan perilakunya.
+ */
 class MasterDataService
 {
     /**
      * Membuat akun pengguna + data siswa baru.
      *
      * @param  array{nis: int|string, nama_siswa: string, rombel: string, email: string, password: string, id_pembimbing?: int|string|null}  $data
+     */
+    /**
+     * Menjalankan proses create student.
      */
     public function createStudent(array $data): Siswa
     {
@@ -49,6 +55,9 @@ class MasterDataService
      *
      * @return array{id_pembimbing: ?int, rayon: ?string}
      */
+    /**
+     * Menjalankan proses mentor assignment.
+     */
     private function mentorAssignment(int|string|null $mentorId): array
     {
         $mentor = filled($mentorId) ? Pembimbing::query()->find((int) $mentorId) : null;
@@ -60,6 +69,9 @@ class MasterDataService
      * Memperbarui data siswa dan akunnya (akun dibuat jika belum ada).
      *
      * @param  array{nama_siswa: string, rombel: string, email: string, password?: ?string, id_pembimbing?: int|string|null}  $data
+     */
+    /**
+     * Menjalankan proses update student.
      */
     public function updateStudent(Siswa $student, array $data): Siswa
     {
@@ -95,6 +107,9 @@ class MasterDataService
      *
      * @throws ValidationException
      */
+    /**
+     * Menjalankan proses delete student.
+     */
     public function deleteStudent(Siswa $student): void
     {
         if ($student->konsultasi()->exists() || $student->laporan()->exists()) {
@@ -115,6 +130,9 @@ class MasterDataService
      * Membuat akun pengguna + data Guru BK baru.
      *
      * @param  array{nama_guru: string, email: string, password: string}  $data
+     */
+    /**
+     * Menjalankan proses create teacher.
      */
     public function createTeacher(array $data): GuruBk
     {
@@ -138,6 +156,9 @@ class MasterDataService
      * Memperbarui data Guru BK dan akunnya (akun dibuat jika belum ada).
      *
      * @param  array{nama_guru: string, email: string, password?: ?string}  $data
+     */
+    /**
+     * Menjalankan proses update teacher.
      */
     public function updateTeacher(GuruBk $teacher, array $data): GuruBk
     {
@@ -168,6 +189,9 @@ class MasterDataService
      *
      * @throws ValidationException
      */
+    /**
+     * Menjalankan proses delete teacher.
+     */
     public function deleteTeacher(GuruBk $teacher, User $actor): void
     {
         if ((int) $teacher->user_id === (int) $actor->id) {
@@ -195,6 +219,9 @@ class MasterDataService
      *
      * @param  array{nama_pembimbing: string, rayon: string, email: string, password: string}  $data
      */
+    /**
+     * Menjalankan proses create mentor.
+     */
     public function createMentor(array $data): Pembimbing
     {
         return DB::transaction(function () use ($data): Pembimbing {
@@ -217,6 +244,9 @@ class MasterDataService
      * Memperbarui data Pembimbing Siswa dan akunnya. Rayon siswa bimbingannya ikut diperbarui.
      *
      * @param  array{nama_pembimbing: string, rayon: string, email: string, password?: ?string}  $data
+     */
+    /**
+     * Menjalankan proses update mentor.
      */
     public function updateMentor(Pembimbing $mentor, array $data): Pembimbing
     {
@@ -252,6 +282,9 @@ class MasterDataService
      * Menghapus Pembimbing Siswa yang belum punya siswa bimbingan, surat titipan, maupun catatan.
      *
      * @throws ValidationException
+     */
+    /**
+     * Menjalankan proses delete mentor.
      */
     public function deleteMentor(Pembimbing $mentor): void
     {

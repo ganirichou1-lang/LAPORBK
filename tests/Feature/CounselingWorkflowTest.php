@@ -20,6 +20,9 @@ class CounselingWorkflowTest extends TestCase
         $this->setUpActors();
     }
 
+    /**
+     * Menjalankan proses test student can submit a consultation and send a private message.
+     */
     public function test_student_can_submit_a_consultation_and_send_a_private_message(): void
     {
         $day = $this->nextSchoolDay();
@@ -50,6 +53,9 @@ class CounselingWorkflowTest extends TestCase
         ]);
     }
 
+    /**
+     * Menjalankan proses test student cannot book a slot that is already taken.
+     */
     public function test_student_cannot_book_a_slot_that_is_already_taken(): void
     {
         $this->makeConsultation(['status_konsultasi' => 'berlangsung']);
@@ -67,6 +73,9 @@ class CounselingWorkflowTest extends TestCase
         $this->assertDatabaseCount('tb_konsultasi', 1);
     }
 
+    /**
+     * Menjalankan proses test student cannot book a weekend or a time outside the slots.
+     */
     public function test_student_cannot_book_a_weekend_or_a_time_outside_the_slots(): void
     {
         $saturday = now()->next('Saturday');
@@ -92,6 +101,9 @@ class CounselingWorkflowTest extends TestCase
             ->assertSessionHasErrors('jam');
     }
 
+    /**
+     * Menjalankan proses test student cannot open another students consultation.
+     */
     public function test_student_cannot_open_another_students_consultation(): void
     {
         $other = $this->otherStudent();
@@ -106,6 +118,9 @@ class CounselingWorkflowTest extends TestCase
         $this->actingAs($other)->get(route('consultations.show', $consultation))->assertOk();
     }
 
+    /**
+     * Menjalankan proses test teacher can update status of an assigned consultation.
+     */
     public function test_teacher_can_update_status_of_an_assigned_consultation(): void
     {
         $consultation = $this->makeConsultation(['jadwal_konsultasi' => null, 'metode' => 'tatap_muka']);
@@ -123,6 +138,9 @@ class CounselingWorkflowTest extends TestCase
         ]);
     }
 
+    /**
+     * Menjalankan proses test teacher cannot accept a request without a schedule.
+     */
     public function test_teacher_cannot_accept_a_request_without_a_schedule(): void
     {
         $consultation = $this->makeConsultation(['jadwal_konsultasi' => null]);
@@ -132,6 +150,9 @@ class CounselingWorkflowTest extends TestCase
             ->assertSessionHasErrors('jadwal_konsultasi');
     }
 
+    /**
+     * Menjalankan proses test teacher can reschedule with date and time but not onto a taken slot.
+     */
     public function test_teacher_can_reschedule_with_date_and_time_but_not_onto_a_taken_slot(): void
     {
         $day = $this->nextSchoolDay();
@@ -153,6 +174,9 @@ class CounselingWorkflowTest extends TestCase
         $this->assertSame('11:00', $pending->fresh()->jadwal_konsultasi->format('H:i'));
     }
 
+    /**
+     * Menjalankan proses test student cannot change consultation status through the teacher route.
+     */
     public function test_student_cannot_change_consultation_status_through_the_teacher_route(): void
     {
         $consultation = $this->makeConsultation();
@@ -162,6 +186,9 @@ class CounselingWorkflowTest extends TestCase
             ->assertForbidden();
     }
 
+    /**
+     * Menjalankan proses test student can cancel only a waiting request of their own.
+     */
     public function test_student_can_cancel_only_a_waiting_request_of_their_own(): void
     {
         $consultation = $this->makeConsultation();
@@ -178,6 +205,9 @@ class CounselingWorkflowTest extends TestCase
             ->patch(route('consultations.cancel', $consultation))->assertForbidden();
     }
 
+    /**
+     * Menjalankan proses test completed consultation cannot be reopened.
+     */
     public function test_completed_consultation_cannot_be_reopened(): void
     {
         $consultation = $this->makeConsultation(['status_konsultasi' => 'selesai']);
@@ -187,6 +217,9 @@ class CounselingWorkflowTest extends TestCase
             ->assertSessionHasErrors('status_konsultasi');
     }
 
+    /**
+     * Menjalankan proses test messages are blocked once the session is closed.
+     */
     public function test_messages_are_blocked_once_the_session_is_closed(): void
     {
         $consultation = $this->makeConsultation(['status_konsultasi' => 'selesai']);
@@ -196,6 +229,9 @@ class CounselingWorkflowTest extends TestCase
             ->assertSessionHasErrors('isi_pesan');
     }
 
+    /**
+     * Menjalankan proses test chat poll returns new messages and marks them read.
+     */
     public function test_chat_poll_returns_new_messages_and_marks_them_read(): void
     {
         $consultation = $this->makeConsultation(['status_konsultasi' => 'berlangsung']);
@@ -210,6 +246,9 @@ class CounselingWorkflowTest extends TestCase
         $this->assertDatabaseHas('tb_pesan', ['isi_pesan' => 'Halo', 'is_read' => true]);
     }
 
+    /**
+     * Menjalankan proses test teacher writes a result that completes the session and student can read and download it.
+     */
     public function test_teacher_writes_a_result_that_completes_the_session_and_student_can_read_and_download_it(): void
     {
         $consultation = $this->makeConsultation(['status_konsultasi' => 'berlangsung']);
@@ -244,6 +283,9 @@ class CounselingWorkflowTest extends TestCase
             ->assertForbidden();
     }
 
+    /**
+     * Menjalankan proses test slots endpoint marks taken slots as unavailable.
+     */
     public function test_slots_endpoint_marks_taken_slots_as_unavailable(): void
     {
         $day = $this->nextSchoolDay();

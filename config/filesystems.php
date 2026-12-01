@@ -1,4 +1,5 @@
 <?php
+// Berkas filesystems.php mengelola bagian config.
 
 return [
 

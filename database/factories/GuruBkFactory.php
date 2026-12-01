@@ -13,12 +13,18 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  *
  * @extends Factory<GuruBk>
  */
+/**
+ * Mendefinisikan GuruBkFactory beserta aturan dan perilakunya.
+ */
 class GuruBkFactory extends Factory
 {
     /**
      * Nilai bawaan Guru BK palsu.
      *
      * @return array<string, mixed>
+     */
+    /**
+     * Menjalankan proses definition.
      */
     public function definition(): array
     {

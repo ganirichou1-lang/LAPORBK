@@ -41,6 +41,9 @@ enum StatusKasus: string implements Badgeable
      *
      * @return list<string>
      */
+    /**
+     * Menjalankan proses aktif values.
+     */
     public static function aktifValues(): array
     {
         return [self::Baru->value, self::Dibaca->value, self::Diproses->value];

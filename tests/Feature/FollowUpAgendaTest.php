@@ -39,6 +39,9 @@ class FollowUpAgendaTest extends TestCase
         ]);
     }
 
+    /**
+     * Menjalankan proses test agenda groups follow ups into late scheduled and done.
+     */
     public function test_agenda_groups_follow_ups_into_late_scheduled_and_done(): void
     {
         $this->followUp('Panggil orang tua', now()->subDays(3)->toDateTimeString());
@@ -61,6 +64,9 @@ class FollowUpAgendaTest extends TestCase
             ->assertOk()->assertSee('1 tindak lanjut terlambat');
     }
 
+    /**
+     * Menjalankan proses test teacher records result from agenda.
+     */
     public function test_teacher_records_result_from_agenda(): void
     {
         $late = $this->followUp('Panggil orang tua', now()->subDays(3)->toDateTimeString());
@@ -78,6 +84,9 @@ class FollowUpAgendaTest extends TestCase
             ->assertSessionHasErrors('hasil_tindak_lanjut');
     }
 
+    /**
+     * Menjalankan proses test teacher cannot see or update another teachers follow ups.
+     */
     public function test_teacher_cannot_see_or_update_another_teachers_follow_ups(): void
     {
         $otherTeacher = GuruBk::create([
@@ -100,12 +109,18 @@ class FollowUpAgendaTest extends TestCase
         $this->assertNull($foreign->fresh()->hasil_tindak_lanjut);
     }
 
+    /**
+     * Menjalankan proses test students cannot open agenda.
+     */
     public function test_students_cannot_open_agenda(): void
     {
         $this->actingAs($this->studentUser)->get(route('followups.agenda'))->assertForbidden();
         $this->actingAs($this->studentUser)->get(route('followups.agenda.export'))->assertForbidden();
     }
 
+    /**
+     * Menjalankan proses test agenda exports to excel.
+     */
     public function test_agenda_exports_to_excel(): void
     {
         $this->followUp('Panggil orang tua', now()->subDays(3)->toDateTimeString());

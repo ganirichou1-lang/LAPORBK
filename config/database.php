@@ -1,4 +1,5 @@
 <?php
+// Berkas database.php mengelola bagian config.
 
 use Illuminate\Support\Str;
 use Pdo\Mysql;

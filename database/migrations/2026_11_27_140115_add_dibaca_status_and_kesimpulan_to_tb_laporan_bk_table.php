@@ -1,4 +1,5 @@
 <?php
+// Berkas 2026_11_27_140115_add_dibaca_status_and_kesimpulan_to_tb_laporan_bk_table.php mengelola bagian database/migrations.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -39,6 +40,9 @@ return new class extends Migration
      * Mengubah daftar nilai ENUM status_kasus (MySQL/MariaDB langsung diubah; SQLite lewat pembuatan ulang tabel).
      *
      * @param  list<string>  $statuses
+     */
+    /**
+     * Menjalankan proses set statuses.
      */
     private function setStatuses(array $statuses): void
     {

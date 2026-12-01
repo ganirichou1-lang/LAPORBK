@@ -14,6 +14,9 @@ use Illuminate\Database\Seeder;
  * grafik dashboard, dan ekspor laporan memiliki cukup data untuk dicoba.
  * Semua akun dummy memakai kata sandi "password".
  */
+/**
+ * Mendefinisikan DummyDataSeeder beserta aturan dan perilakunya.
+ */
 class DummyDataSeeder extends Seeder
 {
     private const TARGET_STUDENTS = 15;

@@ -10,6 +10,9 @@ use Symfony\Component\HttpFoundation\Response;
  * Memastikan akun sudah tertaut ke data siswa / Guru BK / Pembimbing Siswa sebelum memakai fitur layanan.
  * Akun tanpa profil diarahkan ke profil dengan penjelasan, bukan menampilkan galat 403 yang membingungkan.
  */
+/**
+ * Mendefinisikan EnsureProfileLinked beserta aturan dan perilakunya.
+ */
 class EnsureProfileLinked
 {
     /** Mengarahkan ke profil bila akun belum tertaut ke data profil sesuai perannya. */

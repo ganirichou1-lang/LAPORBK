@@ -15,6 +15,9 @@ class AuthControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Menjalankan proses test registration creates a student even if a teacher role is submitted.
+     */
     public function test_registration_creates_a_student_even_if_a_teacher_role_is_submitted(): void
     {
         $response = $this->post(route('register.store'), [
@@ -43,6 +46,9 @@ class AuthControllerTest extends TestCase
         $this->assertDatabaseCount('tb_guru_bk', 0);
     }
 
+    /**
+     * Menjalankan proses test registration rejects missing student details.
+     */
     public function test_registration_rejects_missing_student_details(): void
     {
         $response = $this->from(route('register'))->post(route('register.store'), []);
@@ -55,6 +61,9 @@ class AuthControllerTest extends TestCase
         $this->assertDatabaseCount('tb_siswa', 0);
     }
 
+    /**
+     * Menjalankan proses test registered users can sign in with their email.
+     */
     public function test_registered_users_can_sign_in_with_their_email(): void
     {
         User::create([
@@ -73,6 +82,9 @@ class AuthControllerTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    /**
+     * Menjalankan proses test teacher account is created only by the seeder.
+     */
     public function test_teacher_account_is_created_only_by_the_seeder(): void
     {
         config([

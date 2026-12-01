@@ -17,6 +17,9 @@ use RuntimeException;
  *   php artisan db:seed --class=RayonSiswaSeeder
  * Semua akun Pembimbing Siswa uji memakai kata sandi "password".
  */
+/**
+ * Mendefinisikan RayonSiswaSeeder beserta aturan dan perilakunya.
+ */
 class RayonSiswaSeeder extends Seeder
 {
     /** NIS Nandio Pratama (siswa demo). */
@@ -73,6 +76,9 @@ class RayonSiswaSeeder extends Seeder
      * Kolom rayon & Pembimbing Siswa untuk tb_siswa (rayon siswa mengikuti rayon PS-nya).
      *
      * @return array{id_pembimbing: int, rayon: string}
+     */
+    /**
+     * Menjalankan proses assignment.
      */
     private function assignment(Pembimbing $mentor): array
     {

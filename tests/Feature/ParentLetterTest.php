@@ -42,6 +42,9 @@ class ParentLetterTest extends TestCase
      *
      * @return array<string, string>
      */
+    /**
+     * Menjalankan proses payload.
+     */
     private function payload(array $overrides = []): array
     {
         return $overrides + [
@@ -54,6 +57,9 @@ class ParentLetterTest extends TestCase
         ];
     }
 
+    /**
+     * Menjalankan proses test teacher creates letter which is logged as follow up and downloads pdf.
+     */
     public function test_teacher_creates_letter_which_is_logged_as_follow_up_and_downloads_pdf(): void
     {
         $this->actingAs($this->teacherUser)
@@ -91,6 +97,9 @@ class ParentLetterTest extends TestCase
         $this->assertStringStartsWith('002/BK/SMK-WK/', SuratPanggilan::query()->orderByDesc('id_surat')->value('nomor_surat'));
     }
 
+    /**
+     * Menjalankan proses test letter validation and access rules.
+     */
     public function test_letter_validation_and_access_rules(): void
     {
         $this->actingAs($this->teacherUser)
@@ -117,6 +126,9 @@ class ParentLetterTest extends TestCase
         $this->assertSame(0, $this->report->tindakLanjut()->count());
     }
 
+    /**
+     * Menjalankan proses test letter is refused while the student has no mentor.
+     */
     public function test_letter_is_refused_while_the_student_has_no_mentor(): void
     {
         Siswa::query()->whereKey(123456)->update(['id_pembimbing' => null, 'rayon' => null]);

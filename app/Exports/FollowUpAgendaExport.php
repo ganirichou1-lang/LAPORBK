@@ -19,6 +19,9 @@ class FollowUpAgendaExport implements FromCollection, ShouldAutoSize, WithHeadin
      *
      * @param  Collection<int, TindakLanjut>  $followUps  Sudah difilter & dimuat relasinya (laporan.siswa).
      */
+    /**
+     * Menjalankan proses   construct.
+     */
     public function __construct(private readonly Collection $followUps) {}
 
     /** Data tindak lanjut yang diekspor. */
@@ -32,6 +35,9 @@ class FollowUpAgendaExport implements FromCollection, ShouldAutoSize, WithHeadin
      *
      * @return list<string>
      */
+    /**
+     * Menjalankan proses headings.
+     */
     public function headings(): array
     {
         return ['Kode Laporan', 'Nama Siswa', 'NIS', 'Rombel', 'Tanggal', 'Bentuk Tindakan', 'Status', 'Hasil'];
@@ -42,6 +48,9 @@ class FollowUpAgendaExport implements FromCollection, ShouldAutoSize, WithHeadin
      *
      * @param  TindakLanjut  $followUp
      * @return list<mixed>
+     */
+    /**
+     * Menjalankan proses map.
      */
     public function map($followUp): array
     {

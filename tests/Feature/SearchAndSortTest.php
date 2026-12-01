@@ -29,6 +29,9 @@ class SearchAndSortTest extends TestCase
         ]);
     }
 
+    /**
+     * Menjalankan proses test teacher searches reports by student text category and code.
+     */
     public function test_teacher_searches_reports_by_student_text_category_and_code(): void
     {
         $this->otherStudent();
@@ -52,6 +55,9 @@ class SearchAndSortTest extends TestCase
             ->assertOk()->assertSee('Laporan tidak ditemukan');
     }
 
+    /**
+     * Menjalankan proses test reports can be sorted and combined with status filter.
+     */
     public function test_reports_can_be_sorted_and_combined_with_status_filter(): void
     {
         $old = $this->report(123456, 'Laporan paling lama.', 'selesai', '2026-10-01 08:00');
@@ -74,6 +80,9 @@ class SearchAndSortTest extends TestCase
             ->assertOk()->assertSeeInOrder([$new->kode(), $mid->kode(), $old->kode()]);
     }
 
+    /**
+     * Menjalankan proses test student search only covers own reports.
+     */
     public function test_student_search_only_covers_own_reports(): void
     {
         $this->otherStudent();
@@ -84,6 +93,9 @@ class SearchAndSortTest extends TestCase
             ->assertOk()->assertSee($own->kode())->assertDontSee($foreign->kode());
     }
 
+    /**
+     * Menjalankan proses test student searches and sorts consultations.
+     */
     public function test_student_searches_and_sorts_consultations(): void
     {
         $near = $this->makeConsultation(['topik_konsultasi' => 'Cemas ujian', 'jadwal_konsultasi' => $this->nextSchoolDay()->setTime(9, 0)]);

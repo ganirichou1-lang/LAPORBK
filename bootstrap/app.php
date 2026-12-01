@@ -1,4 +1,5 @@
 <?php
+// Berkas app.php mengelola bagian bootstrap.
 
 use App\Http\Middleware\EnsureProfileLinked;
 use App\Http\Middleware\EnsureUserRole;

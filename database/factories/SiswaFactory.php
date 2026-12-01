@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Hash;
  *
  * @extends Factory<Siswa>
  */
+/**
+ * Mendefinisikan SiswaFactory beserta aturan dan perilakunya.
+ */
 class SiswaFactory extends Factory
 {
     protected static ?string $password;
@@ -21,6 +24,9 @@ class SiswaFactory extends Factory
      * Nilai bawaan siswa palsu.
      *
      * @return array<string, mixed>
+     */
+    /**
+     * Menjalankan proses definition.
      */
     public function definition(): array
     {

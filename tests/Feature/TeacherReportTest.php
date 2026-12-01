@@ -23,6 +23,9 @@ class TeacherReportTest extends TestCase
         $this->setUpActors();
     }
 
+    /**
+     * Menjalankan proses test teacher report is visible to the related student with follow up.
+     */
     public function test_teacher_report_is_visible_to_the_related_student_with_follow_up(): void
     {
         $reportedStudent = $this->otherStudent();
@@ -106,6 +109,9 @@ class TeacherReportTest extends TestCase
             ->assertDontSee('Guru menyaksikan dugaan perundungan');
     }
 
+    /**
+     * Menjalankan proses test only the assigned teacher can view a teacher created report.
+     */
     public function test_only_the_assigned_teacher_can_view_a_teacher_created_report(): void
     {
         $reportedStudent = $this->otherStudent();

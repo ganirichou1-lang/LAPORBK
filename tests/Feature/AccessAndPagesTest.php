@@ -19,6 +19,9 @@ class AccessAndPagesTest extends TestCase
         $this->setUpActors();
     }
 
+    /**
+     * Menjalankan proses test guests are redirected to login.
+     */
     public function test_guests_are_redirected_to_login(): void
     {
         foreach (['dashboard', 'consultations.index', 'messages.index', 'reports.index', 'profile.show'] as $route) {
@@ -26,11 +29,17 @@ class AccessAndPagesTest extends TestCase
         }
     }
 
+    /**
+     * Menjalankan proses test authenticated users are redirected away from login.
+     */
     public function test_authenticated_users_are_redirected_away_from_login(): void
     {
         $this->actingAs($this->studentUser)->get(route('login'))->assertRedirect(route('dashboard'));
     }
 
+    /**
+     * Menjalankan proses test every main page renders for a student.
+     */
     public function test_every_main_page_renders_for_a_student(): void
     {
         $consultation = $this->makeConsultation(['status_konsultasi' => 'berlangsung']);
@@ -47,6 +56,9 @@ class AccessAndPagesTest extends TestCase
         $this->get(route('profile.show'))->assertOk()->assertSee('Ubah kata sandi');
     }
 
+    /**
+     * Menjalankan proses test every main page renders for a teacher and student only pages are blocked.
+     */
     public function test_every_main_page_renders_for_a_teacher_and_student_only_pages_are_blocked(): void
     {
         $consultation = $this->makeConsultation();
@@ -65,6 +77,9 @@ class AccessAndPagesTest extends TestCase
         $this->get(route('reports.create'))->assertOk()->assertSee('Siswa terkait');
     }
 
+    /**
+     * Menjalankan proses test account without a linked profile is sent to the profile page.
+     */
     public function test_account_without_a_linked_profile_is_sent_to_the_profile_page(): void
     {
         $orphan = User::create([
@@ -75,6 +90,9 @@ class AccessAndPagesTest extends TestCase
         $this->actingAs($orphan)->get(route('profile.show'))->assertOk();
     }
 
+    /**
+     * Menjalankan proses test security headers are sent.
+     */
     public function test_security_headers_are_sent(): void
     {
         $this->get(route('welcome'))
@@ -82,6 +100,9 @@ class AccessAndPagesTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
+    /**
+     * Menjalankan proses test user can change password and student copy stays in sync.
+     */
     public function test_user_can_change_password_and_student_copy_stays_in_sync(): void
     {
         $this->actingAs($this->studentUser)

@@ -15,12 +15,18 @@ use App\Models\TindakLanjut;
  * yang ditangani Guru BK tertentu, beserta ringkasan angkanya.
  * Data milik Guru BK lain hanya ditampilkan sebagai jumlah agar kerahasiaan tetap terjaga.
  */
+/**
+ * Mendefinisikan CaseBookService beserta aturan dan perilakunya.
+ */
 class CaseBookService
 {
     /**
      * Menyusun data buku kasus siswa (laporan, tindak lanjut, ringkasan) untuk Guru BK tertentu.
      *
      * @return array<string, mixed>
+     */
+    /**
+     * Menjalankan proses build.
      */
     public function build(Siswa $student, GuruBk $teacher): array
     {

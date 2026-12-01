@@ -1,4 +1,5 @@
 <?php
+// Berkas console.php mengelola bagian routes.
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;

@@ -32,11 +32,17 @@ class StudentImportTest extends TestCase
      * @param  list<list<string|int|null>>  $rows
      * @param  list<string>  $headings
      */
+    /**
+     * Menjalankan proses xlsx.
+     */
     private function xlsx(array $rows, array $headings = ['nis', 'nama_siswa', 'rombel', 'email', 'password']): UploadedFile
     {
         $export = new class($rows, $headings) implements FromArray, WithHeadings
         {
             // Menyimpan data yang akan dipakai untuk membuat file uji.
+            /**
+             * Menjalankan proses   construct.
+             */
             public function __construct(private array $rows, private array $headings) {}
 
             // Mengembalikan baris data untuk isi spreadsheet.
@@ -46,6 +52,9 @@ class StudentImportTest extends TestCase
             }
 
             // Memberi nama pada setiap kolom spreadsheet.
+            /**
+             * Menjalankan proses headings.
+             */
             public function headings(): array
             {
                 return $this->headings;
@@ -55,6 +64,9 @@ class StudentImportTest extends TestCase
         return UploadedFile::fake()->createWithContent('siswa.xlsx', Excel::raw($export, ExcelFormat::XLSX));
     }
 
+    /**
+     * Menjalankan proses test teacher downloads template.
+     */
     public function test_teacher_downloads_template(): void
     {
         $response = $this->actingAs($this->teacherUser)->get(route('students.import.template'));
@@ -63,6 +75,9 @@ class StudentImportTest extends TestCase
         $this->assertStringContainsString('template-impor-siswa.xlsx', (string) $response->headers->get('content-disposition'));
     }
 
+    /**
+     * Menjalankan proses test valid file imports all students with login accounts.
+     */
     public function test_valid_file_imports_all_students_with_login_accounts(): void
     {
         $file = $this->xlsx([
@@ -83,6 +98,9 @@ class StudentImportTest extends TestCase
         $this->assertTrue(Hash::check('sandiBunga123', Siswa::findOrFail(12600002)->user->password));
     }
 
+    /**
+     * Menjalankan proses test any invalid row cancels the whole import.
+     */
     public function test_any_invalid_row_cancels_the_whole_import(): void
     {
         $file = $this->xlsx([
@@ -105,6 +123,9 @@ class StudentImportTest extends TestCase
         $this->assertSame(0, User::where('email', 'andi@example.test')->count());
     }
 
+    /**
+     * Menjalankan proses test rayon column assigns the mentor and unknown rayon cancels the import.
+     */
     public function test_rayon_column_assigns_the_mentor_and_unknown_rayon_cancels_the_import(): void
     {
         $mentor = $this->makeMentor(rayon: 'Cicurug 1', assignNis: null);
@@ -130,6 +151,9 @@ class StudentImportTest extends TestCase
         $this->assertNull(Siswa::findOrFail(12600010)->id_pembimbing);
     }
 
+    /**
+     * Menjalankan proses test import requires valid file and teacher role.
+     */
     public function test_import_requires_valid_file_and_teacher_role(): void
     {
         $this->actingAs($this->teacherUser)

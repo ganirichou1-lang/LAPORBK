@@ -18,6 +18,9 @@ use Maatwebsite\Excel\Facades\Excel;
  * Impor siswa dari Excel/CSV secara "semua atau tidak sama sekali":
  * seluruh baris divalidasi lebih dulu; bila ada satu kesalahan, tidak ada data yang disimpan.
  */
+/**
+ * Mendefinisikan StudentImportService beserta aturan dan perilakunya.
+ */
 class StudentImportService
 {
     public const MAX_ROWS = 500;
@@ -29,6 +32,9 @@ class StudentImportService
      * Mengimpor siswa dari file Excel/CSV; semua baris divalidasi dulu sebelum disimpan.
      *
      * @return array{imported: int, errors: list<string>}
+     */
+    /**
+     * Menjalankan proses import.
      */
     public function import(UploadedFile $file, string $defaultPassword): array
     {
@@ -77,6 +83,9 @@ class StudentImportService
      *
      * @return Collection<int, array{line: int, nis: string, nama_siswa: string, rombel: string, email: string, password: string, rayon: string}>
      */
+    /**
+     * Menjalankan proses read rows.
+     */
     private function readRows(UploadedFile $file): Collection
     {
         $sheet = Excel::toCollection(new StudentsImport, $file)->first() ?? collect();
@@ -106,6 +115,9 @@ class StudentImportService
      * @param  Collection<int, array{line: int, nis: string, nama_siswa: string, rombel: string, email: string, password: string, rayon: string}>  $rows
      * @param  Collection<string, int>  $mentorsByRayon  rayon (huruf kecil) => id Pembimbing Siswa
      * @return list<string>
+     */
+    /**
+     * Menjalankan proses validate rows.
      */
     private function validateRows(Collection $rows, Collection $mentorsByRayon): array
     {

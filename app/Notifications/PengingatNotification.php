@@ -6,6 +6,9 @@ namespace App\Notifications;
  * Pengingat terjadwal (perintah `bk:kirim-pengingat`): sesi konsultasi besok dan tindak lanjut yang jatuh tempo.
  * Kunci unik mencegah pengingat yang sama terkirim dua kali.
  */
+/**
+ * Mendefinisikan PengingatNotification beserta aturan dan perilakunya.
+ */
 class PengingatNotification extends BkNotification
 {
     /** Isi pengingat ditentukan oleh ReminderService. */

@@ -17,6 +17,9 @@ use Illuminate\View\View;
  * Surat panggilan orang tua yang dititipkan Guru BK ke Pembimbing Siswa:
  * daftar surat masuk, unduh surat, konfirmasi diterima, dan tandai sudah diserahkan ke orang tua.
  */
+/**
+ * Mendefinisikan RujukanController beserta aturan dan perilakunya.
+ */
 class RujukanController extends Controller
 {
     /** @var array<string, string> */

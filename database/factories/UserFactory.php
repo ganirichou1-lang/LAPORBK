@@ -12,6 +12,9 @@ use Illuminate\Support\Str;
  *
  * @extends Factory<User>
  */
+/**
+ * Mendefinisikan UserFactory beserta aturan dan perilakunya.
+ */
 class UserFactory extends Factory
 {
     /**
@@ -23,6 +26,9 @@ class UserFactory extends Factory
      * Define the model's default state.
      *
      * @return array<string, mixed>
+     */
+    /**
+     * Menjalankan proses definition.
      */
     public function definition(): array
     {
