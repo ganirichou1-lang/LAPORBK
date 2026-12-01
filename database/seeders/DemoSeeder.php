@@ -11,6 +11,7 @@ use App\Models\HasilKonsultasi;
 use App\Models\KategoriMasalah;
 use App\Models\Konsultasi;
 use App\Models\LaporanBk;
+use App\Models\Pembimbing;
 use App\Models\Siswa;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -35,9 +36,10 @@ class DemoSeeder extends Seeder
 
         DB::transaction(function (): void {
             $teacher = $this->teacher();
-            $richou = $this->student(12571334, 'Richou Alberto Gani', 'XI PPLG 3', 'richou@smkwikrama.test');
-            $nandio = $this->student(12571335, 'Nandio Pratama', 'X PPLG 1', 'nandio@smkwikrama.test');
-            $iqbal = $this->student(12571336, 'Iqbal Ramadhan', 'XII PPLG 2', 'iqbal@smkwikrama.test');
+            $mentor = $this->mentor();
+            $richou = $this->student(12571334, 'Richou Alberto Gani', 'XI PPLG 3', 'richou@smkwikrama.test', $mentor);
+            $nandio = $this->student(12571335, 'Nandio Pratama', 'X PPLG 1', 'nandio@smkwikrama.test', $mentor);
+            $iqbal = $this->student(12571336, 'Iqbal Ramadhan', 'XII PPLG 2', 'iqbal@smkwikrama.test', $mentor);
 
             $this->consultations($teacher, $richou, $nandio);
             $this->reports($teacher, $richou, $nandio, $iqbal);
@@ -58,8 +60,14 @@ class DemoSeeder extends Seeder
         );
     }
 
-    /** Akun & data satu siswa demo. */
-    private function student(int $nis, string $name, string $rombel, string $email): Siswa
+    /** Akun & profil Pembimbing Siswa (pembimbing rayon) dari PembimbingSeeder. */
+    private function mentor(): Pembimbing
+    {
+        return (new PembimbingSeeder)->seedAccount();
+    }
+
+    /** Akun & data satu siswa demo (sekaligus ditempatkan di rayon Pembimbing Siswa demo). */
+    private function student(int $nis, string $name, string $rombel, string $email, Pembimbing $mentor): Siswa
     {
         $user = User::updateOrCreate(
             ['email' => $email],
@@ -68,7 +76,10 @@ class DemoSeeder extends Seeder
 
         return Siswa::updateOrCreate(
             ['nis' => $nis],
-            ['user_id' => $user->id, 'nama_siswa' => $name, 'rombel' => $rombel, 'password' => $user->password],
+            [
+                'user_id' => $user->id, 'nama_siswa' => $name, 'rombel' => $rombel, 'password' => $user->password,
+                'id_pembimbing' => $mentor->id_pembimbing, 'rayon' => $mentor->rayon,
+            ],
         );
     }
 

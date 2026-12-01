@@ -4,8 +4,12 @@ namespace App\Providers;
 
 use App\Models\Konsultasi;
 use App\Models\LaporanBk;
+use App\Models\Rujukan;
+use App\Models\Siswa;
+use App\Models\User;
 use App\Policies\KonsultasiPolicy;
 use App\Policies\LaporanBkPolicy;
+use App\Policies\RujukanPolicy;
 use App\View\Composers\NavigationComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -31,10 +35,16 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Konsultasi::class, KonsultasiPolicy::class);
         Gate::policy(LaporanBk::class, LaporanBkPolicy::class);
+        Gate::policy(Rujukan::class, RujukanPolicy::class);
         Gate::define('manageCategories', function ($user): bool {
             return $user->isGuruBk();
         });
         Gate::define('manageMasterData', fn ($user): bool => $user->isGuruBk() && $user->guruBk !== null);
+
+        // Pembimbing Siswa hanya boleh memantau siswa di rayon bimbingannya sendiri.
+        Gate::define('mentorStudent', fn (User $user, Siswa $student): bool => $user->isPembimbing()
+            && $user->pembimbing !== null
+            && (int) $student->id_pembimbing === (int) $user->pembimbing->id_pembimbing);
 
         View::composer('components.layouts.app', NavigationComposer::class);
 

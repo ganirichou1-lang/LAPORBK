@@ -18,7 +18,7 @@ class ProfileController extends Controller
     /** Halaman profil beserta daftar laporan terkait. */
     public function show(Request $request): View
     {
-        $user = $request->user()->load(['siswa', 'guruBk']);
+        $user = $request->user()->load(['siswa', 'guruBk', 'pembimbing' => fn ($query) => $query->withCount('siswa')]);
         $kasusList = collect();
 
         if ($user->isSiswa() && $user->siswa) {

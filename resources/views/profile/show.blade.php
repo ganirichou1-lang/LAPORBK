@@ -2,6 +2,7 @@
 @php
     $siswa = $user->siswa;
     $guru = $user->guruBk;
+    $pembimbing = $user->pembimbing;
 @endphp
 <x-layouts.app title="Profil" nav="profile" :wide="true" size="full">
     <x-page-header title="Profil" subtitle="Akun dan keamananmu" />
@@ -30,6 +31,20 @@
                                 <x-icon name="users" class="size-4" />Rombel
                             </dt>
                             <dd class="text-ink-900 font-semibold">{{ $siswa?->rombel ?? '—' }}</dd>
+                        </div>
+                    @endif
+                    @if ($user->isPembimbing())
+                        <div class="flex items-center justify-between gap-3 px-5 py-3">
+                            <dt class="text-ink-500 flex items-center gap-2">
+                                <x-icon name="pin" class="size-4" />Rayon
+                            </dt>
+                            <dd class="text-ink-900 font-semibold">{{ $pembimbing?->rayon ?? '—' }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 px-5 py-3">
+                            <dt class="text-ink-500 flex items-center gap-2">
+                                <x-icon name="users" class="size-4" />Siswa bimbingan
+                            </dt>
+                            <dd class="text-ink-900 font-semibold">{{ $pembimbing?->siswa_count ?? 0 }}</dd>
                         </div>
                     @endif
                     <div class="flex items-center justify-between gap-3 px-5 py-3">
@@ -69,13 +84,13 @@
                 @endif
             </section>
 
-            {{-- Peringatan: akun belum tertaut ke data siswa / Guru BK --}}
-            @if (($user->isSiswa() && ! $siswa) || ($user->isGuruBk() && ! $guru))
+            {{-- Peringatan: akun belum tertaut ke data siswa / Guru BK / Pembimbing Siswa --}}
+            @if (! $user->hasLinkedProfile())
                 <div class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                     <x-icon name="alert" class="mt-0.5 size-5 shrink-0" />
                     <p>
-                        Akunmu belum tertaut ke data {{ $user->isGuruBk() ? 'Guru BK' : 'siswa' }}. Hubungi admin
-                        sekolah agar fitur layanan dapat dipakai.
+                        Akunmu belum tertaut ke data {{ $user->isSiswa() ? 'siswa' : $user->role->label() }}. Hubungi
+                        admin sekolah agar fitur layanan dapat dipakai.
                     </p>
                 </div>
             @endif
@@ -290,6 +305,28 @@
                             @endforeach
                         </div>
                     @endif
+                </section>
+            @elseif ($user->isPembimbing() && $pembimbing)
+                <section aria-labelledby="ps-title">
+                    <div class="section-head mb-3">
+                        <h2 id="ps-title" class="section-title">Tugas Pembimbing Siswa</h2>
+                    </div>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <a href="{{ route('referrals.index') }}" class="card card-link flex items-center gap-3.5 p-4">
+                            <span class="icon-tile bg-amber-50 text-amber-600"><x-icon name="mail" /></span>
+                            <span class="min-w-0">
+                                <span class="text-ink-900 block text-sm font-semibold">Surat panggilan orang tua</span>
+                                <span class="text-ink-500 block text-xs">Terima dari Guru BK, serahkan ke orang tua</span>
+                            </span>
+                        </a>
+                        <a href="{{ route('mentees.index') }}" class="card card-link flex items-center gap-3.5 p-4">
+                            <span class="icon-tile bg-brand-50 text-brand-600"><x-icon name="users" /></span>
+                            <span class="min-w-0">
+                                <span class="text-ink-900 block text-sm font-semibold">Siswa bimbingan</span>
+                                <span class="text-ink-500 block text-xs">Rayon {{ $pembimbing->rayon }} · {{ $pembimbing->siswa_count }} siswa</span>
+                            </span>
+                        </a>
+                    </div>
                 </section>
             @endif
         </div>

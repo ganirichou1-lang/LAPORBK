@@ -25,14 +25,14 @@ class Siswa extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['nis', 'user_id', 'nama_siswa', 'rombel', 'password', 'riwayat_kasus'];
+    protected $fillable = ['nis', 'user_id', 'nama_siswa', 'rombel', 'rayon', 'id_pembimbing', 'password', 'riwayat_kasus'];
 
     protected $hidden = ['password'];
 
     /** Konversi tipe kolom otomatis (tanggal, enum, hash). */
     protected function casts(): array
     {
-        return ['nis' => 'integer', 'password' => 'hashed'];
+        return ['nis' => 'integer', 'id_pembimbing' => 'integer', 'password' => 'hashed'];
     }
 
     /** Relasi Eloquent: milik satu User (belongsTo). */
@@ -51,6 +51,20 @@ class Siswa extends Model
     public function laporan(): HasMany
     {
         return $this->hasMany(LaporanBk::class, 'nis', 'nis');
+    }
+
+    /** Relasi Eloquent: Pembimbing Siswa (pembimbing rayon) siswa ini (belongsTo). */
+    public function pembimbing(): BelongsTo
+    {
+        return $this->belongsTo(Pembimbing::class, 'id_pembimbing', 'id_pembimbing');
+    }
+
+    /** Relasi Eloquent: catatan pendampingan dari Pembimbing Siswa, terbaru dulu (hasMany). */
+    public function catatanPembimbing(): HasMany
+    {
+        return $this->hasMany(CatatanPembimbing::class, 'nis', 'nis')
+            ->orderByDesc('tanggal_catatan')
+            ->orderByDesc('id_catatan');
     }
 
     /** Nama depan siswa (untuk sapaan). */

@@ -24,9 +24,11 @@ class SuratPanggilanController extends Controller
         abort_if($report->status_kasus === StatusKasus::Selesai, 403, 'Laporan yang sudah selesai tidak dapat dibuatkan surat panggilan.');
 
         $letter = $letters->create($report, $request->validated());
+        $mentor = $letter->rujukan?->pembimbing;
 
         return redirect()->route('reports.followups.index', $report)
-            ->with('status', 'Surat panggilan '.$letter->nomor_surat.' dibuat dan dicatat sebagai tindak lanjut.');
+            ->with('status', 'Surat panggilan '.$letter->nomor_surat.' dibuat dan dikirim ke Pembimbing Siswa '
+                .($mentor?->nama_pembimbing ?? '').' untuk diteruskan ke orang tua.');
     }
 
     /** Mengunduh surat panggilan sebagai PDF. */
@@ -35,7 +37,16 @@ class SuratPanggilanController extends Controller
         Gate::authorize('manage', $report);
         abort_unless((int) $letter->id_laporan === (int) $report->id_laporan, 404);
 
+        return self::download($letter, $report);
+    }
+
+    /**
+     * Membuat PDF surat panggilan (dipakai Guru BK dan Pembimbing Siswa penerima titipan surat).
+     */
+    public static function download(SuratPanggilan $letter, LaporanBk $report): Response
+    {
         $report->loadMissing(['siswa', 'guruBk']);
+        $letter->loadMissing('rujukan.pembimbing');
 
         return Pdf::loadView('letters.pdf', [
             'letter' => $letter,

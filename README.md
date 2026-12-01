@@ -56,7 +56,7 @@ Akun Guru BK dibuat lewat seeder (isi `BK_TEACHER_NAME`, `BK_TEACHER_EMAIL`, `BK
 php artisan db:seed --class=DemoSeeder
 ```
 
-Akun: `zuri@smkwikrama.test` (Guru BK), `richou@smkwikrama.test`, `nandio@smkwikrama.test`, `iqbal@smkwikrama.test` (siswa) — kata sandi `password`. Seeder ini menolak berjalan di `production`.
+Akun: `zuri@smkwikrama.test` (Guru BK), `pembimbing@smkwikrama.test` (Pembimbing Siswa Rayon Cicurug 1), `richou@smkwikrama.test`, `nandio@smkwikrama.test`, `iqbal@smkwikrama.test` (siswa) — kata sandi `password`. Seeder ini menolak berjalan di `production`.
 
 ### Lupa kata sandi
 

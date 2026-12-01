@@ -30,13 +30,14 @@ class StudentImportTest extends TestCase
      * Membuat file .xlsx sungguhan dari baris-baris data.
      *
      * @param  list<list<string|int|null>>  $rows
+     * @param  list<string>  $headings
      */
-    private function xlsx(array $rows): UploadedFile
+    private function xlsx(array $rows, array $headings = ['nis', 'nama_siswa', 'rombel', 'email', 'password']): UploadedFile
     {
-        $export = new class($rows) implements FromArray, WithHeadings
+        $export = new class($rows, $headings) implements FromArray, WithHeadings
         {
             // Menyimpan data yang akan dipakai untuk membuat file uji.
-            public function __construct(private array $rows) {}
+            public function __construct(private array $rows, private array $headings) {}
 
             // Mengembalikan baris data untuk isi spreadsheet.
             public function array(): array
@@ -47,7 +48,7 @@ class StudentImportTest extends TestCase
             // Memberi nama pada setiap kolom spreadsheet.
             public function headings(): array
             {
-                return ['nis', 'nama_siswa', 'rombel', 'email', 'password'];
+                return $this->headings;
             }
         };
 
@@ -102,6 +103,31 @@ class StudentImportTest extends TestCase
 
         $this->assertNull(Siswa::find(12600001));
         $this->assertSame(0, User::where('email', 'andi@example.test')->count());
+    }
+
+    public function test_rayon_column_assigns_the_mentor_and_unknown_rayon_cancels_the_import(): void
+    {
+        $mentor = $this->makeMentor(rayon: 'Cicurug 1', assignNis: null);
+        $headings = ['nis', 'nama_siswa', 'rombel', 'email', 'password', 'rayon'];
+
+        $this->actingAs($this->teacherUser)->post(route('students.import'), [
+            'file' => $this->xlsx([[12600009, 'Citra Ayu', 'X PPLG 1', 'citra@example.test', '', 'Rayon Tidak Ada']], $headings),
+            'password_awal' => 'wikrama2026',
+        ])->assertSessionHas('import_errors', fn (array $errors) => str_contains($errors[0], 'rayon Rayon Tidak Ada belum memiliki Pembimbing Siswa'));
+        $this->assertNull(Siswa::find(12600009));
+
+        $this->actingAs($this->teacherUser)->post(route('students.import'), [
+            'file' => $this->xlsx([
+                [12600009, 'Citra Ayu', 'X PPLG 1', 'citra@example.test', '', 'cicurug 1'],
+                [12600010, 'Dimas Putra', 'X PPLG 1', 'dimas@example.test', '', ''],
+            ], $headings),
+            'password_awal' => 'wikrama2026',
+        ])->assertSessionHas('status');
+
+        $citra = Siswa::findOrFail(12600009);
+        $this->assertSame($mentor->id_pembimbing, $citra->id_pembimbing);
+        $this->assertSame('Cicurug 1', $citra->rayon);
+        $this->assertNull(Siswa::findOrFail(12600010)->id_pembimbing);
     }
 
     public function test_import_requires_valid_file_and_teacher_role(): void

@@ -2,6 +2,9 @@
 
 namespace App\View\Composers;
 
+use App\Enums\StatusRujukan;
+use App\Models\Rujukan;
+use App\Models\User;
 use App\Services\InboxService;
 use Illuminate\View\View;
 
@@ -24,28 +27,50 @@ class NavigationComposer
             return;
         }
 
-        $items = $user->isGuruBk()
-            ? [
+        $items = match (true) {
+            $user->isGuruBk() => [
                 ['key' => 'home', 'label' => 'Ringkasan', 'icon' => 'home', 'href' => route('dashboard')],
                 ['key' => 'cases', 'label' => 'Laporan', 'icon' => 'folder', 'href' => route('reports.index')],
                 ['key' => 'schedule', 'label' => 'Jadwal', 'icon' => 'calendar', 'href' => route('consultations.index')],
                 ['key' => 'messages', 'label' => 'Pesan', 'icon' => 'message', 'href' => route('messages.index')],
                 ['key' => 'master', 'label' => 'Master', 'icon' => 'folder', 'href' => route('categories.index')],
                 ['key' => 'profile', 'label' => 'Profil', 'icon' => 'user', 'href' => route('profile.show')],
-            ]
-            : [
+            ],
+            $user->isPembimbing() => [
+                ['key' => 'home', 'label' => 'Beranda', 'icon' => 'home', 'href' => route('dashboard')],
+                ['key' => 'mentees', 'label' => 'Siswa', 'icon' => 'users', 'href' => route('mentees.index')],
+                [
+                    'key' => 'referrals', 'label' => 'Surat', 'icon' => 'mail', 'href' => route('referrals.index'),
+                    'count' => $this->pendingReferrals($user),
+                ],
+                ['key' => 'profile', 'label' => 'Profil', 'icon' => 'user', 'href' => route('profile.show')],
+            ],
+            default => [
                 ['key' => 'home', 'label' => 'Beranda', 'icon' => 'home', 'href' => route('dashboard')],
                 ['key' => 'schedule', 'label' => 'Jadwal', 'icon' => 'calendar', 'href' => route('consultations.index')],
                 ['key' => 'messages', 'label' => 'Pesan', 'icon' => 'message', 'href' => route('messages.index')],
                 ['key' => 'profile', 'label' => 'Profil', 'icon' => 'user', 'href' => route('profile.show')],
-            ];
+            ],
+        };
 
-        $linked = $user->isGuruBk() ? $user->guruBk !== null : $user->siswa !== null;
+        // Pesan (chat konsultasi) hanya ada untuk siswa & Guru BK.
+        $hasInbox = ! $user->isPembimbing() && $user->hasLinkedProfile();
 
         $view->with([
             'navItems' => $items,
-            'unreadCount' => $linked ? $this->inbox->unreadCount($user) : 0,
+            'unreadCount' => $hasInbox ? $this->inbox->unreadCount($user) : 0,
             'notificationCount' => $user->unreadNotifications()->count(),
         ]);
+    }
+
+    /** Jumlah surat panggilan yang masih menunggu dikonfirmasi Pembimbing Siswa (lencana menu "Surat"). */
+    private function pendingReferrals(User $user): int
+    {
+        $mentorId = $user->pembimbing?->id_pembimbing;
+
+        return $mentorId === null ? 0 : Rujukan::query()
+            ->untukPembimbing($mentorId)
+            ->berstatus(StatusRujukan::Menunggu)
+            ->count();
     }
 }

@@ -7,6 +7,14 @@ return [
         'password' => env('BK_TEACHER_PASSWORD'),
     ],
 
+    // Akun Pembimbing Siswa (pembimbing rayon) awal yang dibuat PembimbingSeeder.
+    'mentor' => [
+        'name' => env('BK_MENTOR_NAME'),
+        'email' => env('BK_MENTOR_EMAIL'),
+        'password' => env('BK_MENTOR_PASSWORD'),
+        'rayon' => env('BK_MENTOR_RAYON'),
+    ],
+
     // Identitas sekolah pada kop surat (alamat & telepon hanya dicetak bila diisi di .env).
     'school' => [
         'name' => env('BK_SCHOOL_NAME', 'SMK Wikrama Bogor'),

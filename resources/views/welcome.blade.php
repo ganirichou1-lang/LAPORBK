@@ -205,7 +205,7 @@
                             class="lp-btn lp-btn-lime w-full pl-6 sm:w-auto"
                             data-magnetic
                         >
-                            Buka dashboard {{ $user->isGuruBk() ? 'Guru BK' : 'siswa' }}
+                            Buka dashboard {{ $user->isSiswa() ? 'siswa' : $user->role->label() }}
                             <span class="lp-btn-arrow"><x-icon name="arrow-up-right" class="size-4" /></span>
                         </a>
                     @else

@@ -157,5 +157,12 @@
         <div class="space"></div>
         <b><u>{{ $report->guruBk?->nama_guru }}</u></b>
     </div>
+
+    @if ($mentor = $letter->rujukan?->pembimbing)
+        {{-- Surat diserahkan ke orang tua melalui Pembimbing Siswa (pembimbing rayon). --}}
+        <p style="margin-top: 26px; font-size: 10.5px">
+            Disampaikan melalui Pembimbing Siswa Rayon {{ $mentor->rayon }}: {{ $mentor->nama_pembimbing }}
+        </p>
+    @endif
 </body>
 </html>

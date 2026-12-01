@@ -4,13 +4,16 @@ namespace App\Services;
 
 use App\Models\Konsultasi;
 use App\Models\LaporanBk;
+use App\Models\Rujukan;
 use App\Models\TindakLanjut;
 use App\Models\User;
 use App\Notifications\BkNotification;
 use App\Notifications\LaporanBaruNotification;
 use App\Notifications\PengajuanKonsultasiNotification;
+use App\Notifications\RujukanBaruNotification;
 use App\Notifications\StatusKonsultasiNotification;
 use App\Notifications\StatusLaporanNotification;
+use App\Notifications\StatusRujukanNotification;
 use App\Notifications\TindakLanjutBaruNotification;
 
 /**
@@ -59,6 +62,22 @@ class NotifikasiService
         $consultation->loadMissing(['siswa.user', 'guruBk']);
 
         $this->send($consultation->siswa?->user, new StatusKonsultasiNotification($consultation, $rescheduled));
+    }
+
+    /** Surat panggilan dititipkan ke Pembimbing Siswa: beri tahu Pembimbing Siswa tersebut. */
+    public function referralCreated(Rujukan $referral): void
+    {
+        $referral->loadMissing(['pembimbing.user', 'laporan.siswa']);
+
+        $this->send($referral->pembimbing?->user, new RujukanBaruNotification($referral));
+    }
+
+    /** Pembimbing Siswa menerima / menyerahkan surat: beri tahu Guru BK yang membuat surat. */
+    public function referralUpdated(Rujukan $referral): void
+    {
+        $referral->loadMissing(['surat', 'pembimbing', 'laporan.siswa', 'laporan.guruBk.user']);
+
+        $this->send($referral->laporan?->guruBk?->user, new StatusRujukanNotification($referral));
     }
 
     /** Mengirim notifikasi bila penerimanya ada. */

@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Halaman beranda setelah masuk (siswa atau Guru BK).
+ * Halaman beranda setelah masuk (siswa, Guru BK, atau Pembimbing Siswa).
  */
 class DashboardController extends Controller
 {
@@ -16,8 +16,10 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        return $user->isGuruBk()
-            ? view('dashboard.guru', $dashboard->forTeacher($user))
-            : view('dashboard.siswa', $dashboard->forStudent($user));
+        return match (true) {
+            $user->isGuruBk() => view('dashboard.guru', $dashboard->forTeacher($user)),
+            $user->isPembimbing() => view('dashboard.pembimbing', $dashboard->forMentor($user)),
+            default => view('dashboard.siswa', $dashboard->forStudent($user)),
+        };
     }
 }

@@ -6,6 +6,7 @@ use App\Enums\StatusKonsultasi;
 use App\Models\GuruBk;
 use App\Models\HasilKonsultasi;
 use App\Models\Konsultasi;
+use App\Models\Rujukan;
 use App\Models\TindakLanjut;
 use App\Models\User;
 use App\Notifications\PengingatNotification;
@@ -19,7 +20,7 @@ class ReminderService
     /**
      * Mengirim semua jenis pengingat dan mengembalikan jumlah yang terkirim per jenis.
      *
-     * @return array{konsultasi: int, tindak_lanjut: int, terlambat: int, evaluasi: int}
+     * @return array{konsultasi: int, tindak_lanjut: int, terlambat: int, evaluasi: int, rujukan: int}
      */
     public function sendAll(): array
     {
@@ -28,7 +29,31 @@ class ReminderService
             'tindak_lanjut' => $this->followUpsDueTomorrow(),
             'terlambat' => $this->overdueFollowUpSummaries(),
             'evaluasi' => $this->evaluationsTomorrow(),
+            'rujukan' => $this->referralsDueTomorrow(),
         ];
+    }
+
+    /** Surat panggilan yang pertemuannya besok tetapi belum diserahkan ke orang tua: ke Pembimbing Siswa penerima. */
+    private function referralsDueTomorrow(): int
+    {
+        $sent = 0;
+
+        Rujukan::query()
+            ->belumDiserahkan()
+            ->whereDate('tanggal_panggilan', now()->addDay()->toDateString())
+            ->with(['laporan.siswa', 'pembimbing.user'])
+            ->each(function (Rujukan $referral) use (&$sent): void {
+                $sent += (int) $this->remind($referral->pembimbing?->user, new PengingatNotification(
+                    'Surat panggilan besok belum diserahkan',
+                    ($referral->laporan?->siswa?->nama_siswa ?? 'Siswa').' · pertemuan orang tua '
+                        .$referral->tanggal_panggilan->translatedFormat('l, j M · H.i'),
+                    route('referrals.index', absolute: false).'#rujukan-'.$referral->id_rujukan,
+                    'rujukan-h1-'.$referral->id_rujukan,
+                    'mail',
+                ));
+            });
+
+        return $sent;
     }
 
     /** Sesi konsultasi yang sudah diterima dan dijadwalkan besok: ke siswa dan Guru BK. */

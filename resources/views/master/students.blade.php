@@ -73,7 +73,7 @@
                     <x-field-error name="email" />
                 @endif
             </div>
-            <div class="sm:col-span-2">
+            <div>
                 <label class="label" for="password">Kata sandi awal</label>
                 <x-password-input
                     id="password"
@@ -84,6 +84,27 @@
                 />
                 @if ($creating)
                     <x-field-error name="password" />
+                @endif
+            </div>
+            <div>
+                <label class="label" for="id_pembimbing">Rayon & Pembimbing Siswa</label>
+                <select
+                    id="id_pembimbing"
+                    name="id_pembimbing"
+                    class="input {{ $creating && $errors->has('id_pembimbing') ? 'input-error' : '' }}"
+                >
+                    <option value="">Belum ditentukan</option>
+                    @foreach ($mentors as $item)
+                        <option
+                            value="{{ $item->id_pembimbing }}"
+                            @selected($creating && (string) old('id_pembimbing') === (string) $item->id_pembimbing)
+                        >
+                            {{ $item->labelPilihan() }}
+                        </option>
+                    @endforeach
+                </select>
+                @if ($creating)
+                    <x-field-error name="id_pembimbing" />
                 @endif
             </div>
             <div class="sm:col-span-2">
@@ -104,8 +125,9 @@
 
         <div class="mt-4 space-y-4">
             <p class="text-ink-600 text-[13px] leading-6">
-                Unduh template, isi satu siswa per baris (kolom <b>nis, nama_siswa, rombel, email, password</b>), lalu
-                unggah. Semua baris diperiksa dulu &mdash; jika ada satu kesalahan, <b>tidak ada data yang disimpan</b>.
+                Unduh template, isi satu siswa per baris (kolom <b>nis, nama_siswa, rombel, email, password</b>, dan
+                <b>rayon</b> opsional &mdash; harus sama dengan rayon di Master Pembimbing Siswa), lalu unggah. Semua
+                baris diperiksa dulu &mdash; jika ada satu kesalahan, <b>tidak ada data yang disimpan</b>.
                 Maksimal {{ \App\Services\StudentImportService::MAX_ROWS }} siswa per impor.
             </p>
             <a href="{{ route('students.import.template') }}" class="btn-soft btn-sm"
@@ -172,7 +194,7 @@
     <form
         method="GET"
         action="{{ route('students.index') }}"
-        class="card mb-5 grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_10rem_11rem_auto] sm:items-end"
+        class="card mb-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_9rem_11rem_10rem_auto] lg:items-end"
         role="search"
     >
         <div>
@@ -196,6 +218,18 @@
             </select>
         </div>
         <div>
+            <label class="label" for="filter-ps">Rayon / PS</label>
+            <select id="filter-ps" name="ps" class="input">
+                <option value="">Semua</option>
+                <option value="tanpa" @selected($mentor === 'tanpa')>Belum ada PS</option>
+                @foreach ($mentors as $item)
+                    <option value="{{ $item->id_pembimbing }}" @selected($mentor === (string) $item->id_pembimbing)>
+                        {{ $item->rayon }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div>
             <label class="label" for="sort">Urutkan</label>
             <select id="sort" name="sort" class="input">
                 @foreach ($sorts as $value => $label)
@@ -205,7 +239,7 @@
         </div>
         <div class="flex gap-2">
             <button type="submit" class="btn-primary" data-keep-enabled>Terapkan</button>
-            @if ($search !== '' || $rombel !== '' || $sort !== 'nama_asc')
+            @if ($search !== '' || $rombel !== '' || $mentor !== '' || $sort !== 'nama_asc')
                 <a href="{{ route('students.index') }}" class="btn-secondary">Reset</a>
             @endif
         </div>
@@ -227,7 +261,12 @@
                                     NIS {{ $student->nis }} · {{ $student->rombel }} · {{ $student->user?->email ?? 'Belum punya akun' }}
                                 </p>
                                 <p class="text-ink-400 mt-0.5 text-xs">
-                                    {{ $student->laporan_count }} laporan · {{ $student->konsultasi_count }} konsultasi
+                                    {{ $student->laporan_count }} laporan · {{ $student->konsultasi_count }} konsultasi ·
+                                    @if ($student->pembimbing)
+                                        Rayon {{ $student->pembimbing->rayon }} ({{ $student->pembimbing->nama_pembimbing }})
+                                    @else
+                                        <span class="text-amber-700">Belum ada Pembimbing Siswa</span>
+                                    @endif
                                 </p>
                             </div>
                         </div>
@@ -320,6 +359,24 @@
                                 />
                                 @if ($editing)
                                     <x-field-error name="password" />
+                                @endif
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="label" for="ps-{{ $student->nis }}">Rayon & Pembimbing Siswa</label>
+                                @php($selectedMentor = (string) ($editing ? old('id_pembimbing') : $student->id_pembimbing))
+                                <select id="ps-{{ $student->nis }}" name="id_pembimbing" class="input">
+                                    <option value="">Belum ditentukan</option>
+                                    @foreach ($mentors as $item)
+                                        <option
+                                            value="{{ $item->id_pembimbing }}"
+                                            @selected($selectedMentor === (string) $item->id_pembimbing)
+                                        >
+                                            {{ $item->labelPilihan() }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @if ($editing)
+                                    <x-field-error name="id_pembimbing" />
                                 @endif
                             </div>
                             <div class="sm:col-span-2">

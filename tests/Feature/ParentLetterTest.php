@@ -2,10 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Enums\StatusRujukan;
 use App\Models\GuruBk;
 use App\Models\LaporanBk;
+use App\Models\Pembimbing;
+use App\Models\Rujukan;
+use App\Models\Siswa;
 use App\Models\SuratPanggilan;
 use App\Models\User;
+use App\Notifications\RujukanBaruNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesCounselingActors;
 use Tests\TestCase;
@@ -17,11 +22,14 @@ class ParentLetterTest extends TestCase
 
     private LaporanBk $report;
 
-    /** Menyiapkan akun dan laporan contoh sebelum setiap test. */
+    private Pembimbing $mentor;
+
+    /** Menyiapkan akun, Pembimbing Siswa siswa, dan laporan contoh sebelum setiap test. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->setUpActors();
+        $this->mentor = $this->makeMentor();
 
         $this->report = LaporanBk::create([
             'nis' => 123456, 'id_guru_bk' => $this->teacher->id_guru_bk, 'tanggal_laporan' => now(),
@@ -57,13 +65,23 @@ class ParentLetterTest extends TestCase
         $this->assertMatchesRegularExpression('#^001/BK/SMK-WK/[IVX]+/\d{4}$#', $letter->nomor_surat);
         $this->assertSame('Bapak Ahmad Santoso', $letter->sapaan());
 
+        // Surat dititipkan dulu ke Pembimbing Siswa siswa tersebut, bukan langsung ke orang tua.
+        $referral = $letter->rujukan;
+        $this->assertNotNull($referral);
+        $this->assertSame($this->mentor->id_pembimbing, (int) $referral->id_pembimbing);
+        $this->assertSame(StatusRujukan::Menunggu, $referral->status_rujukan);
+        $this->assertSame($letter->keperluan, $referral->keperluan);
+        $this->assertTrue($referral->tanggal_panggilan->equalTo($letter->waktu_pertemuan));
+        $this->assertSame(1, $this->mentor->user->notifications()->where('type', RujukanBaruNotification::class)->count());
+
         $followUp = $letter->tindakLanjut;
         $this->assertNotNull($followUp);
         $this->assertStringContainsString('Pemanggilan orang tua (Ayah – Ahmad Santoso)', $followUp->bentuk_tindakan);
         $this->assertSame(now()->addDays(3)->toDateString().' 09:30', $followUp->tanggal_tindak_lanjut->format('Y-m-d H:i'));
 
         $this->actingAs($this->teacherUser)->get(route('reports.followups.index', $this->report))
-            ->assertOk()->assertSee($letter->nomor_surat)->assertSee('Surat panggilan orang tua');
+            ->assertOk()->assertSee($letter->nomor_surat)->assertSee('Surat panggilan orang tua')
+            ->assertSee('Menunggu PS')->assertSee('Lewat Pak Pembimbing');
 
         $response = $this->actingAs($this->teacherUser)->get(route('reports.letters.pdf', [$this->report, $letter]));
         $response->assertOk();
@@ -96,6 +114,22 @@ class ParentLetterTest extends TestCase
             ->assertForbidden();
 
         $this->assertSame(0, SuratPanggilan::count());
+        $this->assertSame(0, $this->report->tindakLanjut()->count());
+    }
+
+    public function test_letter_is_refused_while_the_student_has_no_mentor(): void
+    {
+        Siswa::query()->whereKey(123456)->update(['id_pembimbing' => null, 'rayon' => null]);
+
+        $this->actingAs($this->teacherUser)->get(route('reports.followups.index', $this->report))
+            ->assertOk()->assertSee('Siswa ini belum memiliki Pembimbing Siswa');
+
+        $this->actingAs($this->teacherUser)
+            ->post(route('reports.letters.store', $this->report), $this->payload())
+            ->assertSessionHasErrors('pembimbing');
+
+        $this->assertSame(0, SuratPanggilan::count());
+        $this->assertSame(0, Rujukan::count());
         $this->assertSame(0, $this->report->tindakLanjut()->count());
     }
 }

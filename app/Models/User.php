@@ -11,7 +11,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
 /**
- * Tabel users: akun masuk untuk siswa dan Guru BK.
+ * Tabel users: akun masuk untuk siswa, Guru BK, dan Pembimbing Siswa.
  */
 class User extends Authenticatable
 {
@@ -44,6 +44,12 @@ class User extends Authenticatable
         return $this->hasOne(GuruBk::class, 'user_id');
     }
 
+    /** Relasi Eloquent: memiliki satu profil Pembimbing Siswa (hasOne). */
+    public function pembimbing(): HasOne
+    {
+        return $this->hasOne(Pembimbing::class, 'user_id');
+    }
+
     /** Akun berperan siswa. */
     public function isSiswa(): bool
     {
@@ -54,6 +60,23 @@ class User extends Authenticatable
     public function isGuruBk(): bool
     {
         return $this->role === Role::GuruBk;
+    }
+
+    /** Akun berperan Pembimbing Siswa (pembimbing rayon). */
+    public function isPembimbing(): bool
+    {
+        return $this->role === Role::PembimbingSiswa;
+    }
+
+    /** Akun sudah tertaut ke data profil sesuai perannya (siswa, Guru BK, atau Pembimbing Siswa). */
+    public function hasLinkedProfile(): bool
+    {
+        return match ($this->role) {
+            Role::Siswa => $this->siswa !== null,
+            Role::GuruBk => $this->guruBk !== null,
+            Role::PembimbingSiswa => $this->pembimbing !== null,
+            default => false,
+        };
     }
 
     /** Nama depan untuk sapaan, misalnya "Richou" dari "Richou Alberto Gani". */

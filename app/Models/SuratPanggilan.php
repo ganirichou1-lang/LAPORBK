@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Tabel tb_surat_panggilan: surat panggilan orang tua yang dibuat dari laporan.
@@ -34,6 +35,12 @@ class SuratPanggilan extends Model
     public function tindakLanjut(): BelongsTo
     {
         return $this->belongsTo(TindakLanjut::class, 'id_tindak_lanjut', 'id_tindak_lanjut');
+    }
+
+    /** Relasi Eloquent: penitipan surat ini ke Pembimbing Siswa (hasOne). */
+    public function rujukan(): HasOne
+    {
+        return $this->hasOne(Rujukan::class, 'id_surat', 'id_surat');
     }
 
     /** Sapaan pada surat, misalnya "Bapak Ahmad" atau "Ibu Siti". */

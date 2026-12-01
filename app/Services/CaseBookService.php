@@ -47,8 +47,10 @@ class CaseBookService
         $today = now()->startOfDay();
 
         return [
-            'student' => $student->loadMissing('user'),
+            'student' => $student->loadMissing(['user', 'pembimbing']),
             'teacher' => $teacher,
+            // Catatan pendampingan dari Pembimbing Siswa (rayon), terbaru dulu.
+            'mentorNotes' => $student->catatanPembimbing()->with('pembimbing')->limit(10)->get(),
             'reports' => $reports,
             'consultations' => $consultations,
             'stats' => [

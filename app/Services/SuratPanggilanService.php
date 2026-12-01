@@ -7,34 +7,50 @@ use App\Models\SuratPanggilan;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Membuat surat panggilan orang tua sekaligus mencatatnya sebagai tindak lanjut laporan (satu transaksi).
+ * Surat tidak langsung ke orang tua: surat dititipkan ke Pembimbing Siswa (pembimbing rayon) siswa terlebih dahulu.
  */
 class SuratPanggilanService
 {
     private const ROMAN_MONTHS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
     /** Dependensi yang disuntikkan otomatis oleh Laravel. */
-    public function __construct(private readonly CaseService $cases) {}
+    public function __construct(
+        private readonly CaseService $cases,
+        private readonly RujukanService $referrals,
+    ) {}
 
     /**
-     * Membuat surat panggilan orang tua sekaligus mencatatnya sebagai tindak lanjut.
+     * Membuat surat panggilan orang tua, mencatatnya sebagai tindak lanjut, dan menitipkannya ke Pembimbing Siswa.
      *
      * @param  array{nama_orang_tua: string, hubungan: string, tanggal: string, jam: string, tempat: string, keperluan: string}  $data
+     *
+     * @throws ValidationException bila siswa belum memiliki Pembimbing Siswa
      */
     public function create(LaporanBk $report, array $data): SuratPanggilan
     {
+        $mentor = $report->siswa?->pembimbing;
+
+        if ($mentor === null) {
+            throw ValidationException::withMessages([
+                'pembimbing' => 'Siswa ini belum memiliki Pembimbing Siswa (rayon). Tetapkan dulu di Master Siswa, '
+                    .'karena surat panggilan diserahkan ke orang tua lewat Pembimbing Siswa.',
+            ]);
+        }
+
         $meetingAt = CarbonImmutable::parse($data['tanggal'].' '.$data['jam']);
 
-        return DB::transaction(function () use ($report, $data, $meetingAt): SuratPanggilan {
+        return DB::transaction(function () use ($report, $data, $meetingAt, $mentor): SuratPanggilan {
             $followUp = $this->cases->addFollowUp($report, [
                 'tanggal_tindak_lanjut' => $meetingAt->toDateTimeString(),
                 'bentuk_tindakan' => 'Pemanggilan orang tua ('.$data['hubungan'].' – '.trim($data['nama_orang_tua']).'): '
                     .Str::limit(trim($data['keperluan']), 120),
             ]);
 
-            return $report->suratPanggilan()->create([
+            $letter = $report->suratPanggilan()->create([
                 'id_tindak_lanjut' => $followUp->id_tindak_lanjut,
                 'nomor_surat' => $this->nextNumber(),
                 'nama_orang_tua' => trim($data['nama_orang_tua']),
@@ -43,6 +59,10 @@ class SuratPanggilanService
                 'tempat' => trim($data['tempat']),
                 'keperluan' => trim($data['keperluan']),
             ]);
+
+            $this->referrals->createForLetter($letter, $mentor);
+
+            return $letter;
         });
     }
 

@@ -4,6 +4,7 @@ namespace Tests\Concerns;
 
 use App\Models\GuruBk;
 use App\Models\Konsultasi;
+use App\Models\Pembimbing;
 use App\Models\Siswa;
 use App\Models\User;
 use Carbon\Carbon;
@@ -55,6 +56,24 @@ trait CreatesCounselingActors
         ]);
 
         return $user;
+    }
+
+    /**
+     * Membuat akun Pembimbing Siswa (pembimbing rayon). Siswa dengan NIS $assignNis langsung menjadi siswa bimbingannya.
+     */
+    protected function makeMentor(string $email = 'ps@example.test', string $rayon = 'Cicurug 1', ?int $assignNis = 123456): Pembimbing
+    {
+        $user = User::create([
+            'name' => 'Pak Pembimbing', 'email' => $email, 'password' => 'password-rahasia', 'role' => 'pembimbing_siswa',
+        ]);
+
+        $mentor = Pembimbing::create(['user_id' => $user->id, 'nama_pembimbing' => 'Pak Pembimbing', 'rayon' => $rayon]);
+
+        if ($assignNis !== null) {
+            Siswa::query()->whereKey($assignNis)->update(['id_pembimbing' => $mentor->id_pembimbing, 'rayon' => $rayon]);
+        }
+
+        return $mentor;
     }
 
     /** Hari sekolah terdekat di masa depan. */

@@ -10,13 +10,14 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Data inti (kategori & akun Guru BK) selalu diisi. Data dummy hanya diisi di luar production.
+     * Data inti (kategori, akun Guru BK & Pembimbing Siswa) selalu diisi. Data dummy hanya diisi di luar production.
      */
     public function run(): void
     {
         $this->call([
             KategoriMasalahSeeder::class,
             GuruBkSeeder::class,
+            PembimbingSeeder::class,
         ]);
 
         if (app()->environment('production')) {
@@ -26,6 +27,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DemoSeeder::class,
             DummyDataSeeder::class,
+            RayonSiswaSeeder::class,
         ]);
     }
 }

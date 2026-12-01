@@ -4,7 +4,8 @@
 @php
     $user = auth()->user();
     $isTeacher = $user?->isGuruBk() ?? false;
-    $roleLabel = $isTeacher ? 'Guru BK' : 'Siswa';
+    $isMentor = $user?->isPembimbing() ?? false;
+    $roleLabel = $user?->role?->label() ?? 'Siswa';
 
     /* Ikon khusus untuk beberapa menu agar tidak kembar (Laporan & Master sama-sama "folder"). */
     $iconOverrides = ['master' => 'tag'];
@@ -17,6 +18,12 @@
             : [$item]);
     }
     $activeKey = ($user?->isSiswa() && request()->routeIs('reports.*')) ? 'reports' : $nav;
+    $unread = (int) ($unreadCount ?? 0);
+
+    /* Angka lencana pada menu: pesan belum dibaca, atau "count" dari NavigationComposer (mis. surat menunggu PS). */
+    $menuItems = $menuItems->map(fn (array $item): array => $item + [
+        'badge' => $item['key'] === 'messages' ? $unread : (int) ($item['count'] ?? 0),
+    ]);
 
     $mainItems = $menuItems->reject(fn (array $item) => in_array($item['key'], ['master', 'profile'], true));
     $manageItems = $menuItems->where('key', 'master');
@@ -31,7 +38,7 @@
 
     $teacherProfile = $isTeacher ? $user->guruBk : null;
     $teacherOnline = $teacherProfile?->isOnline() ?? false;
-    $unread = (int) ($unreadCount ?? 0);
+    $mentorProfile = $isMentor ? $user->pembimbing : null;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -86,11 +93,11 @@
                             >
                                 <x-icon :name="$iconOverrides[$item['key']] ?? $item['icon']" />
                                 <span class="truncate">{{ $item['label'] }}</span>
-                                @if ($item['key'] === 'messages' && $unread > 0)
+                                @if ($item['badge'] > 0)
                                     <span
                                         class="side-count"
-                                        aria-label="{{ $unread }} pesan belum dibaca"
-                                    >{{ $unread > 99 ? '99+' : $unread }}</span>
+                                        aria-label="{{ $item['badge'] }} {{ $item['key'] === 'messages' ? 'pesan belum dibaca' : 'menunggu tindakan' }}"
+                                    >{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span>
                                 @endif
                             </a>
                         </li>
@@ -167,7 +174,20 @@
                         >Otomatis
                     </span>
                 </div>
-            @elseif (! $isTeacher)
+            @elseif ($mentorProfile)
+                {{-- Pembimbing Siswa: rayon yang dipegang + pintasan surat panggilan --}}
+                <div class="bg-brand-50 rounded-2xl p-4">
+                    <span class="text-brand-600 grid size-9 place-items-center rounded-xl bg-white shadow-sm"
+                        ><x-icon name="shield" class="size-4.5"
+                    /></span>
+                    <p class="text-ink-900 mt-3 text-sm font-bold">Rayon {{ $mentorProfile->rayon }}</p>
+                    <p class="text-ink-600 mt-1 text-xs leading-5">
+                        Surat panggilan dari Guru BK sampai ke orang tua lewat Anda.
+                    </p>
+                    <a href="{{ route('referrals.index') }}" class="btn-primary btn-sm btn-block mt-3.5"
+                        >Lihat surat masuk</a>
+                </div>
+            @elseif ($user?->isSiswa())
                 <div class="bg-brand-50 rounded-2xl p-4">
                     <span class="text-brand-600 grid size-9 place-items-center rounded-xl bg-white shadow-sm"
                         ><x-icon name="heart" class="size-4.5"
@@ -228,12 +248,14 @@
                                 <div class="bg-line mx-1.5 mb-1.5 h-px"></div>
                                 <a href="{{ route('profile.show') }}" class="dropdown-item"
                                     ><x-icon name="user" />Profil & kata sandi</a>
-                                <a href="{{ route('messages.index') }}" class="dropdown-item">
-                                    <x-icon name="message" />Pesan
-                                    @if ($unread > 0)
-                                        <span class="nav-count ml-auto">{{ $unread }}</span>
-                                    @endif
-                                </a>
+                                @unless ($isMentor)
+                                    <a href="{{ route('messages.index') }}" class="dropdown-item">
+                                        <x-icon name="message" />Pesan
+                                        @if ($unread > 0)
+                                            <span class="nav-count ml-auto">{{ $unread }}</span>
+                                        @endif
+                                    </a>
+                                @endunless
                                 <div class="bg-line mx-1.5 my-1.5 h-px"></div>
                                 <form method="POST" action="{{ route('logout') }}" data-allow-resubmit>
                                     @csrf
@@ -296,8 +318,8 @@
                 >
                     <span class="nav-pill">
                         <x-icon :name="$iconOverrides[$item['key']] ?? $item['icon']" class="size-5.5" />
-                        @if ($item['key'] === 'messages' && $unread > 0)
-                            <span class="nav-badge">{{ $unread > 9 ? '9+' : $unread }}</span>
+                        @if ($item['badge'] > 0)
+                            <span class="nav-badge">{{ $item['badge'] > 9 ? '9+' : $item['badge'] }}</span>
                         @endif
                     </span>
                     <span>{{ $item['label'] }}</span>

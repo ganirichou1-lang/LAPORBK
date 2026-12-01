@@ -4,16 +4,20 @@ namespace App\Services;
 
 use App\Enums\StatusKonsultasi;
 use App\Enums\StatusOnline;
+use App\Enums\StatusRujukan;
+use App\Models\CatatanPembimbing;
 use App\Models\GuruBk;
 use App\Models\HasilKonsultasi;
 use App\Models\Konsultasi;
 use App\Models\LaporanBk;
+use App\Models\Rujukan;
+use App\Models\Siswa;
 use App\Models\TindakLanjut;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Menyusun data ringkasan untuk beranda siswa dan dashboard Guru BK.
+ * Menyusun data ringkasan untuk beranda siswa, dashboard Guru BK, dan dashboard Pembimbing Siswa.
  */
 class DashboardService
 {
@@ -80,6 +84,54 @@ class DashboardService
                 'monthly' => $this->monthlyReports($teacherId),
                 'categories' => $this->reportsPerCategory($teacherId),
             ],
+        ];
+    }
+
+    /**
+     * Data dashboard untuk Pembimbing Siswa (pembimbing rayon).
+     *
+     * @return array<string, mixed>
+     */
+    public function forMentor(User $user): array
+    {
+        $mentor = $user->pembimbing;
+        $mentorId = $mentor?->id_pembimbing;
+        $students = fn () => Siswa::query()->where('id_pembimbing', $mentorId ?? -1);
+        $referrals = fn () => Rujukan::query()->untukPembimbing($mentorId);
+
+        return [
+            'mentor' => $mentor,
+            'studentCount' => $students()->count(),
+            'rombelCount' => $students()->distinct()->count('rombel'),
+            'waitingCount' => $referrals()->berstatus(StatusRujukan::Menunggu)->count(),
+            'undeliveredCount' => $referrals()->berstatus(StatusRujukan::Diterima)->count(),
+            'overdueCount' => $referrals()->belumDiserahkan()->where('tanggal_panggilan', '<', now())->count(),
+            'deliveredThisMonth' => $referrals()->berstatus(StatusRujukan::Diserahkan)
+                ->whereBetween('tanggal_diserahkan', [now()->startOfMonth(), now()->endOfMonth()])
+                ->count(),
+            'activeCaseStudents' => $students()->whereHas('laporan', fn ($q) => $q->aktif())->count(),
+            // Surat yang belum sampai ke orang tua: yang baru masuk dulu, lalu tanggal panggilan terdekat.
+            'referrals' => $referrals()->belumDiserahkan()
+                ->with(['laporan.siswa', 'laporan.guruBk', 'surat'])
+                ->orderByRaw("CASE status_rujukan WHEN 'menunggu' THEN 0 ELSE 1 END")
+                ->orderBy('tanggal_panggilan')
+                ->limit(5)
+                ->get(),
+            // Siswa bimbingan yang sedang ditangani Guru BK (laporan belum selesai).
+            'attention' => $students()
+                ->whereHas('laporan', fn ($q) => $q->aktif())
+                ->withCount(['laporan as laporan_aktif_count' => fn ($q) => $q->aktif()])
+                ->orderByDesc('laporan_aktif_count')
+                ->orderBy('nama_siswa')
+                ->limit(5)
+                ->get(),
+            'notes' => CatatanPembimbing::query()
+                ->where('id_pembimbing', $mentorId ?? -1)
+                ->with('siswa')
+                ->orderByDesc('tanggal_catatan')
+                ->orderByDesc('id_catatan')
+                ->limit(4)
+                ->get(),
         ];
     }
 

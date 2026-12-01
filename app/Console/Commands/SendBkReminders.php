@@ -18,7 +18,7 @@ class SendBkReminders extends Command
     /**
      * @var string
      */
-    protected $description = 'Mengirim notifikasi pengingat: sesi konsultasi besok, tindak lanjut jatuh tempo/terlambat, dan evaluasi besok';
+    protected $description = 'Mengirim notifikasi pengingat: sesi konsultasi besok, tindak lanjut jatuh tempo/terlambat, evaluasi besok, dan surat panggilan yang belum diserahkan Pembimbing Siswa';
 
     /** Isi perintah artisan. */
     public function handle(ReminderService $reminders): int
@@ -32,6 +32,7 @@ class SendBkReminders extends Command
                 ['Tindak lanjut besok', $sent['tindak_lanjut']],
                 ['Ringkasan tindak lanjut terlambat', $sent['terlambat']],
                 ['Evaluasi konsultasi besok', $sent['evaluasi']],
+                ['Surat panggilan besok belum diserahkan (Pembimbing Siswa)', $sent['rujukan']],
             ],
         );
 

@@ -21,6 +21,13 @@
                     <p class="muted mt-0.5">
                         NIS {{ $student->nis }} · {{ $student->rombel }} · {{ $student->user?->email ?? 'Belum punya akun' }}
                     </p>
+                    <p class="text-ink-600 mt-1 text-[13px]">
+                        @if ($student->pembimbing)
+                            Pembimbing Siswa: <b>{{ $student->pembimbing->nama_pembimbing }}</b> (Rayon {{ $student->pembimbing->rayon }})
+                        @else
+                            <span class="text-amber-700">Belum ada Pembimbing Siswa</span>
+                        @endif
+                    </p>
                 </div>
             </section>
 
@@ -137,6 +144,24 @@
                     <x-field-error name="riwayat_kasus" />
                     <button type="submit" class="btn-primary btn-block">Simpan catatan</button>
                 </form>
+            </section>
+
+            {{-- Catatan pendampingan dari Pembimbing Siswa (hanya-baca bagi Guru BK) --}}
+            <section class="card overflow-hidden" aria-labelledby="cb-catatan-ps">
+                <div class="border-line/80 border-b px-5 py-4">
+                    <h2 id="cb-catatan-ps" class="section-title">Catatan Pembimbing Siswa</h2>
+                    <p class="text-ink-500 mt-1 text-xs">Pendampingan oleh pembimbing rayon siswa ini.</p>
+                </div>
+                @forelse ($mentorNotes as $note)
+                    <article class="border-line/60 border-b px-5 py-3.5 last:border-b-0">
+                        <p class="text-ink-500 text-xs font-semibold">
+                            {{ $note->tanggal_catatan->translatedFormat('j M Y') }} · {{ $note->pembimbing?->nama_pembimbing }}
+                        </p>
+                        <p class="text-ink-800 mt-1 text-[13px] leading-5 whitespace-pre-line">{{ $note->isi_catatan }}</p>
+                    </article>
+                @empty
+                    <p class="text-ink-500 px-5 py-5 text-[13px]">Belum ada catatan dari Pembimbing Siswa.</p>
+                @endforelse
             </section>
 
             @if ($otherTeachers['laporan'] + $otherTeachers['konsultasi'] > 0)

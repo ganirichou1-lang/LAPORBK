@@ -158,30 +158,85 @@
                 <span class="text-ink-500 text-xs font-semibold">{{ $report->suratPanggilan->count() }} surat</span>
             </div>
 
+            @php($mentor = $report->siswa?->pembimbing)
+            <p class="text-ink-500 mt-1 text-xs leading-5">
+                Surat tidak langsung ke orang tua: surat diserahkan dulu ke Pembimbing Siswa (pembimbing rayon) siswa,
+                lalu Pembimbing Siswa yang meneruskannya ke orang tua.
+            </p>
+
             @foreach ($report->suratPanggilan as $letter)
-                <div class="border-line bg-surface/60 mt-3 flex items-center gap-3 rounded-xl border p-3">
-                    <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-rose-50 text-rose-600"
-                        ><x-icon name="file-text" class="size-5"
-                    /></span>
-                    <div class="min-w-0 flex-1">
-                        <p class="text-ink-900 truncate text-[13px] font-semibold">{{ $letter->nomor_surat }}</p>
-                        <p class="text-ink-500 truncate text-xs">
-                            {{ $letter->sapaan() }} · {{ $letter->waktu_pertemuan->translatedFormat('D, j M Y · H.i') }}
-                        </p>
+                @php($referral = $letter->rujukan)
+                <div class="border-line bg-surface/60 mt-3 rounded-xl border p-3">
+                    <div class="flex items-center gap-3">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-rose-50 text-rose-600"
+                            ><x-icon name="file-text" class="size-5"
+                        /></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-ink-900 truncate text-[13px] font-semibold">{{ $letter->nomor_surat }}</p>
+                            <p class="text-ink-500 truncate text-xs">
+                                {{ $letter->sapaan() }} · {{ $letter->waktu_pertemuan->translatedFormat('D, j M Y · H.i') }}
+                            </p>
+                        </div>
+                        <a href="{{ route('reports.letters.pdf', [$report, $letter]) }}" class="btn-soft btn-sm"
+                            ><x-icon name="download" class="size-4" />PDF</a>
                     </div>
-                    <a href="{{ route('reports.letters.pdf', [$report, $letter]) }}" class="btn-soft btn-sm"
-                        ><x-icon name="download" class="size-4" />PDF</a>
+
+                    {{-- Posisi surat: di Pembimbing Siswa atau sudah sampai ke orang tua --}}
+                    @if ($referral)
+                        <div class="border-line/70 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t pt-2.5 text-xs">
+                            <x-badge :status="$referral->status_rujukan" :dot="true" />
+                            <span class="text-ink-600">
+                                Lewat {{ $referral->pembimbing?->nama_pembimbing ?? 'Pembimbing Siswa' }}
+                                (Rayon {{ $referral->pembimbing?->rayon ?? '-' }})
+                            </span>
+                            <span class="text-ink-400">
+                                @if ($referral->tanggal_diserahkan)
+                                    Diserahkan {{ $referral->tanggal_diserahkan->translatedFormat('j M Y, H.i') }}
+                                @elseif ($referral->tanggal_diterima)
+                                    Diterima PS {{ $referral->tanggal_diterima->translatedFormat('j M Y, H.i') }}
+                                @else
+                                    Dikirim {{ $referral->created_at?->translatedFormat('j M Y, H.i') }}
+                                @endif
+                            </span>
+                        </div>
+                        @if ($referral->catatan_penyerahan)
+                            <p class="text-ink-600 mt-2 rounded-lg bg-white px-3 py-2 text-xs leading-5">
+                                <span class="text-ink-500 font-semibold">Catatan PS:</span> {{ $referral->catatan_penyerahan }}
+                            </p>
+                        @endif
+                    @endif
                 </div>
             @endforeach
 
             @if ($report->status_kasus !== \App\Enums\StatusKasus::Selesai)
                 <details
                     class="bg-surface mt-3 rounded-xl"
-                    @if ($errors->hasAny(['nama_orang_tua', 'hubungan', 'tanggal', 'jam', 'tempat', 'keperluan'])) open @endif
+                    @if ($errors->hasAny(['nama_orang_tua', 'hubungan', 'tanggal', 'jam', 'tempat', 'keperluan', 'pembimbing'])) open @endif
                 >
                     <summary class="text-brand-700 flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-[13px] font-semibold">
                         Buat surat panggilan <x-icon name="chevron-down" class="size-4" />
                     </summary>
+
+                    {{-- Penerima pertama surat: Pembimbing Siswa siswa ini --}}
+                    @if ($mentor)
+                        <div class="border-brand-100 bg-brand-50/70 mx-3.5 mb-3 flex items-start gap-2.5 rounded-xl border p-3 text-[13px]">
+                            <x-icon name="shield" class="text-brand-600 mt-0.5 size-4.5 shrink-0" />
+                            <p class="text-ink-700 leading-5">
+                                Surat akan dikirim ke <b>{{ $mentor->nama_pembimbing }}</b> (Pembimbing Siswa Rayon
+                                {{ $mentor->rayon }}) terlebih dahulu, lalu diteruskan ke orang tua.
+                            </p>
+                        </div>
+                    @else
+                        <div class="mx-3.5 mb-3 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-900">
+                            <x-icon name="alert" class="mt-0.5 size-4.5 shrink-0 text-amber-600" />
+                            <p class="leading-5">
+                                Siswa ini belum memiliki Pembimbing Siswa. Tetapkan rayon & Pembimbing Siswanya di
+                                <a href="{{ route('students.index', ['q' => $report->nis]) }}" class="font-semibold underline">Master Siswa</a>
+                                sebelum membuat surat panggilan.
+                            </p>
+                        </div>
+                    @endif
+
                     <form
                         method="POST"
                         action="{{ route('reports.letters.store', $report) }}"
@@ -267,8 +322,8 @@
                             <x-field-error name="keperluan" />
                         </div>
                         <div class="sm:col-span-2">
-                            <button type="submit" class="btn-primary btn-block">
-                                Buat surat & catat sebagai tindak lanjut
+                            <button type="submit" class="btn-primary btn-block" @disabled(! $mentor)>
+                                Buat surat & kirim ke Pembimbing Siswa
                             </button>
                         </div>
                     </form>

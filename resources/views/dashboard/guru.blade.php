@@ -359,7 +359,7 @@
                     <span class="icon-tile bg-iris-50 text-iris-600"><x-icon name="users" /></span>
                     <span class="min-w-0">
                         <span class="text-ink-900 block text-sm font-semibold">Data master</span>
-                        <span class="text-ink-500 block truncate text-xs">Siswa, Guru BK & kategori</span>
+                        <span class="text-ink-500 block truncate text-xs">Siswa, Guru BK, Pembimbing Siswa & kategori</span>
                     </span>
                 </a>
                 <a href="{{ route('reports.export.excel') }}" class="card card-link flex items-center gap-3.5 p-4">

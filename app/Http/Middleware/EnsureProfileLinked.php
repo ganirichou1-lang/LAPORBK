@@ -7,22 +7,20 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Memastikan akun sudah tertaut ke data siswa / Guru BK sebelum memakai fitur layanan.
+ * Memastikan akun sudah tertaut ke data siswa / Guru BK / Pembimbing Siswa sebelum memakai fitur layanan.
  * Akun tanpa profil diarahkan ke profil dengan penjelasan, bukan menampilkan galat 403 yang membingungkan.
  */
 class EnsureProfileLinked
 {
-    /** Mengarahkan ke profil bila akun belum tertaut ke data siswa/Guru BK. */
+    /** Mengarahkan ke profil bila akun belum tertaut ke data profil sesuai perannya. */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
 
-        $linked = $user && ($user->isSiswa() ? $user->siswa !== null : $user->guruBk !== null);
-
-        if (! $linked) {
+        if (! $user?->hasLinkedProfile()) {
             return redirect()
                 ->route('profile.show')
-                ->with('warning', 'Akunmu belum tertaut ke data '.($user?->isGuruBk() ? 'Guru BK' : 'siswa').'. Hubungi admin sekolah.');
+                ->with('warning', 'Akunmu belum tertaut ke data '.($user?->role?->label() ?? 'siswa').'. Hubungi admin sekolah.');
         }
 
         return $next($request);

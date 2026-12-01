@@ -22,7 +22,7 @@ class FollowUpController extends Controller
     {
         Gate::authorize('view', $report);
 
-        $report->load(['siswa', 'guruBk', 'tindakLanjut']);
+        $report->load(['siswa.pembimbing', 'guruBk', 'tindakLanjut', 'suratPanggilan.rujukan.pembimbing']);
 
         $done = $report->tindakLanjut->filter(fn (TindakLanjut $t) => $t->status() === StatusTindakLanjut::Terlaksana)->count();
 

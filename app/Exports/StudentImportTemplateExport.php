@@ -19,17 +19,17 @@ class StudentImportTemplateExport implements FromArray, ShouldAutoSize, WithHead
     public function array(): array
     {
         return [
-            [12500001, 'Contoh Nama Siswa', 'X PPLG 1', 'contoh.siswa@smkwikrama.sch.id', ''],
+            [12500001, 'Contoh Nama Siswa', 'X PPLG 1', 'contoh.siswa@smkwikrama.sch.id', '', ''],
         ];
     }
 
     /**
-     * Judul kolom Excel (harus sama dengan yang dibaca saat impor).
+     * Judul kolom Excel (harus sama dengan yang dibaca saat impor). Kolom "rayon" opsional.
      *
      * @return list<string>
      */
     public function headings(): array
     {
-        return ['nis', 'nama_siswa', 'rombel', 'email', 'password'];
+        return ['nis', 'nama_siswa', 'rombel', 'email', 'password', 'rayon'];
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Master\StoreStudentRequest;
 use App\Http\Requests\Master\UpdateStudentRequest;
+use App\Models\Pembimbing;
 use App\Models\Siswa;
 use App\Services\MasterDataService;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,11 +39,14 @@ class StudentMasterController extends Controller
 
         $search = trim((string) $request->query('q'));
         $rombel = trim((string) $request->query('rombel'));
+        $mentor = trim((string) $request->query('ps')); // id Pembimbing Siswa, atau "tanpa"
         $sort = array_key_exists((string) $request->query('sort'), self::SORTS) ? (string) $request->query('sort') : 'nama_asc';
 
         $students = Siswa::query()
-            ->with('user')
+            ->with(['user', 'pembimbing'])
             ->withCount(['laporan', 'konsultasi'])
+            ->when($mentor === 'tanpa', fn (Builder $query) => $query->whereNull('id_pembimbing'))
+            ->when(ctype_digit($mentor), fn (Builder $query) => $query->where('id_pembimbing', (int) $mentor))
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('nama_siswa', 'like', "%{$search}%")
@@ -65,9 +69,11 @@ class StudentMasterController extends Controller
         return view('master.students', [
             'students' => $students,
             'rombels' => Siswa::query()->distinct()->orderBy('rombel')->pluck('rombel'),
+            'mentors' => Pembimbing::query()->orderBy('rayon')->get(),
             'sorts' => self::SORTS,
             'search' => $search,
             'rombel' => $rombel,
+            'mentor' => $mentor,
             'sort' => $sort,
         ]);
     }

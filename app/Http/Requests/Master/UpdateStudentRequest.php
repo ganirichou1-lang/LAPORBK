@@ -44,6 +44,7 @@ class UpdateStudentRequest extends FormRequest
             'rombel' => ['required', 'string', 'max:20'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($student->user_id)],
             'password' => ['nullable', 'string', 'min:8', 'max:255'],
+            'id_pembimbing' => ['nullable', 'integer', 'exists:tb_pembimbing,id_pembimbing'],
         ];
     }
 
@@ -62,6 +63,7 @@ class UpdateStudentRequest extends FormRequest
             'email.email' => 'Masukkan alamat email yang valid.',
             'email.unique' => 'Email sudah digunakan.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
+            'id_pembimbing.exists' => 'Pembimbing Siswa yang dipilih tidak ditemukan.',
         ];
     }
 }
