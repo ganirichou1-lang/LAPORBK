@@ -61,7 +61,10 @@ class ReportController extends Controller
         ]);
     }
 
-    /** Formulir buat laporan (siswa memilih Guru BK, Guru BK memilih siswa). */
+    /**
+     * Formulir buat laporan.
+     * Siswa memilih Guru BK tujuan dan (opsional) siswa lain yang dilaporkan; Guru BK memilih siswa terkait.
+     */
     public function create(Request $request): View
     {
         Gate::authorize('create', LaporanBk::class);
@@ -70,7 +73,10 @@ class ReportController extends Controller
         return view('reports.create', [
             'isTeacher' => $isTeacher,
             'teachers' => $isTeacher ? collect() : GuruBk::query()->orderBy('nama_guru')->get(),
-            'students' => $isTeacher ? Siswa::query()->orderBy('nama_siswa')->get() : collect(),
+            'students' => Siswa::query()
+                ->when(! $isTeacher, fn ($query) => $query->whereKeyNot($request->user()->siswa?->nis))
+                ->orderBy('nama_siswa')
+                ->get(),
             'categories' => KategoriMasalah::query()->orderBy('id_kategori')->get(),
         ]);
     }
@@ -108,7 +114,7 @@ class ReportController extends Controller
             }
         }
 
-        $report->load(['siswa', 'guruBk', 'detail.kategori', 'tindakLanjut', 'riwayatStatus', 'lampiran']);
+        $report->load(['siswa', 'terlapor', 'guruBk', 'detail.kategori', 'tindakLanjut', 'riwayatStatus', 'lampiran']);
 
         return view('reports.show', [
             'report' => $report,
@@ -166,7 +172,7 @@ class ReportController extends Controller
                 ->with('warning', 'Hasil laporan tersedia setelah laporan berstatus Selesai.');
         }
 
-        $report->load(['siswa', 'guruBk', 'detail.kategori', 'tindakLanjut', 'riwayatStatus', 'lampiran']);
+        $report->load(['siswa', 'terlapor', 'guruBk', 'detail.kategori', 'tindakLanjut', 'riwayatStatus', 'lampiran']);
 
         return view('reports.result', ['report' => $report]);
     }

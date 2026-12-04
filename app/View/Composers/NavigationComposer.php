@@ -2,7 +2,9 @@
 
 namespace App\View\Composers;
 
+use App\Enums\StatusKonsultasi;
 use App\Enums\StatusRujukan;
+use App\Models\Konsultasi;
 use App\Models\Rujukan;
 use App\Models\User;
 use App\Services\InboxService;
@@ -32,9 +34,12 @@ class NavigationComposer
                 ['key' => 'home', 'label' => 'Ringkasan', 'icon' => 'home', 'href' => route('dashboard')],
                 ['key' => 'cases', 'label' => 'Laporan', 'icon' => 'folder', 'href' => route('reports.index')],
                 ['key' => 'schedule', 'label' => 'Jadwal', 'icon' => 'calendar', 'href' => route('consultations.index')],
+                [
+                    'key' => 'requests', 'label' => 'Pengajuan', 'icon' => 'inbox', 'href' => route('consultations.requests'),
+                    'count' => $this->pendingConsultations($user),
+                ],
                 ['key' => 'messages', 'label' => 'Pesan', 'icon' => 'message', 'href' => route('messages.index')],
                 ['key' => 'master', 'label' => 'Master', 'icon' => 'folder', 'href' => route('categories.index')],
-                ['key' => 'profile', 'label' => 'Profil', 'icon' => 'user', 'href' => route('profile.show')],
             ],
             $user->isPembimbing() => [
                 ['key' => 'home', 'label' => 'Beranda', 'icon' => 'home', 'href' => route('dashboard')],
@@ -43,13 +48,11 @@ class NavigationComposer
                     'key' => 'referrals', 'label' => 'Surat', 'icon' => 'mail', 'href' => route('referrals.index'),
                     'count' => $this->pendingReferrals($user),
                 ],
-                ['key' => 'profile', 'label' => 'Profil', 'icon' => 'user', 'href' => route('profile.show')],
             ],
             default => [
                 ['key' => 'home', 'label' => 'Beranda', 'icon' => 'home', 'href' => route('dashboard')],
                 ['key' => 'schedule', 'label' => 'Jadwal', 'icon' => 'calendar', 'href' => route('consultations.index')],
                 ['key' => 'messages', 'label' => 'Pesan', 'icon' => 'message', 'href' => route('messages.index')],
-                ['key' => 'profile', 'label' => 'Profil', 'icon' => 'user', 'href' => route('profile.show')],
             ],
         };
 
@@ -61,6 +64,17 @@ class NavigationComposer
             'unreadCount' => $hasInbox ? $this->inbox->unreadCount($user) : 0,
             'notificationCount' => $user->unreadNotifications()->count(),
         ]);
+    }
+
+    /** Jumlah pengajuan konsultasi yang menunggu ditinjau Guru BK (lencana menu "Pengajuan"). */
+    private function pendingConsultations(User $user): int
+    {
+        $teacherId = $user->guruBk?->id_guru_bk;
+
+        return $teacherId === null ? 0 : Konsultasi::query()
+            ->untukGuru($teacherId)
+            ->berstatus(StatusKonsultasi::Menunggu)
+            ->count();
     }
 
     /** Jumlah surat panggilan yang masih menunggu dikonfirmasi Pembimbing Siswa (lencana menu "Surat"). */

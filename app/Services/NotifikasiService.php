@@ -67,7 +67,7 @@ class NotifikasiService
     /** Surat panggilan dititipkan ke Pembimbing Siswa: beri tahu Pembimbing Siswa tersebut. */
     public function referralCreated(Rujukan $referral): void
     {
-        $referral->loadMissing(['pembimbing.user', 'laporan.siswa']);
+        $referral->loadMissing(['pembimbing.user', 'laporan.siswa', 'surat.siswa']);
 
         $this->send($referral->pembimbing?->user, new RujukanBaruNotification($referral));
     }
@@ -75,7 +75,7 @@ class NotifikasiService
     /** Pembimbing Siswa menerima / menyerahkan surat: beri tahu Guru BK yang membuat surat. */
     public function referralUpdated(Rujukan $referral): void
     {
-        $referral->loadMissing(['surat', 'pembimbing', 'laporan.siswa', 'laporan.guruBk.user']);
+        $referral->loadMissing(['surat.siswa', 'pembimbing', 'laporan.siswa', 'laporan.guruBk.user']);
 
         $this->send($referral->laporan?->guruBk?->user, new StatusRujukanNotification($referral));
     }

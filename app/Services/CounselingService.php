@@ -207,7 +207,7 @@ class CounselingService
     /**
      * Laporan, kategori, dan lampiran bukti disimpan dalam satu transaksi.
      *
-     * @param  array{id_guru_bk?: int, nis?: int, isi_laporan: string, category_ids: list<int>, catatan_spesifik?: ?string, lampiran?: array<int, UploadedFile>}  $data
+     * @param  array{id_guru_bk?: int, nis?: int, nis_terlapor?: ?int, isi_laporan: string, category_ids: list<int>, catatan_spesifik?: ?string, lampiran?: array<int, UploadedFile>}  $data
      */
     /**
      * Menjalankan proses create report.
@@ -220,6 +220,8 @@ class CounselingService
 
             $teacherId = (int) $data['id_guru_bk'];
             $source = SumberLaporan::Siswa;
+            // Siswa lain yang dilaporkan (opsional): orang tua siswa inilah yang nanti dapat dipanggil Guru BK.
+            $reportedNis = filled($data['nis_terlapor'] ?? null) ? (int) $data['nis_terlapor'] : null;
         } else {
             $teacher = $user->guruBk;
             abort_unless($user->isGuruBk() && $teacher, 403, 'Profil Guru BK belum terhubung dengan akun ini.');
@@ -227,11 +229,13 @@ class CounselingService
             $student = Siswa::query()->findOrFail((int) $data['nis']);
             $teacherId = (int) $teacher->id_guru_bk;
             $source = SumberLaporan::GuruBk;
+            $reportedNis = null;
         }
 
-        $report = DB::transaction(function () use ($user, $student, $teacherId, $source, $data): LaporanBk {
+        $report = DB::transaction(function () use ($user, $student, $teacherId, $source, $reportedNis, $data): LaporanBk {
             $report = LaporanBk::create([
                 'nis' => $student->nis,
+                'nis_terlapor' => $reportedNis,
                 'id_guru_bk' => $teacherId,
                 'tanggal_laporan' => now(),
                 'isi_laporan' => $data['isi_laporan'],

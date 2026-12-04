@@ -27,8 +27,8 @@ class SuratPanggilanController extends Controller
         $mentor = $letter->rujukan?->pembimbing;
 
         return redirect()->route('reports.followups.index', $report)
-            ->with('status', 'Surat panggilan '.$letter->nomor_surat.' dibuat dan dikirim ke Pembimbing Siswa '
-                .($mentor?->nama_pembimbing ?? '').' untuk diteruskan ke orang tua.');
+            ->with('status', 'Surat panggilan '.$letter->nomor_surat.' untuk orang tua '.($letter->siswa?->nama_siswa ?? 'siswa')
+                .' dibuat dan dikirim ke Pembimbing Siswa '.($mentor?->nama_pembimbing ?? '').' untuk diteruskan ke orang tua.');
     }
 
     /** Mengunduh surat panggilan sebagai PDF. */
@@ -46,11 +46,13 @@ class SuratPanggilanController extends Controller
     public static function download(SuratPanggilan $letter, LaporanBk $report): Response
     {
         $report->loadMissing(['siswa', 'guruBk']);
-        $letter->loadMissing('rujukan.pembimbing');
+        $letter->loadMissing(['rujukan.pembimbing', 'siswa']);
 
         return Pdf::loadView('letters.pdf', [
             'letter' => $letter,
             'report' => $report,
+            // Siswa yang orang tuanya dipanggil (bisa siswa terlapor, bukan siswa pelapor).
+            'student' => $letter->siswa ?? $report->siswa,
             'school' => config('bk.school'),
         ])->setPaper('a4')->download('surat-panggilan-'.Str::slug($letter->nomor_surat).'.pdf');
     }

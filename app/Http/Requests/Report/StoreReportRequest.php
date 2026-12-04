@@ -4,6 +4,7 @@ namespace App\Http\Requests\Report;
 
 use App\Services\LampiranService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Validasi pembuatan laporan oleh siswa atau Guru BK, termasuk lampiran.
@@ -22,8 +23,15 @@ class StoreReportRequest extends FormRequest
     /** Aturan validasi setiap kolom formulir. */
     public function rules(): array
     {
+        // Siswa memilih Guru BK tujuan dan (opsional) siswa yang dilaporkan; Guru BK memilih siswa terkait.
         $reporterRules = $this->user()->isSiswa()
-            ? ['id_guru_bk' => ['required', 'integer', 'exists:tb_guru_bk,id_guru_bk']]
+            ? [
+                'id_guru_bk' => ['required', 'integer', 'exists:tb_guru_bk,id_guru_bk'],
+                'nis_terlapor' => [
+                    'nullable', 'integer', 'exists:tb_siswa,nis',
+                    Rule::notIn([(int) $this->user()->siswa?->nis]),
+                ],
+            ]
             : ['nis' => ['required', 'integer', 'exists:tb_siswa,nis']];
 
         return $reporterRules + [
@@ -43,6 +51,8 @@ class StoreReportRequest extends FormRequest
             'id_guru_bk.required' => 'Pilih Guru BK yang dituju.',
             'nis.required' => 'Pilih siswa yang terkait dengan laporan.',
             'nis.exists' => 'Siswa yang dipilih tidak ditemukan.',
+            'nis_terlapor.exists' => 'Siswa yang dilaporkan tidak ditemukan.',
+            'nis_terlapor.not_in' => 'Siswa yang dilaporkan tidak boleh dirimu sendiri.',
             'isi_laporan.required' => 'Isi laporan wajib ditulis.',
             'isi_laporan.min' => 'Isi laporan minimal 20 karakter agar dapat dipahami.',
             'category_ids.required' => 'Pilih minimal satu kategori laporan.',

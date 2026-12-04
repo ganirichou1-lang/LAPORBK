@@ -138,14 +138,6 @@
                 </form>
             </section>
 
-            {{-- Tombol keluar --}}
-            <form method="POST" action="{{ route('logout') }}" data-allow-resubmit>
-                @csrf
-                <button type="submit" class="btn-danger-soft btn-block min-h-12">
-                    <x-icon name="log-out" class="size-5" />Keluar
-                </button>
-            </form>
-
             <p class="text-ink-500 flex items-center justify-center gap-1.5 text-center text-xs">
                 <x-icon name="lock" class="size-3.5" />Kesulitan dengan akunmu? Hubungi admin sekolah.
             </p>
@@ -244,7 +236,9 @@
                                         @endif
 
                                         <div class="mt-3.5 flex items-center justify-between gap-3 border-t border-emerald-100 pt-2.5">
-                                            <span class="text-[11px] text-emerald-700 italic">Hanya kamu dan Guru BK terkait yang dapat melihat laporan ini.</span>
+                                            <span class="text-[11px] text-emerald-700 italic">
+                                                {{ $kasus->nis_terlapor ? 'Namamu dan isi laporan ini hanya diketahui kamu dan Guru BK.' : 'Hanya kamu dan Guru BK terkait yang dapat melihat laporan ini.' }}
+                                            </span>
                                             <a
                                                 href="{{ route('reports.show', $kasus) }}"
                                                 class="text-brand-600 hover:text-brand-800 flex shrink-0 items-center gap-1 text-[11.5px] font-bold"
@@ -258,6 +252,84 @@
                         </div>
                     @endif
                 </section>
+
+                {{-- Catatan laporan saat siswa ini dilaporkan siswa lain: tanpa nama pelapor & tanpa isi laporan --}}
+                @if ($laporanTentangSaya->isNotEmpty())
+                    <section class="mt-8" aria-labelledby="kasus-terlapor-title">
+                        <div class="section-head mb-3">
+                            <h2 id="kasus-terlapor-title" class="section-title">Catatan laporan tentang saya</h2>
+                            <span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">{{ $laporanTentangSaya->count() }} laporan</span>
+                        </div>
+                        <p class="text-ink-500 mb-3 flex items-start gap-1.5 text-xs leading-5">
+                            <x-icon name="lock" class="mt-0.5 size-3.5 shrink-0" />
+                            Kamu dilaporkan oleh siswa lain. Untuk melindungi semua pihak, nama pelapor dan isi laporannya
+                            dirahasiakan. Guru BK akan menjelaskannya saat pendampingan.
+                        </p>
+
+                        <div class="grid items-start gap-4 xl:grid-cols-2">
+                            @foreach ($laporanTentangSaya as $kasus)
+                                <article class="card card-pad">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div>
+                                            <span class="text-brand-700 text-xs font-bold">{{ $kasus->kode() }}</span>
+                                            <p class="text-ink-400 text-xs">
+                                                Dilaporkan siswa lain · {{ $kasus->tanggal_laporan?->translatedFormat('d M Y') }}
+                                            </p>
+                                        </div>
+                                        <x-badge :status="$kasus->status_kasus" />
+                                    </div>
+
+                                    <dl class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                                        <div class="bg-surface rounded-xl px-3 py-2">
+                                            <dt class="text-ink-500 font-semibold">Pelapor</dt>
+                                            <dd class="text-ink-900 mt-0.5 flex items-center gap-1 font-semibold">
+                                                <x-icon name="lock" class="size-3.5" />Dirahasiakan
+                                            </dd>
+                                        </div>
+                                        <div class="bg-surface rounded-xl px-3 py-2">
+                                            <dt class="text-ink-500 font-semibold">Ditangani</dt>
+                                            <dd class="text-ink-900 mt-0.5 truncate font-semibold">{{ $kasus->guruBk?->nama_guru ?? 'Guru BK' }}</dd>
+                                        </div>
+                                    </dl>
+
+                                    @if ($kasus->detail->isNotEmpty())
+                                        <div class="mt-2.5 flex flex-wrap gap-1.5">
+                                            @foreach ($kasus->detail as $det)
+                                                <span class="badge badge-neutral text-[10.5px]">{{ $det->kategori?->nama_kategori }}</span>
+                                            @endforeach
+                                        </div>
+                                    @endif
+
+                                    <div class="border-line/80 mt-4 border-t pt-3">
+                                        <h3 class="text-ink-900 text-[13px] font-bold">Tindak lanjut Guru BK</h3>
+                                        @forelse ($kasus->tindakLanjutUntukTerlapor() as $tl)
+                                            <div class="mt-2 text-xs">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="text-ink-800 font-semibold">{{ $kasus->samarkanPelapor($tl->bentuk_tindakan) }}</span>
+                                                    <span class="text-ink-400 shrink-0 text-[10.5px]">{{ $tl->tanggal_tindak_lanjut?->translatedFormat('d M Y') }}</span>
+                                                </div>
+                                                @if ($tl->hasil_tindak_lanjut)
+                                                    <p class="text-ink-600 bg-surface mt-1 rounded-lg p-2 leading-relaxed">
+                                                        {{ $kasus->samarkanPelapor($tl->hasil_tindak_lanjut) }}
+                                                    </p>
+                                                @endif
+                                            </div>
+                                        @empty
+                                            <p class="text-ink-500 mt-1 text-xs">Belum ada tindak lanjut dari Guru BK.</p>
+                                        @endforelse
+                                    </div>
+
+                                    @if ($kasus->status_kasus === \App\Enums\StatusKasus::Selesai && $kasus->kesimpulan_laporan)
+                                        <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3">
+                                            <p class="text-xs font-semibold text-emerald-800">Kesimpulan Guru BK</p>
+                                            <p class="mt-1 text-xs leading-5 whitespace-pre-line text-emerald-950">{{ $kasus->samarkanPelapor($kasus->kesimpulan_laporan) }}</p>
+                                        </div>
+                                    @endif
+                                </article>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
             @elseif ($user->isGuruBk() && $guru)
                 <section aria-labelledby="laporan-guru-title">
                     <div class="section-head mb-3">
@@ -311,21 +383,22 @@
                     <div class="section-head mb-3">
                         <h2 id="ps-title" class="section-title">Tugas Pembimbing Siswa</h2>
                     </div>
+                    {{-- Hanya keterangan (bukan tombol): halaman Surat & Siswa sudah ada di menu samping. --}}
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <a href="{{ route('referrals.index') }}" class="card card-link flex items-center gap-3.5 p-4">
+                        <div class="card flex items-center gap-3.5 p-4">
                             <span class="icon-tile bg-amber-50 text-amber-600"><x-icon name="mail" /></span>
                             <span class="min-w-0">
                                 <span class="text-ink-900 block text-sm font-semibold">Surat panggilan orang tua</span>
                                 <span class="text-ink-500 block text-xs">Terima dari Guru BK, serahkan ke orang tua</span>
                             </span>
-                        </a>
-                        <a href="{{ route('mentees.index') }}" class="card card-link flex items-center gap-3.5 p-4">
+                        </div>
+                        <div class="card flex items-center gap-3.5 p-4">
                             <span class="icon-tile bg-brand-50 text-brand-600"><x-icon name="users" /></span>
                             <span class="min-w-0">
                                 <span class="text-ink-900 block text-sm font-semibold">Siswa bimbingan</span>
                                 <span class="text-ink-500 block text-xs">Rayon {{ $pembimbing->rayon }} · {{ $pembimbing->siswa_count }} siswa</span>
                             </span>
-                        </a>
+                        </div>
                     </div>
                 </section>
             @endif

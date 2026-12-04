@@ -47,11 +47,11 @@ class ReminderService
         Rujukan::query()
             ->belumDiserahkan()
             ->whereDate('tanggal_panggilan', now()->addDay()->toDateString())
-            ->with(['laporan.siswa', 'pembimbing.user'])
+            ->with(['laporan.siswa', 'surat.siswa', 'pembimbing.user'])
             ->each(function (Rujukan $referral) use (&$sent): void {
                 $sent += (int) $this->remind($referral->pembimbing?->user, new PengingatNotification(
                     'Surat panggilan besok belum diserahkan',
-                    ($referral->laporan?->siswa?->nama_siswa ?? 'Siswa').' · pertemuan orang tua '
+                    ($referral->siswaDipanggil()?->nama_siswa ?? 'Siswa').' · pertemuan orang tua '
                         .$referral->tanggal_panggilan->translatedFormat('l, j M · H.i'),
                     route('referrals.index', absolute: false).'#rujukan-'.$referral->id_rujukan,
                     'rujukan-h1-'.$referral->id_rujukan,

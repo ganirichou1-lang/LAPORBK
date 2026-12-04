@@ -20,11 +20,20 @@ class ProfileController extends Controller
     {
         $user = $request->user()->load(['siswa', 'guruBk', 'pembimbing' => fn ($query) => $query->withCount('siswa')]);
         $kasusList = collect();
+        $laporanTentangSaya = collect();
 
         if ($user->isSiswa() && $user->siswa) {
             $kasusList = LaporanBk::query()
                 ->milikSiswa($user->siswa->nis)
                 ->with(['detail.kategori', 'guruBk', 'tindakLanjut'])
+                ->latest('tanggal_laporan')
+                ->get();
+
+            // Catatan laporan saat siswa ini dilaporkan siswa lain. Data pelapor hanya dimuat untuk
+            // menyamarkan namanya di teks tindak lanjut; nama pelapor tidak pernah ditampilkan.
+            $laporanTentangSaya = LaporanBk::query()
+                ->where('nis_terlapor', $user->siswa->nis)
+                ->with(['siswa', 'terlapor', 'detail.kategori', 'guruBk', 'tindakLanjut.suratPanggilan'])
                 ->latest('tanggal_laporan')
                 ->get();
         } elseif ($user->isGuruBk() && $user->guruBk) {
@@ -39,6 +48,7 @@ class ProfileController extends Controller
         return view('profile.show', [
             'user' => $user,
             'kasusList' => $kasusList,
+            'laporanTentangSaya' => $laporanTentangSaya,
         ]);
     }
 

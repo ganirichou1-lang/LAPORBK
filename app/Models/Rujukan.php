@@ -58,6 +58,18 @@ class Rujukan extends Model
         return $this->belongsTo(Pembimbing::class, 'id_pembimbing', 'id_pembimbing');
     }
 
+    /** Siswa yang orang tuanya dipanggil lewat surat titipan ini (siswa bimbingan Pembimbing Siswa penerima). */
+    public function siswaDipanggil(): ?Siswa
+    {
+        return $this->surat?->siswaDipanggil() ?? $this->laporan?->siswa;
+    }
+
+    /** Query scope: rujukan untuk surat panggilan orang tua siswa tertentu. */
+    public function scopeUntukSiswa(Builder $query, int $nis): Builder
+    {
+        return $query->whereHas('surat', fn (Builder $surat) => $surat->where('nis', $nis));
+    }
+
     /** Query scope: rujukan untuk Pembimbing Siswa tertentu. */
     public function scopeUntukPembimbing(Builder $query, ?int $idPembimbing): Builder
     {

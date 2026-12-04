@@ -16,7 +16,7 @@ class SuratPanggilan extends Model
     protected $primaryKey = 'id_surat';
 
     protected $fillable = [
-        'id_laporan', 'id_tindak_lanjut', 'nomor_surat', 'nama_orang_tua', 'hubungan', 'waktu_pertemuan', 'tempat', 'keperluan',
+        'id_laporan', 'nis', 'id_tindak_lanjut', 'nomor_surat', 'nama_orang_tua', 'hubungan', 'waktu_pertemuan', 'tempat', 'keperluan',
     ];
 
     /** Konversi tipe kolom otomatis (tanggal, enum, hash). */
@@ -31,6 +31,21 @@ class SuratPanggilan extends Model
         return $this->belongsTo(LaporanBk::class, 'id_laporan', 'id_laporan');
     }
 
+    /**
+     * Relasi Eloquent: siswa yang orang tuanya dipanggil (belongsTo).
+     * Bisa berbeda dari siswa pelapor, misalnya orang tua siswa terlapor.
+     */
+    public function siswa(): BelongsTo
+    {
+        return $this->belongsTo(Siswa::class, 'nis', 'nis');
+    }
+
+    /** Siswa yang orang tuanya dipanggil (surat lama tanpa nis memakai siswa laporannya). */
+    public function siswaDipanggil(): ?Siswa
+    {
+        return $this->siswa ?? $this->laporan?->siswa;
+    }
+
     /** Relasi Eloquent: milik satu TindakLanjut (belongsTo). */
     public function tindakLanjut(): BelongsTo
     {
@@ -41,6 +56,19 @@ class SuratPanggilan extends Model
     public function rujukan(): HasOne
     {
         return $this->hasOne(Rujukan::class, 'id_surat', 'id_surat');
+    }
+
+    /**
+     * Keperluan surat untuk dibaca orang tua & Pembimbing Siswa: bila surat ditujukan ke orang tua
+     * siswa terlapor, identitas siswa pelapor disamarkan.
+     */
+    public function keperluanTampil(): string
+    {
+        $report = $this->laporan;
+
+        return $report !== null && $report->terlaporAdalah($this->nis)
+            ? (string) $report->samarkanPelapor($this->keperluan)
+            : (string) $this->keperluan;
     }
 
     /** Sapaan pada surat, misalnya "Bapak Ahmad" atau "Ibu Siti". */

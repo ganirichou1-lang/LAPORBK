@@ -53,6 +53,18 @@ class Siswa extends Model
         return $this->hasMany(LaporanBk::class, 'nis', 'nis');
     }
 
+    /** Relasi Eloquent: laporan dari siswa lain yang melaporkan siswa ini (hasMany). */
+    public function laporanTerlapor(): HasMany
+    {
+        return $this->hasMany(LaporanBk::class, 'nis_terlapor', 'nis');
+    }
+
+    /** Relasi Eloquent: surat panggilan untuk orang tua siswa ini (hasMany). */
+    public function suratPanggilan(): HasMany
+    {
+        return $this->hasMany(SuratPanggilan::class, 'nis', 'nis');
+    }
+
     /** Relasi Eloquent: Pembimbing Siswa (pembimbing rayon) siswa ini (belongsTo). */
     public function pembimbing(): BelongsTo
     {

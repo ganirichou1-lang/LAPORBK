@@ -44,7 +44,7 @@ class StudentMasterController extends Controller
 
         $students = Siswa::query()
             ->with(['user', 'pembimbing'])
-            ->withCount(['laporan', 'konsultasi'])
+            ->withCount(['laporan', 'laporanTerlapor', 'konsultasi'])
             ->when($mentor === 'tanpa', fn (Builder $query) => $query->whereNull('id_pembimbing'))
             ->when(ctype_digit($mentor), fn (Builder $query) => $query->where('id_pembimbing', (int) $mentor))
             ->when($search !== '', function (Builder $query) use ($search): void {

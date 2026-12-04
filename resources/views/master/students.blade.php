@@ -261,7 +261,7 @@
                                     NIS {{ $student->nis }} · {{ $student->rombel }} · {{ $student->user?->email ?? 'Belum punya akun' }}
                                 </p>
                                 <p class="text-ink-400 mt-0.5 text-xs">
-                                    {{ $student->laporan_count }} laporan · {{ $student->konsultasi_count }} konsultasi ·
+                                    {{ $student->laporan_count + $student->laporan_terlapor_count }} laporan · {{ $student->konsultasi_count }} konsultasi ·
                                     @if ($student->pembimbing)
                                         Rayon {{ $student->pembimbing->rayon }} ({{ $student->pembimbing->nama_pembimbing }})
                                     @else
@@ -282,8 +282,8 @@
                             <button
                                 type="submit"
                                 class="btn-danger-soft btn-sm"
-                                @disabled($student->laporan_count + $student->konsultasi_count > 0)
-                                @if ($student->laporan_count + $student->konsultasi_count > 0) title="Siswa memiliki riwayat BK sehingga tidak dapat dihapus" @endif
+                                @disabled($student->laporan_count + $student->laporan_terlapor_count + $student->konsultasi_count > 0)
+                                @if ($student->laporan_count + $student->laporan_terlapor_count + $student->konsultasi_count > 0) title="Siswa memiliki riwayat BK sehingga tidak dapat dihapus" @endif
                             >
                                 Hapus
                             </button>

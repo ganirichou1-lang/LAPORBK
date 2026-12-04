@@ -32,9 +32,12 @@ class PengajuanKonsultasiNotification extends BkNotification
     /** Halaman yang dibuka saat notifikasi diklik. */
     protected function url(): string
     {
-        return route('consultations.index', array_filter([
-            'tanggal' => $this->consultation->jadwal_konsultasi?->toDateString(),
-        ]), absolute: false);
+        // Pengajuan baru dibuka di halaman "Pengajuan konsultasi"; pengajuan yang dibatalkan cukup ke jadwal.
+        return $this->cancelled
+            ? route('consultations.index', array_filter([
+                'tanggal' => $this->consultation->jadwal_konsultasi?->toDateString(),
+            ]), absolute: false)
+            : route('consultations.requests', absolute: false).'#pengajuan-'.$this->consultation->id_konsultasi;
     }
 
     /** Ikon notifikasi. */

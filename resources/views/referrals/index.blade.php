@@ -40,7 +40,7 @@
 
     <div class="space-y-4">
         @forelse ($referrals as $referral)
-            @php($student = $referral->laporan?->siswa)
+            @php($student = $referral->siswaDipanggil())
             @php($letter = $referral->surat)
             @php($late = ! $referral->sudahDiserahkan() && $referral->tanggal_panggilan->isPast())
             <article id="rujukan-{{ $referral->id_rujukan }}" class="card scroll-mt-24 p-4 sm:p-5">
@@ -77,7 +77,7 @@
                     </div>
                     <div class="sm:col-span-2">
                         <dt class="text-ink-500 text-xs font-semibold">Keperluan</dt>
-                        <dd class="text-ink-800 leading-6">{{ $referral->keperluan }}</dd>
+                        <dd class="text-ink-800 leading-6">{{ $referral->laporan?->teksUntukSiswa($referral->keperluan, $student?->nis) ?? $referral->keperluan }}</dd>
                     </div>
                     <div class="sm:col-span-2">
                         <dt class="text-ink-500 text-xs font-semibold">Dikirim oleh</dt>

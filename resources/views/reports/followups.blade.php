@@ -13,6 +13,11 @@
         <div class="min-w-0 flex-1">
             <p class="text-ink-900 truncate text-base font-semibold">{{ $report->siswa?->nama_siswa }}</p>
             <p class="muted">{{ $report->kode() }} · {{ $report->siswa?->rombel }}</p>
+            @if ($report->terlapor)
+                <p class="mt-0.5 truncate text-xs font-semibold text-rose-700">
+                    Melaporkan {{ $report->terlapor->nama_siswa }} · {{ $report->terlapor->rombel }}
+                </p>
+            @endif
         </div>
         <x-badge :status="$report->status_kasus" />
     </div>
@@ -158,10 +163,15 @@
                 <span class="text-ink-500 text-xs font-semibold">{{ $report->suratPanggilan->count() }} surat</span>
             </div>
 
-            @php($mentor = $report->siswa?->pembimbing)
+            {{-- Siswa yang orang tuanya dipanggil: bawaan siswa terlapor (bila ada), selain itu siswa laporan. --}}
+            @php($selectedNis = (int) old('nis', $defaultLetterNis))
+            @php($involved = collect([$report->terlapor ? [$report->terlapor, 'siswa yang dilaporkan'] : null, $report->siswa ? [$report->siswa, $report->dibuatGuru() ? 'siswa terkait' : 'pelapor'] : null])->filter())
+            @php($involvedNis = $involved->map(fn (array $item) => (int) $item[0]->nis)->all())
+            @php($selectedStudent = $letterStudents->first(fn ($student) => (int) $student->nis === $selectedNis))
+            @php($mentor = $selectedStudent?->pembimbing)
             <p class="text-ink-500 mt-1 text-xs leading-5">
-                Surat tidak langsung ke orang tua: surat diserahkan dulu ke Pembimbing Siswa (pembimbing rayon) siswa,
-                lalu Pembimbing Siswa yang meneruskannya ke orang tua.
+                Surat tidak langsung ke orang tua: surat diserahkan dulu ke Pembimbing Siswa (pembimbing rayon) siswa
+                yang dipanggil, lalu Pembimbing Siswa yang meneruskannya ke orang tua.
             </p>
 
             @foreach ($report->suratPanggilan as $letter)
@@ -174,7 +184,8 @@
                         <div class="min-w-0 flex-1">
                             <p class="text-ink-900 truncate text-[13px] font-semibold">{{ $letter->nomor_surat }}</p>
                             <p class="text-ink-500 truncate text-xs">
-                                {{ $letter->sapaan() }} · {{ $letter->waktu_pertemuan->translatedFormat('D, j M Y · H.i') }}
+                                Orang tua {{ $letter->siswaDipanggil()?->nama_siswa ?? 'siswa' }} · {{ $letter->sapaan() }} ·
+                                {{ $letter->waktu_pertemuan->translatedFormat('D, j M Y · H.i') }}
                             </p>
                         </div>
                         <a href="{{ route('reports.letters.pdf', [$report, $letter]) }}" class="btn-soft btn-sm"
@@ -211,39 +222,93 @@
             @if ($report->status_kasus !== \App\Enums\StatusKasus::Selesai)
                 <details
                     class="bg-surface mt-3 rounded-xl"
-                    @if ($errors->hasAny(['nama_orang_tua', 'hubungan', 'tanggal', 'jam', 'tempat', 'keperluan', 'pembimbing'])) open @endif
+                    @if ($errors->hasAny(['nis', 'nama_orang_tua', 'hubungan', 'tanggal', 'jam', 'tempat', 'keperluan', 'pembimbing'])) open @endif
                 >
                     <summary class="text-brand-700 flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-[13px] font-semibold">
                         Buat surat panggilan <x-icon name="chevron-down" class="size-4" />
                     </summary>
 
-                    {{-- Penerima pertama surat: Pembimbing Siswa siswa ini --}}
-                    @if ($mentor)
-                        <div class="border-brand-100 bg-brand-50/70 mx-3.5 mb-3 flex items-start gap-2.5 rounded-xl border p-3 text-[13px]">
-                            <x-icon name="shield" class="text-brand-600 mt-0.5 size-4.5 shrink-0" />
-                            <p class="text-ink-700 leading-5">
-                                Surat akan dikirim ke <b>{{ $mentor->nama_pembimbing }}</b> (Pembimbing Siswa Rayon
-                                {{ $mentor->rayon }}) terlebih dahulu, lalu diteruskan ke orang tua.
-                            </p>
-                        </div>
-                    @else
-                        <div class="mx-3.5 mb-3 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-900">
-                            <x-icon name="alert" class="mt-0.5 size-4.5 shrink-0 text-amber-600" />
-                            <p class="leading-5">
-                                Siswa ini belum memiliki Pembimbing Siswa. Tetapkan rayon & Pembimbing Siswanya di
-                                <a href="{{ route('students.index', ['q' => $report->nis]) }}" class="font-semibold underline">Master Siswa</a>
-                                sebelum membuat surat panggilan.
-                            </p>
-                        </div>
-                    @endif
-
                     <form
                         method="POST"
                         action="{{ route('reports.letters.store', $report) }}"
                         class="grid gap-3 px-3.5 pb-3.5 sm:grid-cols-2"
+                        data-letter-form
                         novalidate
                     >
                         @csrf
+                        {{-- Siswa yang orang tuanya dipanggil (bawaan: siswa yang dilaporkan, bukan pelapor) --}}
+                        <div class="sm:col-span-2">
+                            <label for="letter-nis" class="label">Panggil orang tua dari</label>
+                            <select
+                                id="letter-nis"
+                                name="nis"
+                                class="input @error('nis') input-error @enderror"
+                                data-letter-student
+                            >
+                                @if ($involved->isNotEmpty())
+                                    <optgroup label="Terkait laporan ini">
+                                        @foreach ($involved as [$student, $role])
+                                            <option
+                                                value="{{ $student->nis }}"
+                                                data-name="{{ $student->nama_siswa }}"
+                                                data-mentor="{{ $student->pembimbing?->nama_pembimbing }}"
+                                                data-rayon="{{ $student->pembimbing?->rayon }}"
+                                                @selected($selectedNis === (int) $student->nis)
+                                            >{{ $student->nama_siswa }} · {{ $student->rombel }} ({{ $role }})</option>
+                                        @endforeach
+                                    </optgroup>
+                                @endif
+                                <optgroup label="Siswa lain">
+                                    @foreach ($letterStudents as $student)
+                                        @continue(in_array((int) $student->nis, $involvedNis, true))
+                                        <option
+                                            value="{{ $student->nis }}"
+                                            data-name="{{ $student->nama_siswa }}"
+                                            data-mentor="{{ $student->pembimbing?->nama_pembimbing }}"
+                                            data-rayon="{{ $student->pembimbing?->rayon }}"
+                                            @selected($selectedNis === (int) $student->nis)
+                                        >{{ $student->nama_siswa }} · {{ $student->rombel }}</option>
+                                    @endforeach
+                                </optgroup>
+                            </select>
+                            <p class="hint">
+                                @if ($report->terlapor)
+                                    Bawaan: orang tua siswa yang dilaporkan, bukan orang tua pelapor.
+                                @else
+                                    Pilih siswa lain bila yang perlu dipanggil bukan orang tua siswa laporan ini.
+                                @endif
+                            </p>
+                            <x-field-error name="nis" />
+                        </div>
+
+                        {{-- Penerima pertama surat: Pembimbing Siswa milik siswa yang dipanggil --}}
+                        <div
+                            class="border-brand-100 bg-brand-50/70 flex items-start gap-2.5 rounded-xl border p-3 text-[13px] sm:col-span-2 {{ $mentor ? '' : 'hidden' }}"
+                            data-mentor-ok
+                        >
+                            <x-icon name="shield" class="text-brand-600 mt-0.5 size-4.5 shrink-0" />
+                            <p class="text-ink-700 leading-5">
+                                Surat akan dikirim ke <b data-mentor-name>{{ $mentor?->nama_pembimbing }}</b> (Pembimbing
+                                Siswa Rayon <span data-mentor-rayon>{{ $mentor?->rayon }}</span>) terlebih dahulu, lalu
+                                diteruskan ke orang tua <span data-student-name>{{ $selectedStudent?->nama_siswa }}</span>.
+                            </p>
+                        </div>
+                        <div
+                            class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-900 sm:col-span-2 {{ $mentor ? 'hidden' : '' }}"
+                            data-mentor-missing
+                        >
+                            <x-icon name="alert" class="mt-0.5 size-4.5 shrink-0 text-amber-600" />
+                            <p class="leading-5">
+                                Siswa ini belum memiliki Pembimbing Siswa. Tetapkan rayon & Pembimbing Siswanya di
+                                <a
+                                    href="{{ route('students.index', ['q' => $selectedStudent?->nis]) }}"
+                                    class="font-semibold underline"
+                                    data-master-link="{{ route('students.index') }}"
+                                >Master Siswa</a>
+                                sebelum membuat surat panggilan.
+                            </p>
+                        </div>
+
                         <div>
                             <label for="nama_orang_tua" class="label">Nama orang tua/wali</label>
                             <input
@@ -322,12 +387,32 @@
                             <x-field-error name="keperluan" />
                         </div>
                         <div class="sm:col-span-2">
-                            <button type="submit" class="btn-primary btn-block" @disabled(! $mentor)>
+                            <button type="submit" class="btn-primary btn-block" @disabled(! $mentor) data-letter-submit>
                                 Buat surat & kirim ke Pembimbing Siswa
                             </button>
                         </div>
                     </form>
                 </details>
+
+                <script>
+                    // Info Pembimbing Siswa penerima surat mengikuti siswa yang dipilih (tanpa memuat ulang halaman).
+                    document.querySelectorAll('[data-letter-form]').forEach((form) => {
+                        const select = form.querySelector('[data-letter-student]');
+                        const refresh = () => {
+                            const option = select.selectedOptions[0];
+                            const mentor = option?.dataset.mentor ?? '';
+                            form.querySelector('[data-mentor-ok]').classList.toggle('hidden', mentor === '');
+                            form.querySelector('[data-mentor-missing]').classList.toggle('hidden', mentor !== '');
+                            form.querySelector('[data-mentor-name]').textContent = mentor;
+                            form.querySelector('[data-mentor-rayon]').textContent = option?.dataset.rayon ?? '';
+                            form.querySelector('[data-student-name]').textContent = option?.dataset.name ?? '';
+                            const link = form.querySelector('[data-master-link]');
+                            link.href = link.dataset.masterLink + '?q=' + encodeURIComponent(option?.value ?? '');
+                            form.querySelector('[data-letter-submit]').disabled = mentor === '';
+                        };
+                        select.addEventListener('change', refresh);
+                    });
+                </script>
             @endif
         </section>
 

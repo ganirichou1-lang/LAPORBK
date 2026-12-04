@@ -113,7 +113,7 @@
                 </div>
             </a>
 
-            <a href="{{ route('consultations.index') }}" class="stat-tile">
+            <a href="{{ route('consultations.requests') }}" class="stat-tile">
                 <div class="flex items-start justify-between">
                     <span class="icon-tile size-10 bg-amber-50 text-amber-600"><x-icon name="inbox" /></span>
                     <x-icon name="arrow-up-right" class="text-ink-300 size-4" />
@@ -145,7 +145,7 @@
                         <h2 id="antrean-title" class="panel-title">Antrean konsultasi baru</h2>
                         <p class="panel-subtitle">Pengajuan siswa yang menunggu ditinjau</p>
                     </div>
-                    <a href="{{ route('consultations.index') }}" class="section-link"
+                    <a href="{{ route('consultations.requests') }}" class="section-link"
                         >{{ $queueCount }} pengajuan <x-icon name="chevron-right" class="size-4"
                     /></a>
                 </div>
@@ -173,10 +173,10 @@
                         <div class="flex w-full items-center gap-3 pl-14.5 sm:w-auto sm:flex-col sm:items-end sm:gap-2 sm:pl-0">
                             <x-badge :status="$item->status_konsultasi" class="hidden sm:inline-flex" />
                             <a
-                                href="{{ route('consultations.index', ['tanggal' => $item->jadwal_konsultasi?->toDateString()]) }}"
+                                href="{{ route('consultations.requests') }}#pengajuan-{{ $item->id_konsultasi }}"
                                 class="btn-soft btn-sm"
                             >
-                                Tinjau & atur jadwal <x-icon name="arrow-right" class="size-4" />
+                                Tinjau pengajuan <x-icon name="arrow-right" class="size-4" />
                             </a>
                         </div>
                     </article>

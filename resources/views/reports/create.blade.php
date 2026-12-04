@@ -93,6 +93,35 @@
                         </div>
                         <x-field-error name="id_guru_bk" />
                     </div>
+
+                    {{-- Opsional: siswa lain yang dilaporkan (orang tua siswa ini yang dapat dipanggil Guru BK) --}}
+                    <div class="mt-5">
+                        <label for="nis_terlapor" class="label"
+                            >Siswa yang kamu laporkan <span class="text-ink-500 font-normal">(opsional)</span></label>
+                        <div class="relative">
+                            <select
+                                id="nis_terlapor"
+                                name="nis_terlapor"
+                                class="input appearance-none pr-11 @error('nis_terlapor') input-error @enderror"
+                            >
+                                <option value="" @selected(! old('nis_terlapor'))>Tidak ada / bukan tentang siswa lain</option>
+                                @foreach ($students as $student)
+                                    <option
+                                        value="{{ $student->nis }}"
+                                        @selected((string) old('nis_terlapor') === (string) $student->nis)
+                                    >
+                                        {{ $student->nama_siswa }} · {{ $student->rombel }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <x-icon
+                                name="chevron-down"
+                                class="text-ink-400 pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2"
+                            />
+                        </div>
+                        <p class="hint">Isi jika laporanmu tentang perbuatan siswa lain. Siswa tersebut hanya melihat catatan bahwa ia dilaporkan, tanpa namamu dan tanpa isi laporanmu.</p>
+                        <x-field-error name="nis_terlapor" />
+                    </div>
                 @endif
 
                 <fieldset class="mt-5" data-chip-group>

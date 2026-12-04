@@ -25,7 +25,7 @@ class StatusRujukanNotification extends BkNotification
     protected function message(): string
     {
         return ($this->referral->surat?->nomor_surat ?? 'Surat panggilan')
-            .' · '.($this->referral->laporan?->siswa?->nama_siswa ?? 'Siswa')
+            .' · '.($this->referral->siswaDipanggil()?->nama_siswa ?? 'Siswa')
             .' · '.($this->referral->pembimbing?->nama_pembimbing ?? 'Pembimbing Siswa');
     }
 

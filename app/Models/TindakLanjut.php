@@ -6,6 +6,7 @@ use App\Enums\StatusTindakLanjut;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Tabel tb_tindak_lanjut: tindakan Guru BK pada sebuah laporan beserta hasilnya.
@@ -30,6 +31,12 @@ class TindakLanjut extends Model
     public function laporan(): BelongsTo
     {
         return $this->belongsTo(LaporanBk::class, 'id_laporan', 'id_laporan');
+    }
+
+    /** Relasi Eloquent: surat panggilan yang tercatat lewat tindak lanjut ini, bila ada (hasOne). */
+    public function suratPanggilan(): HasOne
+    {
+        return $this->hasOne(SuratPanggilan::class, 'id_tindak_lanjut', 'id_tindak_lanjut');
     }
 
     /**

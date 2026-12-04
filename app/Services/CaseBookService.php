@@ -33,10 +33,11 @@ class CaseBookService
         $teacherId = (int) $teacher->id_guru_bk;
         $nis = (int) $student->nis;
 
+        // Termasuk laporan saat siswa ini dilaporkan siswa lain (nama pelapor tidak ditampilkan di buku kasus).
         $reports = LaporanBk::query()
-            ->milikSiswa($nis)
+            ->terkaitSiswa($nis)
             ->untukGuru($teacherId)
-            ->with(['detail.kategori', 'tindakLanjut'])
+            ->with(['siswa', 'terlapor', 'detail.kategori', 'tindakLanjut.suratPanggilan'])
             ->orderByDesc('tanggal_laporan')
             ->orderByDesc('id_laporan')
             ->get();
@@ -77,7 +78,7 @@ class CaseBookService
                 ->sortDesc()
                 ->take(5),
             'otherTeachers' => [
-                'laporan' => LaporanBk::query()->milikSiswa($nis)->where('id_guru_bk', '!=', $teacherId)->count(),
+                'laporan' => LaporanBk::query()->terkaitSiswa($nis)->where('id_guru_bk', '!=', $teacherId)->count(),
                 'konsultasi' => Konsultasi::query()->milikSiswa($nis)->where('id_guru_bk', '!=', $teacherId)->count(),
             ],
         ];

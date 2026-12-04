@@ -82,7 +82,9 @@ class ParentLetterTest extends TestCase
 
         $followUp = $letter->tindakLanjut;
         $this->assertNotNull($followUp);
-        $this->assertStringContainsString('Pemanggilan orang tua (Ayah – Ahmad Santoso)', $followUp->bentuk_tindakan);
+        // Laporan tanpa siswa terlapor: yang dipanggil orang tua siswa laporan itu sendiri.
+        $this->assertSame(123456, (int) $letter->nis);
+        $this->assertStringContainsString('Pemanggilan orang tua Siswa Satu (Ayah – Ahmad Santoso)', $followUp->bentuk_tindakan);
         $this->assertSame(now()->addDays(3)->toDateString().' 09:30', $followUp->tanggal_tindak_lanjut->format('Y-m-d H:i'));
 
         $this->actingAs($this->teacherUser)->get(route('reports.followups.index', $this->report))

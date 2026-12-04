@@ -23,13 +23,6 @@
                 {{ $rombelCount }} rombel. Teruskan surat panggilan dari Guru BK ke orang tua dan pantau siswa Anda.
             </p>
         </div>
-
-        <div class="hidden shrink-0 gap-2.5 lg:flex">
-            <a href="{{ route('mentees.index') }}" class="btn-outline"
-                ><x-icon name="users" class="size-4" />Siswa bimbingan</a>
-            <a href="{{ route('referrals.index') }}" class="btn-primary"
-                ><x-icon name="mail" class="size-4" />Surat masuk</a>
-        </div>
     </header>
 
     <div class="stagger mt-6 space-y-6 lg:mt-7">
@@ -37,28 +30,22 @@
         @if ($waitingCount > 0 || $overdueCount > 0)
             <section class="grid gap-3 sm:grid-cols-2" aria-label="Pengingat">
                 @if ($waitingCount > 0)
-                    <a
-                        href="{{ route('referrals.index', ['status' => 'menunggu']) }}"
-                        class="alert alert-warning transition hover:brightness-[0.98]"
-                    >
+                    <div class="alert alert-warning">
                         <x-icon name="mail" class="mt-0.5 size-5 shrink-0" />
                         <p>
                             <span class="font-semibold">{{ $waitingCount }} surat panggilan baru</span> dari Guru BK
-                            menunggu konfirmasi Anda. Buka surat masuk →
+                            menunggu konfirmasi Anda di menu Surat.
                         </p>
-                    </a>
+                    </div>
                 @endif
                 @if ($overdueCount > 0)
-                    <a
-                        href="{{ route('referrals.index') }}"
-                        class="alert alert-danger transition hover:brightness-[0.98]"
-                    >
+                    <div class="alert alert-danger">
                         <x-icon name="alert" class="mt-0.5 size-5 shrink-0" />
                         <p>
                             <span class="font-semibold">{{ $overdueCount }} surat belum diserahkan</span> padahal
-                            tanggal panggilannya sudah lewat. Segera hubungi orang tua →
+                            tanggal panggilannya sudah lewat. Segera hubungi orang tua.
                         </p>
-                    </a>
+                    </div>
                 @endif
             </section>
         @endif
@@ -115,64 +102,8 @@
         </section>
 
         <div class="grid gap-6 xl:grid-cols-12">
-            {{-- Surat panggilan yang perlu diteruskan --}}
-            <section class="panel xl:col-span-7" aria-labelledby="surat-title">
-                <div class="panel-head">
-                    <div>
-                        <h2 id="surat-title" class="panel-title">Surat panggilan orang tua</h2>
-                        <p class="panel-subtitle">Titipan Guru BK yang belum sampai ke orang tua</p>
-                    </div>
-                    <a href="{{ route('referrals.index') }}" class="section-link"
-                        >Semua surat <x-icon name="chevron-right" class="size-4"
-                    /></a>
-                </div>
-
-                @forelse ($referrals as $referral)
-                    @php($student = $referral->laporan?->siswa)
-                    @php($late = $referral->tanggal_panggilan->isPast())
-                    <article class="list-row list-row-hover flex-wrap items-start sm:flex-nowrap sm:items-center">
-                        <x-avatar :name="$student?->nama_siswa ?? '?'" />
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
-                                <p class="text-ink-900 truncate text-[15px] font-semibold">
-                                    {{ $student?->nama_siswa ?? 'Siswa' }}
-                                </p>
-                                <x-badge :status="$referral->status_rujukan" class="sm:hidden" />
-                            </div>
-                            <p class="muted truncate">
-                                {{ $student?->rombel }} · {{ $referral->surat?->nomor_surat }} · dari
-                                {{ $referral->laporan?->guruBk?->nama_guru ?? 'Guru BK' }}
-                            </p>
-                            <p class="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs {{ $late ? 'bg-rose-50 text-rose-700' : 'bg-surface text-ink-600' }}">
-                                <x-icon name="calendar" class="size-3.5 shrink-0" />
-                                <span class="truncate">
-                                    Panggilan {{ $referral->tanggal_panggilan->translatedFormat('D, j M Y · H.i') }}{{ $late ? ' · sudah lewat' : '' }}
-                                </span>
-                            </p>
-                        </div>
-                        <div class="flex w-full items-center gap-3 pl-14.5 sm:w-auto sm:flex-col sm:items-end sm:gap-2 sm:pl-0">
-                            <x-badge :status="$referral->status_rujukan" class="hidden sm:inline-flex" />
-                            <a
-                                href="{{ route('referrals.index') }}#rujukan-{{ $referral->id_rujukan }}"
-                                class="btn-soft btn-sm"
-                            >
-                                {{ $referral->status_rujukan === \App\Enums\StatusRujukan::Menunggu ? 'Terima surat' : 'Tandai diserahkan' }}
-                                <x-icon name="arrow-right" class="size-4" />
-                            </a>
-                        </div>
-                    </article>
-                @empty
-                    <x-empty-state
-                        icon="check-circle"
-                        title="Semua surat sudah diteruskan"
-                        text="Surat panggilan orang tua dari Guru BK untuk siswa rayon Anda akan muncul di sini."
-                        class="rounded-none border-0 shadow-none"
-                    />
-                @endforelse
-            </section>
-
             {{-- Siswa yang sedang ditangani Guru BK --}}
-            <section class="panel xl:col-span-5" aria-labelledby="perhatian-title">
+            <section class="panel xl:col-span-5 xl:order-last" aria-labelledby="perhatian-title">
                 <div class="panel-head">
                     <div>
                         <h2 id="perhatian-title" class="panel-title">Perlu perhatian</h2>
@@ -201,9 +132,7 @@
                     />
                 @endforelse
             </section>
-        </div>
 
-        <div class="grid gap-6 xl:grid-cols-12">
             {{-- Catatan pendampingan terbaru --}}
             <section class="panel xl:col-span-7" aria-labelledby="catatan-title">
                 <div class="panel-head">
@@ -232,36 +161,6 @@
                         class="rounded-none border-0 shadow-none"
                     />
                 @endforelse
-            </section>
-
-            {{-- Pintasan --}}
-            <section class="xl:col-span-5" aria-labelledby="pintasan-title">
-                <h2 id="pintasan-title" class="section-title mb-3">Pintasan</h2>
-                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-                    <a href="{{ route('referrals.index') }}" class="card card-link flex items-center gap-3.5 p-4">
-                        <span class="icon-tile bg-amber-50 text-amber-600"><x-icon name="mail" /></span>
-                        <span class="min-w-0">
-                            <span class="text-ink-900 block text-sm font-semibold">Surat masuk</span>
-                            <span class="text-ink-500 block truncate text-xs">
-                                {{ $deliveredThisMonth }} surat diserahkan ke orang tua bulan ini
-                            </span>
-                        </span>
-                    </a>
-                    <a href="{{ route('mentees.index') }}" class="card card-link flex items-center gap-3.5 p-4">
-                        <span class="icon-tile bg-brand-50 text-brand-600"><x-icon name="users" /></span>
-                        <span class="min-w-0">
-                            <span class="text-ink-900 block text-sm font-semibold">Siswa bimbingan per rombel</span>
-                            <span class="text-ink-500 block truncate text-xs">Riwayat BK & catatan pendampingan</span>
-                        </span>
-                    </a>
-                    <a href="{{ route('notifications.index') }}" class="card card-link flex items-center gap-3.5 p-4">
-                        <span class="icon-tile bg-iris-50 text-iris-600"><x-icon name="bell" /></span>
-                        <span class="min-w-0">
-                            <span class="text-ink-900 block text-sm font-semibold">Notifikasi</span>
-                            <span class="text-ink-500 block truncate text-xs">Kabar terbaru dari Guru BK</span>
-                        </span>
-                    </a>
-                </div>
             </section>
         </div>
     </div>

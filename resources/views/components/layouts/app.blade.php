@@ -25,9 +25,8 @@
         'badge' => $item['key'] === 'messages' ? $unread : (int) ($item['count'] ?? 0),
     ]);
 
-    $mainItems = $menuItems->reject(fn (array $item) => in_array($item['key'], ['master', 'profile'], true));
+    $mainItems = $menuItems->reject(fn (array $item) => $item['key'] === 'master');
     $manageItems = $menuItems->where('key', 'master');
-    $accountItems = $menuItems->where('key', 'profile');
 
     /* Lebar konten: "full" untuk dashboard; "wide" & default untuk halaman yang belum dirombak. */
     $maxWidth = match (true) {
@@ -125,25 +124,6 @@
                 </div>
             @endif
 
-            @if ($accountItems->isNotEmpty())
-                <div>
-                    <p class="side-group-label">Akun</p>
-                    <ul class="space-y-1">
-                        @foreach ($accountItems as $item)
-                            <li>
-                                <a
-                                    href="{{ $item['href'] }}"
-                                    class="side-link"
-                                    @if ($activeKey === $item['key']) aria-current="page" @endif
-                                >
-                                    <x-icon :name="$item['icon']" />
-                                    <span class="truncate">{{ $item['label'] }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
         </nav>
 
         <div class="sidebar-foot">
@@ -175,7 +155,7 @@
                     </span>
                 </div>
             @elseif ($mentorProfile)
-                {{-- Pembimbing Siswa: rayon yang dipegang + pintasan surat panggilan --}}
+                {{-- Pembimbing Siswa: rayon yang dipegang (surat masuk cukup lewat menu "Surat") --}}
                 <div class="bg-brand-50 rounded-2xl p-4">
                     <span class="text-brand-600 grid size-9 place-items-center rounded-xl bg-white shadow-sm"
                         ><x-icon name="shield" class="size-4.5"
@@ -184,8 +164,6 @@
                     <p class="text-ink-600 mt-1 text-xs leading-5">
                         Surat panggilan dari Guru BK sampai ke orang tua lewat Anda.
                     </p>
-                    <a href="{{ route('referrals.index') }}" class="btn-primary btn-sm btn-block mt-3.5"
-                        >Lihat surat masuk</a>
                 </div>
             @elseif ($user?->isSiswa())
                 <div class="bg-brand-50 rounded-2xl p-4">
@@ -246,16 +224,9 @@
                                     <p class="text-ink-500 truncate text-xs">{{ $user->email }}</p>
                                 </div>
                                 <div class="bg-line mx-1.5 mb-1.5 h-px"></div>
+                                {{-- Satu-satunya pintu ke halaman profil (tidak ada lagi menu "Profil" di sidebar). --}}
                                 <a href="{{ route('profile.show') }}" class="dropdown-item"
                                     ><x-icon name="user" />Profil & kata sandi</a>
-                                @unless ($isMentor)
-                                    <a href="{{ route('messages.index') }}" class="dropdown-item">
-                                        <x-icon name="message" />Pesan
-                                        @if ($unread > 0)
-                                            <span class="nav-count ml-auto">{{ $unread }}</span>
-                                        @endif
-                                    </a>
-                                @endunless
                                 <div class="bg-line mx-1.5 my-1.5 h-px"></div>
                                 <form method="POST" action="{{ route('logout') }}" data-allow-resubmit>
                                     @csrf

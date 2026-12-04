@@ -42,7 +42,7 @@ class RujukanController extends Controller
         $mine = fn () => Rujukan::query()->untukPembimbing($mentorId);
 
         $referrals = $mine()
-            ->with(['laporan.siswa', 'laporan.guruBk', 'surat'])
+            ->with(['laporan.siswa', 'laporan.terlapor', 'laporan.guruBk', 'surat.siswa'])
             ->tap(fn (Builder $query) => match ($filter) {
                 'aktif' => $query->belumDiserahkan(),
                 'semua' => $query,

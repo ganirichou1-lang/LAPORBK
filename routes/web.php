@@ -1,4 +1,5 @@
 <?php
+
 // Berkas web.php mengelola bagian routes.
 
 use App\Http\Controllers\AuthController;
@@ -106,8 +107,9 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/jadwal', [ConsultationController::class, 'index'])->name('consultations.index');
             Route::get('/jadwal/slot', [ConsultationController::class, 'slots'])->name('consultations.slots');
 
-            // Guru BK: blokir jadwal (rapat, cuti, dll.)
+            // Guru BK: halaman pengajuan konsultasi (terpisah dari jadwal) & blokir jadwal (rapat, cuti, dll.)
             Route::middleware('role:guru_bk')->group(function (): void {
+                Route::get('/pengajuan-konsultasi', [ConsultationController::class, 'requests'])->name('consultations.requests');
                 Route::post('/jadwal/blokir', [JadwalBlokirController::class, 'store'])->name('schedule.blocks.store');
                 Route::delete('/jadwal/blokir/{block}', [JadwalBlokirController::class, 'destroy'])->whereNumber('block')->name('schedule.blocks.destroy');
             });

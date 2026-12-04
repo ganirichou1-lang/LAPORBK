@@ -53,6 +53,9 @@
                         <div class="min-w-0 flex-1">
                             <p class="text-ink-900 text-[13px] font-semibold">
                                 {{ $report->kode() }} · {{ $report->tanggal_laporan?->translatedFormat('j M Y') }}
+                                @if ($report->terlaporAdalah($student->nis))
+                                    · <span class="text-rose-700">Dilaporkan siswa lain · pelapor dirahasiakan</span>
+                                @endif
                             </p>
                             <p class="text-ink-500 mt-0.5 text-xs">
                                 {{ $report->detail->pluck('kategori.nama_kategori')->filter()->unique()->implode(', ') ?: 'Tanpa kategori' }} · {{ $report->guruBk?->nama_guru ?? 'Guru BK' }} · {{ $report->tindak_lanjut_count }} tindak

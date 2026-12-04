@@ -105,7 +105,7 @@
     <p style="margin-top: 16px">
         Kepada Yth.<br />
         <b>{{ $letter->sapaan() }}</b><br />
-        {{ $letter->hubungan === 'Wali' ? 'Wali' : 'Orang tua' }} dari {{ $report->siswa?->nama_siswa }}<br />
+        {{ $letter->hubungan === 'Wali' ? 'Wali' : 'Orang tua' }} dari {{ $student?->nama_siswa }}<br />
         di tempat
     </p>
 
@@ -115,20 +115,20 @@
         <tr>
             <td>Nama</td>
             <td>:</td>
-            <td>{{ $report->siswa?->nama_siswa }}</td>
+            <td>{{ $student?->nama_siswa }}</td>
         </tr>
         <tr>
             <td>NIS</td>
             <td>:</td>
-            <td>{{ $report->nis }}</td>
+            <td>{{ $student?->nis }}</td>
         </tr>
         <tr>
             <td>Rombel</td>
             <td>:</td>
-            <td>{{ $report->siswa?->rombel }}</td>
+            <td>{{ $student?->rombel }}</td>
         </tr>
     </table>
-    <p>dengan keperluan <i>{{ $letter->keperluan }}</i>, kami mengharapkan kehadiran Bapak/Ibu pada:</p>
+    <p>dengan keperluan <i>{{ $report->teksUntukSiswa($letter->keperluan, $student?->nis) }}</i>, kami mengharapkan kehadiran Bapak/Ibu pada:</p>
     <table class="detail">
         <tr>
             <td>Hari, tanggal</td>

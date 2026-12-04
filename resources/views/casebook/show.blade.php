@@ -59,11 +59,17 @@
                     >
                         <div class="min-w-0 flex-1">
                             <p class="text-ink-900 text-[13px] font-semibold">
-                                {{ $report->kode() }} · {{ $report->tanggal_laporan?->translatedFormat('j M Y') }} · {{ $report->sumber_laporan->label() }}
+                                {{ $report->kode() }} · {{ $report->tanggal_laporan?->translatedFormat('j M Y') }} ·
+                                @if ($report->terlaporAdalah($student->nis))
+                                    {{-- Siswa ini dilaporkan siswa lain: nama pelapor hanya ada di halaman detail laporan Guru BK. --}}
+                                    <span class="text-rose-700">Dilaporkan siswa lain · pelapor dirahasiakan</span>
+                                @else
+                                    {{ $report->sumber_laporan->label() }}
+                                @endif
                             </p>
-                            <p class="text-ink-600 mt-0.5 line-clamp-1 text-[13px]">{{ $report->isi_laporan }}</p>
+                            <p class="text-ink-600 mt-0.5 line-clamp-1 text-[13px]">{{ $report->teksUntukSiswa($report->isi_laporan, $student->nis) }}</p>
                             <p class="text-ink-500 mt-0.5 text-xs">
-                                {{ $report->detail->pluck('kategori.nama_kategori')->filter()->unique()->implode(', ') ?: 'Tanpa kategori' }} · {{ $report->tindakLanjut->count() }} tindak
+                                {{ $report->detail->pluck('kategori.nama_kategori')->filter()->unique()->implode(', ') ?: 'Tanpa kategori' }} · {{ $report->tindakLanjutUntukSiswa($student->nis)->count() }} tindak
                                 lanjut
                             </p>
                         </div>

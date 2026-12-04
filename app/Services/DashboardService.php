@@ -115,25 +115,23 @@ class DashboardService
             'waitingCount' => $referrals()->berstatus(StatusRujukan::Menunggu)->count(),
             'undeliveredCount' => $referrals()->berstatus(StatusRujukan::Diterima)->count(),
             'overdueCount' => $referrals()->belumDiserahkan()->where('tanggal_panggilan', '<', now())->count(),
-            'deliveredThisMonth' => $referrals()->berstatus(StatusRujukan::Diserahkan)
-                ->whereBetween('tanggal_diserahkan', [now()->startOfMonth(), now()->endOfMonth()])
-                ->count(),
-            'activeCaseStudents' => $students()->whereHas('laporan', fn ($q) => $q->aktif())->count(),
-            // Surat yang belum sampai ke orang tua: yang baru masuk dulu, lalu tanggal panggilan terdekat.
-            'referrals' => $referrals()->belumDiserahkan()
-                ->with(['laporan.siswa', 'laporan.guruBk', 'surat'])
-                ->orderByRaw("CASE status_rujukan WHEN 'menunggu' THEN 0 ELSE 1 END")
-                ->orderBy('tanggal_panggilan')
-                ->limit(5)
-                ->get(),
+            'activeCaseStudents' => $students()->where(fn ($q) => $q
+                ->whereHas('laporan', fn ($q) => $q->aktif())
+                ->orWhereHas('laporanTerlapor', fn ($q) => $q->aktif()))->count(),
             // Siswa bimbingan yang sedang ditangani Guru BK (laporan belum selesai).
             'attention' => $students()
-                ->whereHas('laporan', fn ($q) => $q->aktif())
-                ->withCount(['laporan as laporan_aktif_count' => fn ($q) => $q->aktif()])
-                ->orderByDesc('laporan_aktif_count')
-                ->orderBy('nama_siswa')
-                ->limit(5)
-                ->get(),
+                ->where(fn ($q) => $q
+                    ->whereHas('laporan', fn ($q) => $q->aktif())
+                    ->orWhereHas('laporanTerlapor', fn ($q) => $q->aktif()))
+                ->withCount([
+                    'laporan as laporan_aktif_count' => fn ($q) => $q->aktif(),
+                    'laporanTerlapor as laporan_terlapor_aktif_count' => fn ($q) => $q->aktif(),
+                ])
+                ->get()
+                ->each(fn (Siswa $student) => $student->laporan_aktif_count += $student->laporan_terlapor_aktif_count)
+                ->sortBy([['laporan_aktif_count', 'desc'], ['nama_siswa', 'asc']])
+                ->take(5)
+                ->values(),
             'notes' => CatatanPembimbing::query()
                 ->where('id_pembimbing', $mentorId ?? -1)
                 ->with('siswa')

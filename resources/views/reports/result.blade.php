@@ -15,6 +15,11 @@
             <p class="muted">
                 NIS {{ $report->nis }} · {{ $report->siswa?->rombel }} · Guru BK {{ $report->guruBk?->nama_guru }}
             </p>
+            @if ($report->terlapor)
+                <p class="mt-0.5 truncate text-xs font-semibold text-rose-700">
+                    Melaporkan {{ $report->terlapor->nama_siswa }} · {{ $report->terlapor->rombel }}
+                </p>
+            @endif
         </div>
         <x-badge :status="$report->status_kasus" />
     </div>

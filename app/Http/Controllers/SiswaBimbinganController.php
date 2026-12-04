@@ -39,6 +39,8 @@ class SiswaBimbinganController extends Controller
             ->withCount([
                 'laporan',
                 'laporan as laporan_aktif_count' => fn (Builder $query) => $query->whereIn('status_kasus', StatusKasus::aktifValues()),
+                'laporanTerlapor',
+                'laporanTerlapor as laporan_terlapor_aktif_count' => fn (Builder $query) => $query->whereIn('status_kasus', StatusKasus::aktifValues()),
                 'konsultasi',
             ])
             ->withMax('catatanPembimbing', 'tanggal_catatan')
@@ -46,10 +48,17 @@ class SiswaBimbinganController extends Controller
                 ->where('nama_siswa', 'like', "%{$search}%")
                 ->orWhere('nis', 'like', "%{$search}%")))
             ->when($rombel !== '', fn (Builder $query) => $query->where('rombel', $rombel))
-            ->when($onlyActive, fn (Builder $query) => $query->whereHas('laporan', fn (Builder $laporan) => $laporan->aktif()))
+            ->when($onlyActive, fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->whereHas('laporan', fn (Builder $laporan) => $laporan->aktif())
+                ->orWhereHas('laporanTerlapor', fn (Builder $laporan) => $laporan->aktif())))
             ->orderBy('rombel')
             ->orderBy('nama_siswa')
-            ->get();
+            ->get()
+            // Jumlah laporan = sebagai pelapor/siswa terkait + sebagai siswa yang dilaporkan.
+            ->each(function (Siswa $student): void {
+                $student->laporan_count += $student->laporan_terlapor_count;
+                $student->laporan_aktif_count += $student->laporan_terlapor_aktif_count;
+            });
 
         return view('mentees.index', [
             'groups' => $students->groupBy('rombel'),
@@ -69,8 +78,9 @@ class SiswaBimbinganController extends Controller
         $mentorId = $request->user()->pembimbing->id_pembimbing;
         $nis = (int) $student->nis;
 
+        // Termasuk laporan saat siswa ini dilaporkan siswa lain (tanpa nama pelapor).
         $reports = LaporanBk::query()
-            ->milikSiswa($nis)
+            ->terkaitSiswa($nis)
             ->with(['guruBk', 'detail.kategori'])
             ->withCount('tindakLanjut')
             ->orderByDesc('tanggal_laporan')
@@ -90,7 +100,7 @@ class SiswaBimbinganController extends Controller
             'consultations' => $consultations,
             'referrals' => Rujukan::query()
                 ->untukPembimbing($mentorId)
-                ->whereHas('laporan', fn (Builder $laporan) => $laporan->milikSiswa($nis))
+                ->untukSiswa($nis) // surat untuk orang tua siswa ini (termasuk saat ia menjadi siswa terlapor)
                 ->with('surat')
                 ->orderByDesc('tanggal_panggilan')
                 ->get(),

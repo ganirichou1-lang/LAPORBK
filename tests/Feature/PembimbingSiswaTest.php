@@ -66,9 +66,10 @@ class PembimbingSiswaTest extends TestCase
             ->assertSee('Ruang pembimbing')
             ->assertSee('Pembimbing Siswa Rayon')
             ->assertSee('Cicurug 1')
-            ->assertSee('Surat panggilan orang tua')
+            ->assertSee('surat panggilan baru')
             ->assertSee('Siswa Satu')
-            ->assertSee('Terima surat');
+            // Daftar surat hanya ada di halaman Surat, tidak diulang di dashboard.
+            ->assertDontSee('Terima surat');
         $this->get(route('referrals.index'))->assertOk()->assertSee('Konfirmasi surat diterima')->assertSee('Ahmad Santoso');
         $this->get(route('mentees.index'))->assertOk()->assertSee('XII PPLG 1')->assertSee('Siswa Satu');
         $this->get(route('mentees.index', ['kasus' => 'aktif']))->assertOk()->assertSee('Siswa Satu');

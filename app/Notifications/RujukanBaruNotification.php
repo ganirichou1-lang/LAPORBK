@@ -21,7 +21,7 @@ class RujukanBaruNotification extends BkNotification
     /** Isi singkat notifikasi. */
     protected function message(): string
     {
-        $student = $this->referral->laporan?->siswa;
+        $student = $this->referral->siswaDipanggil();
 
         return ($student?->nama_siswa ?? 'Siswa').' · '.($student?->rombel ?? '-')
             .' · Panggilan '.$this->referral->tanggal_panggilan->translatedFormat('j M Y, H.i');

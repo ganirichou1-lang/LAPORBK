@@ -14,6 +14,7 @@ use App\Services\CounselingService;
 use App\Services\ScheduleService;
 use App\Support\MonthCalendar;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,16 @@ class ConsultationController extends Controller
         return $request->user()->isGuruBk()
             ? $this->teacherSchedule($request)
             : $this->studentList($request);
+    }
+
+    /** Guru BK: halaman "Pengajuan konsultasi" (antrean pengajuan siswa yang menunggu ditinjau). */
+    public function requests(Request $request): View
+    {
+        $teacherId = (int) $request->user()->guruBk->id_guru_bk;
+
+        return view('consultations.requests', [
+            'pending' => $this->pendingFor($teacherId),
+        ]);
     }
 
     /** Formulir pengajuan konsultasi (siswa). */
@@ -160,7 +171,10 @@ class ConsultationController extends Controller
         ]);
     }
 
-    /** Halaman "Atur jadwal" Guru BK: kalender, slot kosong, antrean, sesi, dan blokir. */
+    /**
+     * Halaman "Atur jadwal" Guru BK: kalender, slot kosong, blokir jadwal, dan sesi.
+     * Antrean pengajuan konsultasi ada di halaman tersendiri (consultations.requests).
+     */
     private function teacherSchedule(Request $request): View
     {
         $teacherId = (int) $request->user()->guruBk->id_guru_bk;
@@ -171,9 +185,32 @@ class ConsultationController extends Controller
             ->untukGuru($teacherId)->berstatus(StatusKonsultasi::Berlangsung)->jadwalPada($date)
             ->with('siswa')->orderBy('jadwal_konsultasi')->get();
 
+        return view('consultations.schedule', [
+            'date' => $date,
+            'calendar' => MonthCalendar::make($date, $date, $this->schedule->marksForMonth($teacherId, $date)),
+            'freeSlots' => $this->schedule->freeSlots($teacherId, $date),
+            'sessions' => $sessions,
+            'duration' => $this->schedule->durationMinutes(),
+            'blocks' => JadwalBlokir::query()
+                ->untukGuru($teacherId)
+                ->whereDate('tanggal', '>=', now()->toDateString())
+                ->orderBy('tanggal')
+                ->orderBy('jam_mulai')
+                ->limit(20)
+                ->get(),
+        ]);
+    }
+
+    /**
+     * Pengajuan konsultasi yang menunggu ditinjau seorang Guru BK (jadwal terdekat dulu).
+     *
+     * @return Collection<int, Konsultasi>
+     */
+    private function pendingFor(int $teacherId): Collection
+    {
         // SQL mentah (dulu ORM: Konsultasi::untukGuru()->berstatus(Menunggu)->with('siswa')->orderBy(...)->get()).
         // INNER JOIN tb_siswa lewat kolom nis menggantikan with('siswa').
-        $pending = Konsultasi::fromQuery(
+        return Konsultasi::fromQuery(
             'SELECT tb_konsultasi.*,
                     tb_siswa.user_id       AS siswa_user_id,
                     tb_siswa.nama_siswa    AS siswa_nama_siswa,
@@ -199,22 +236,6 @@ class ConsultationController extends Controller
             ]));
             $item->setRawAttributes(Arr::except($row, $columns), true);
         });
-
-        return view('consultations.schedule', [
-            'date' => $date,
-            'calendar' => MonthCalendar::make($date, $date, $this->schedule->marksForMonth($teacherId, $date)),
-            'freeSlots' => $this->schedule->freeSlots($teacherId, $date),
-            'sessions' => $sessions,
-            'pending' => $pending,
-            'duration' => $this->schedule->durationMinutes(),
-            'blocks' => JadwalBlokir::query()
-                ->untukGuru($teacherId)
-                ->whereDate('tanggal', '>=', now()->toDateString())
-                ->orderBy('tanggal')
-                ->orderBy('jam_mulai')
-                ->limit(20)
-                ->get(),
-        ]);
     }
 
     /** Memastikan parameter tanggal berformat Y-m-d; jika tidak, memakai hari ini. */

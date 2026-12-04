@@ -42,6 +42,35 @@
                     </div>
                     <x-badge :status="$report->status_kasus" />
                 </div>
+                @if ($report->terlapor)
+                    {{-- Siswa lain yang dilaporkan (orang tuanya yang dapat dipanggil lewat surat panggilan) --}}
+                    <div class="border-line/80 flex items-center gap-3 border-b bg-rose-50/50 px-5 py-3.5 sm:px-6">
+                        <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-rose-100 text-rose-600"
+                            ><x-icon name="user" class="size-4.5"
+                        /></span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-ink-500 text-xs font-semibold">
+                                {{ $isTeacher ? 'Siswa yang dilaporkan' : 'Siswa yang kamu laporkan' }}
+                            </p>
+                            @if ($isTeacher)
+                                <a
+                                    href="{{ route('students.casebook', $report->terlapor) }}"
+                                    class="text-ink-900 hover:text-brand-700 block truncate text-sm font-semibold hover:underline"
+                                    title="Buka buku kasus siswa"
+                                >{{ $report->terlapor->nama_siswa }}</a>
+                                <p class="text-ink-500 text-xs">NIS {{ $report->terlapor->nis }} · {{ $report->terlapor->rombel }}</p>
+                                <p class="mt-1 text-[11.5px] leading-4 text-rose-700">
+                                    Siswa ini melihat catatan laporan (kategori, status, tindak lanjut, kesimpulan) tanpa nama
+                                    pelapor dan tanpa isi laporan. Nama pelapor di tindak lanjut otomatis disamarkan.
+                                </p>
+                            @else
+                                <p class="text-ink-900 truncate text-sm font-semibold">
+                                    {{ $report->terlapor->nama_siswa }} · {{ $report->terlapor->rombel }}
+                                </p>
+                            @endif
+                        </div>
+                    </div>
+                @endif
                 <div class="p-5 sm:p-6">
                     <h2 class="section-title">Laporan awal</h2>
                     <p class="text-ink-800 mt-3 text-[15px] leading-7 whitespace-pre-line">

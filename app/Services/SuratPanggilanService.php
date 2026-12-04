@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\LaporanBk;
+use App\Models\Siswa;
 use App\Models\SuratPanggilan;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -29,34 +30,38 @@ class SuratPanggilanService
     /**
      * Membuat surat panggilan orang tua, mencatatnya sebagai tindak lanjut, dan menitipkannya ke Pembimbing Siswa.
      *
-     * @param  array{nama_orang_tua: string, hubungan: string, tanggal: string, jam: string, tempat: string, keperluan: string}  $data
+     * Orang tua yang dipanggil adalah orang tua siswa pada $data['nis']. Bila kosong: siswa terlapor
+     * (siswa yang dilaporkan oleh siswa pelapor), dan bila laporan tidak punya terlapor: siswa laporan itu sendiri.
+     * Surat dititipkan ke Pembimbing Siswa milik siswa yang dipanggil tersebut.
      *
-     * @throws ValidationException bila siswa belum memiliki Pembimbing Siswa
-     */
-    /**
-     * Menjalankan proses create.
+     * @param  array{nis?: ?int, nama_orang_tua: string, hubungan: string, tanggal: string, jam: string, tempat: string, keperluan: string}  $data
+     *
+     * @throws ValidationException bila siswa yang dipanggil belum memiliki Pembimbing Siswa
      */
     public function create(LaporanBk $report, array $data): SuratPanggilan
     {
-        $mentor = $report->siswa?->pembimbing;
+        $student = $this->calledStudent($report, $data['nis'] ?? null);
+        $mentor = $student?->pembimbing;
 
-        if ($mentor === null) {
+        if ($student === null || $mentor === null) {
             throw ValidationException::withMessages([
-                'pembimbing' => 'Siswa ini belum memiliki Pembimbing Siswa (rayon). Tetapkan dulu di Master Siswa, '
-                    .'karena surat panggilan diserahkan ke orang tua lewat Pembimbing Siswa.',
+                'pembimbing' => 'Siswa '.($student?->nama_siswa ?? 'ini').' belum memiliki Pembimbing Siswa (rayon). '
+                    .'Tetapkan dulu di Master Siswa, karena surat panggilan diserahkan ke orang tua lewat Pembimbing Siswa.',
             ]);
         }
 
         $meetingAt = CarbonImmutable::parse($data['tanggal'].' '.$data['jam']);
 
-        return DB::transaction(function () use ($report, $data, $meetingAt, $mentor): SuratPanggilan {
+        return DB::transaction(function () use ($report, $data, $meetingAt, $mentor, $student): SuratPanggilan {
             $followUp = $this->cases->addFollowUp($report, [
                 'tanggal_tindak_lanjut' => $meetingAt->toDateTimeString(),
-                'bentuk_tindakan' => 'Pemanggilan orang tua ('.$data['hubungan'].' – '.trim($data['nama_orang_tua']).'): '
+                'bentuk_tindakan' => 'Pemanggilan orang tua '.$student->nama_siswa
+                    .' ('.$data['hubungan'].' – '.trim($data['nama_orang_tua']).'): '
                     .Str::limit(trim($data['keperluan']), 120),
             ]);
 
             $letter = $report->suratPanggilan()->create([
+                'nis' => $student->nis,
                 'id_tindak_lanjut' => $followUp->id_tindak_lanjut,
                 'nomor_surat' => $this->nextNumber(),
                 'nama_orang_tua' => trim($data['nama_orang_tua']),
@@ -70,6 +75,22 @@ class SuratPanggilanService
 
             return $letter;
         });
+    }
+
+    /**
+     * Siswa yang orang tuanya dipanggil secara bawaan: siswa terlapor bila ada, selain itu siswa laporan.
+     */
+    public function defaultStudent(LaporanBk $report): ?Siswa
+    {
+        return $report->terlapor ?? $report->siswa;
+    }
+
+    /** Siswa pilihan Guru BK, atau siswa bawaan bila tidak memilih. */
+    private function calledStudent(LaporanBk $report, mixed $nis): ?Siswa
+    {
+        return filled($nis)
+            ? Siswa::query()->with('pembimbing')->find((int) $nis)
+            : $this->defaultStudent($report);
     }
 
     /**

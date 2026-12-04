@@ -112,7 +112,8 @@ class MasterDataService
      */
     public function deleteStudent(Siswa $student): void
     {
-        if ($student->konsultasi()->exists() || $student->laporan()->exists()) {
+        if ($student->konsultasi()->exists() || $student->laporan()->exists()
+            || $student->laporanTerlapor()->exists() || $student->suratPanggilan()->exists()) {
             throw ValidationException::withMessages([
                 'student' => 'Siswa tidak dapat dihapus karena masih memiliki riwayat konsultasi atau laporan.',
             ]);

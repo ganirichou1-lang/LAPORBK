@@ -32,6 +32,8 @@ class StoreSuratPanggilanRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // Siswa yang orang tuanya dipanggil; kosong = siswa terlapor (bila ada), selain itu siswa laporan.
+            'nis' => ['nullable', 'integer', 'exists:tb_siswa,nis'],
             'nama_orang_tua' => ['required', 'string', 'min:3', 'max:100'],
             'hubungan' => ['required', Rule::in(['Ayah', 'Ibu', 'Wali'])],
             'tanggal' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
@@ -52,6 +54,7 @@ class StoreSuratPanggilanRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'nis.exists' => 'Siswa yang orang tuanya dipanggil tidak ditemukan.',
             'nama_orang_tua.required' => 'Nama orang tua/wali wajib diisi.',
             'hubungan.required' => 'Pilih hubungan dengan siswa.',
             'hubungan.in' => 'Hubungan tidak valid.',

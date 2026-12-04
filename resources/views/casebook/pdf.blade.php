@@ -107,15 +107,19 @@
                         {{ $report->detail->pluck('kategori.nama_kategori')->filter()->unique()->implode(', ') ?: '-' }}
                     </td>
                     <td>
-                        {{ $report->isi_laporan }}
+                        @if ($report->terlaporAdalah($student->nis))
+                            {{-- Siswa ini dilaporkan siswa lain: identitas pelapor tidak dicantumkan. --}}
+                            <i>Dilaporkan siswa lain (pelapor dirahasiakan).</i><br />
+                        @endif
+                        {{ $report->teksUntukSiswa($report->isi_laporan, $student->nis) }}
                         @if ($report->kesimpulan_laporan)
                             <br
-                            /><i>Kesimpulan: {{ $report->kesimpulan_laporan }}</i>
+                            /><i>Kesimpulan: {{ $report->teksUntukSiswa($report->kesimpulan_laporan, $student->nis) }}</i>
                         @endif
                     </td>
                     <td>
-                        @forelse ($report->tindakLanjut as $step)
-                            {{ $step->tanggal_tindak_lanjut?->format('d/m/Y') }} — {{ $step->bentuk_tindakan }}{{ $step->hasil_tindak_lanjut ? ': '.$step->hasil_tindak_lanjut : ' (terjadwal)' }}<br
+                        @forelse ($report->tindakLanjutUntukSiswa($student->nis) as $step)
+                            {{ $step->tanggal_tindak_lanjut?->format('d/m/Y') }} — {{ $report->teksUntukSiswa($step->bentuk_tindakan, $student->nis) }}{{ $step->hasil_tindak_lanjut ? ': '.$report->teksUntukSiswa($step->hasil_tindak_lanjut, $student->nis) : ' (terjadwal)' }}<br
                              />
                         @empty
                             -

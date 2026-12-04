@@ -6,10 +6,12 @@ use App\Enums\StatusKasus;
 use App\Enums\SumberLaporan;
 use Database\Factories\LaporanBkFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 /**
  * Tabel tb_laporan_bk: laporan/aduan BK beserta status, kategori, tindak lanjut, dan lampirannya.
@@ -26,7 +28,7 @@ class LaporanBk extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'nis', 'id_guru_bk', 'tanggal_laporan', 'isi_laporan', 'status_kasus', 'sumber_laporan',
+        'nis', 'nis_terlapor', 'id_guru_bk', 'tanggal_laporan', 'isi_laporan', 'status_kasus', 'sumber_laporan',
         'kesimpulan_laporan', 'tanggal_selesai',
     ];
 
@@ -49,6 +51,15 @@ class LaporanBk extends Model
     public function siswa(): BelongsTo
     {
         return $this->belongsTo(Siswa::class, 'nis', 'nis');
+    }
+
+    /**
+     * Relasi Eloquent: siswa yang dilaporkan (belongsTo, opsional).
+     * Diisi saat siswa melaporkan siswa lain; kolom nis tetap berarti siswa pelapor.
+     */
+    public function terlapor(): BelongsTo
+    {
+        return $this->belongsTo(Siswa::class, 'nis_terlapor', 'nis');
     }
 
     /** Relasi Eloquent: milik satu GuruBk (belongsTo). */
@@ -103,6 +114,17 @@ class LaporanBk extends Model
         return $query->where('nis', $nis ?? -1);
     }
 
+    /**
+     * Query scope: semua laporan yang menyangkut siswa tertentu, baik sebagai pelapor/siswa terkait (nis)
+     * maupun sebagai siswa yang dilaporkan (nis_terlapor). Dipakai untuk catatan/riwayat laporan siswa.
+     */
+    public function scopeTerkaitSiswa(Builder $query, ?int $nis): Builder
+    {
+        return $query->where(fn (Builder $query) => $query
+            ->where('nis', $nis ?? -1)
+            ->orWhere('nis_terlapor', $nis ?? -1));
+    }
+
     /** Query scope: laporan yang ditangani Guru BK tertentu. */
     public function scopeUntukGuru(Builder $query, ?int $idGuru): Builder
     {
@@ -116,7 +138,7 @@ class LaporanBk extends Model
     }
 
     /**
-     * Pencarian berdasarkan kode laporan (BK-030), isi laporan, nama siswa, nama Guru BK, atau kategori.
+     * Pencarian berdasarkan kode laporan (BK-030), isi laporan, nama siswa (pelapor/terlapor), nama Guru BK, atau kategori.
      */
     public function scopeCari(Builder $query, string $keyword): Builder
     {
@@ -126,6 +148,7 @@ class LaporanBk extends Model
         return $query->where(function (Builder $query) use ($like, $code): void {
             $query->where('isi_laporan', 'like', $like)
                 ->orWhereHas('siswa', fn (Builder $siswa) => $siswa->where('nama_siswa', 'like', $like))
+                ->orWhereHas('terlapor', fn (Builder $siswa) => $siswa->where('nama_siswa', 'like', $like))
                 ->orWhereHas('guruBk', fn (Builder $guru) => $guru->where('nama_guru', 'like', $like))
                 ->orWhereHas('detail.kategori', fn (Builder $kategori) => $kategori->where('nama_kategori', 'like', $like))
                 ->when($code !== null, fn (Builder $query) => $query->orWhere('id_laporan', $code));
@@ -145,6 +168,71 @@ class LaporanBk extends Model
                 ->orderByDesc('id_laporan'),
             default => $query->orderByDesc('tanggal_laporan')->orderByDesc('id_laporan'),
         };
+    }
+
+    /** Siswa ini adalah siswa yang dilaporkan pada laporan ini (bukan pelapor). */
+    public function terlaporAdalah(int|string|null $nis): bool
+    {
+        return $this->nis_terlapor !== null && $nis !== null && (int) $this->nis_terlapor === (int) $nis;
+    }
+
+    /**
+     * Menyamarkan identitas siswa pelapor (nama lengkap, potongan nama, dan NIS) di dalam teks
+     * yang dibaca pihak selain Guru BK dan pelapor sendiri, misalnya siswa terlapor, Pembimbing Siswa,
+     * atau orang tua siswa terlapor. Potongan nama yang juga dimiliki siswa terlapor tidak disamarkan.
+     */
+    public function samarkanPelapor(?string $text): ?string
+    {
+        $reporter = $this->nis_terlapor !== null ? $this->siswa : null;
+
+        if (blank($text) || $reporter === null) {
+            return $text;
+        }
+
+        $ownNameParts = Str::of((string) $this->terlapor?->nama_siswa)->lower()->explode(' ')->filter();
+        $nameParts = Str::of($reporter->nama_siswa)->squish()->explode(' ')
+            ->filter(fn (string $part) => mb_strlen($part) >= 3 && ! $ownNameParts->contains(mb_strtolower($part)));
+
+        collect([Str::squish($reporter->nama_siswa), (string) $reporter->nis])
+            ->merge($nameParts)
+            ->filter()
+            ->unique()
+            ->sortByDesc(fn (string $term) => mb_strlen($term))
+            ->each(function (string $term) use (&$text): void {
+                $text = preg_replace('/(?<![\p{L}\p{N}])'.preg_quote($term, '/').'(?![\p{L}\p{N}])/iu', '[dirahasiakan]', $text);
+            });
+
+        return $text;
+    }
+
+    /**
+     * Tindak lanjut yang boleh dilihat siswa terlapor: tanpa surat panggilan untuk orang tua siswa lain
+     * (misalnya orang tua pelapor). Teksnya tetap perlu disamarkan dengan samarkanPelapor() saat ditampilkan.
+     *
+     * @return Collection<int, TindakLanjut>
+     */
+    public function tindakLanjutUntukTerlapor(): Collection
+    {
+        return $this->tindakLanjut
+            ->reject(fn (TindakLanjut $step) => $step->suratPanggilan !== null
+                && ! $this->terlaporAdalah($step->suratPanggilan->nis))
+            ->values();
+    }
+
+    /** Teks laporan untuk catatan siswa $nis: identitas pelapor disamarkan bila siswa itu terlapor. */
+    public function teksUntukSiswa(?string $text, int|string|null $nis): ?string
+    {
+        return $this->terlaporAdalah($nis) ? $this->samarkanPelapor($text) : $text;
+    }
+
+    /**
+     * Tindak lanjut untuk catatan siswa $nis (bila ia terlapor: tanpa surat untuk orang tua siswa lain).
+     *
+     * @return Collection<int, TindakLanjut>
+     */
+    public function tindakLanjutUntukSiswa(int|string|null $nis): Collection
+    {
+        return $this->terlaporAdalah($nis) ? $this->tindakLanjutUntukTerlapor() : $this->tindakLanjut;
     }
 
     /** Laporan yang dibuat oleh Guru BK (bukan aduan siswa). */
