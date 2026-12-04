@@ -70,10 +70,9 @@ class CounselingService
     /**
      * Guru BK mengubah status/jadwal konsultasi (konsultasi yang sudah ditutup tidak bisa dibuka lagi).
      *
-     * @param  array{status_konsultasi: string, jadwal_konsultasi?: ?string}  $data
-     */
-    /**
-     * Menjalankan proses update consultation.
+     * Jadwal sesi yang sudah diterima pun boleh diubah (mis. ada acara dadakan); siswa diberi tahu beserta alasannya.
+     *
+     * @param  array{status_konsultasi: string, jadwal_konsultasi?: ?string, alasan_perubahan?: ?string}  $data
      */
     public function updateConsultation(Konsultasi $consultation, array $data): void
     {
@@ -111,7 +110,15 @@ class CounselingService
         ]);
 
         if ($statusChanged || $scheduleChanged) {
-            $this->notifier->consultationUpdated($consultation, rescheduled: ! $statusChanged && $scheduleChanged);
+            $reason = $scheduleChanged && filled($data['alasan_perubahan'] ?? null)
+                ? trim((string) $data['alasan_perubahan'])
+                : null;
+
+            $this->notifier->consultationUpdated(
+                $consultation,
+                rescheduled: ! $statusChanged && $scheduleChanged,
+                reason: $reason,
+            );
         }
     }
 

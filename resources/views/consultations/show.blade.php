@@ -76,6 +76,20 @@
                                     </button>
                                 </form>
                             @endif
+                            {{-- Ubah jadwal: juga untuk sesi yang sudah diterima (mis. Guru BK ada acara dadakan). --}}
+                            <button
+                                type="button"
+                                class="btn-outline btn-sm btn-block"
+                                data-toggle-target="ubah-jadwal"
+                                aria-expanded="false"
+                                aria-controls="ubah-jadwal"
+                            >
+                                <x-icon name="clock" class="size-4" />{{ $consultation->jadwal_konsultasi ? 'Ubah jadwal' : 'Tentukan jadwal' }}
+                            </button>
+                            @include('consultations.partials.reschedule-form', [
+                                'consultation' => $consultation,
+                                'formId' => 'ubah-jadwal',
+                            ])
                             <a
                                 href="{{ route('consultations.result.create', $consultation) }}"
                                 class="btn-soft btn-sm btn-block"

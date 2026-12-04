@@ -190,23 +190,44 @@
                 </div>
 
                 @forelse ($sessions as $session)
-                    <a
-                        href="{{ route('consultations.show', $session) }}"
-                        class="card card-pad card-link mb-3 flex items-center gap-3.5"
-                    >
-                        <span class="bg-brand-50 text-brand-600 grid size-11 shrink-0 place-items-center rounded-xl"
-                            ><x-icon :name="$session->metode->icon()"
-                        /></span>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-ink-900 truncate text-[15px] font-semibold">
-                                {{ $session->siswa?->nama_siswa }}
-                            </p>
-                            <p class="muted truncate">
-                                {{ $session->rentangJam() }} · {{ $session->topik_konsultasi }}
-                            </p>
+                    {{-- Sesi yang sudah diterima tetap bisa dijadwalkan ulang (mis. ada acara dadakan). --}}
+                    <article class="card card-pad mb-3">
+                        <div class="flex items-center gap-3.5">
+                            <a
+                                href="{{ route('consultations.show', $session) }}"
+                                class="flex min-w-0 flex-1 items-center gap-3.5"
+                            >
+                                <span class="bg-brand-50 text-brand-600 grid size-11 shrink-0 place-items-center rounded-xl"
+                                    ><x-icon :name="$session->metode->icon()"
+                                /></span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-ink-900 truncate text-[15px] font-semibold">
+                                        {{ $session->siswa?->nama_siswa }}
+                                    </p>
+                                    <p class="muted truncate">
+                                        {{ $session->rentangJam() }} · {{ $session->topik_konsultasi }}
+                                    </p>
+                                </div>
+                                <x-badge :status="$session->status_konsultasi" />
+                            </a>
+                            <button
+                                type="button"
+                                class="icon-btn size-9"
+                                data-toggle-target="ubah-jadwal-{{ $session->id_konsultasi }}"
+                                aria-expanded="false"
+                                aria-controls="ubah-jadwal-{{ $session->id_konsultasi }}"
+                                aria-label="Ubah jadwal sesi {{ $session->siswa?->nama_siswa }}"
+                                title="Ubah jadwal"
+                            >
+                                <x-icon name="clock" class="size-4" />
+                            </button>
                         </div>
-                        <x-badge :status="$session->status_konsultasi" />
-                    </a>
+
+                        @include('consultations.partials.reschedule-form', [
+                            'consultation' => $session,
+                            'formId' => 'ubah-jadwal-'.$session->id_konsultasi,
+                        ])
+                    </article>
                 @empty
                     <div class="card card-pad text-center">
                         <p class="muted">Belum ada sesi terkonfirmasi pada tanggal ini.</p>

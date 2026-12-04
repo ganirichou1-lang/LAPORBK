@@ -65,47 +65,10 @@
                 </form>
             </div>
 
-            <form
-                id="reschedule-{{ $item->id_konsultasi }}"
-                method="POST"
-                action="{{ route('consultations.update', $item) }}"
-                class="bg-surface mt-3 hidden gap-3 rounded-xl p-3.5 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
-                data-reschedule
-            >
-                @csrf
-                @method('PATCH')
-                <input
-                    type="hidden"
-                    name="status_konsultasi"
-                    value="{{ $item->status_konsultasi->value }}"
-                />
-                <div>
-                    <label class="label" for="tanggal-{{ $item->id_konsultasi }}">Tanggal baru</label>
-                    <input
-                        id="tanggal-{{ $item->id_konsultasi }}"
-                        type="date"
-                        name="tanggal"
-                        required
-                        min="{{ now()->toDateString() }}"
-                        value="{{ $item->jadwal_konsultasi?->toDateString() }}"
-                        class="input min-h-11"
-                    />
-                </div>
-                <div>
-                    <label class="label" for="jam-{{ $item->id_konsultasi }}">Jam baru</label>
-                    <select id="jam-{{ $item->id_konsultasi }}" name="jam" required class="input min-h-11">
-                        @foreach (config('bk.slots') as $time)
-                            <option
-                                value="{{ $time }}"
-                                @selected($item->jadwal_konsultasi?->format('H:i') === $time)
-                            >
-                                {{ str_replace(':', '.', $time) }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <button type="submit" class="btn-primary btn-sm min-h-11">Simpan jadwal</button>
-            </form>
+            @include('consultations.partials.reschedule-form', [
+                'consultation' => $item,
+                'formId' => 'reschedule-'.$item->id_konsultasi,
+            ])
         </article>
     @empty
         <x-empty-state
@@ -114,16 +77,4 @@
             text="Pengajuan baru dari siswa akan muncul di sini."
         />
     @endforelse
-
-    <script>
-        // Tampilkan/sembunyikan formulir ubah waktu tanpa memuat ulang halaman.
-        document.querySelectorAll('[data-toggle-target]').forEach((button) => {
-            button.addEventListener('click', () => {
-                const target = document.getElementById(button.dataset.toggleTarget);
-                const open = target.classList.toggle('hidden') === false;
-                target.classList.toggle('grid', open);
-                button.setAttribute('aria-expanded', String(open));
-            });
-        });
-    </script>
 </x-layouts.app>

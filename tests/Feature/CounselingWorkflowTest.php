@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\StatusKonsultasi;
 use App\Models\Konsultasi;
+use App\Notifications\StatusKonsultasiNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesCounselingActors;
 use Tests\TestCase;
@@ -172,6 +173,60 @@ class CounselingWorkflowTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame('11:00', $pending->fresh()->jadwal_konsultasi->format('H:i'));
+    }
+
+    /**
+     * Sesi yang sudah diterima (berlangsung) tetap bisa dipindah Guru BK, misalnya karena ada acara dadakan;
+     * siswa mendapat notifikasi berisi jadwal baru beserta alasannya.
+     */
+    public function test_teacher_can_reschedule_an_accepted_session_and_student_is_notified_with_reason(): void
+    {
+        $day = $this->nextSchoolDay();
+        $accepted = $this->makeConsultation(['status_konsultasi' => 'berlangsung']);
+
+        $this->actingAs($this->teacherUser)
+            ->patch(route('consultations.update', $accepted), [
+                'status_konsultasi' => 'berlangsung',
+                'tanggal' => $day->toDateString(),
+                'jam' => '13:00',
+                'alasan_perubahan' => 'Ada rapat dinas mendadak',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Jadwal konsultasi berhasil diperbarui.');
+
+        $accepted->refresh();
+        $this->assertSame(StatusKonsultasi::Berlangsung, $accepted->status_konsultasi);
+        $this->assertSame('13:00', $accepted->jadwal_konsultasi->format('H:i'));
+
+        $notification = $this->studentUser->notifications()->where('type', StatusKonsultasiNotification::class)->latest()->first();
+        $this->assertSame('Jadwal konsultasimu diubah', $notification->data['judul']);
+        $this->assertStringContainsString('Alasan: Ada rapat dinas mendadak', $notification->data['pesan']);
+    }
+
+    /**
+     * Menjalankan proses test accepted session shows a reschedule button on the schedule and chat pages.
+     */
+    public function test_accepted_session_shows_a_reschedule_button_on_the_schedule_and_chat_pages(): void
+    {
+        $day = $this->nextSchoolDay();
+        $accepted = $this->makeConsultation(['status_konsultasi' => 'berlangsung']);
+
+        $this->actingAs($this->teacherUser)
+            ->get(route('consultations.index', ['tanggal' => $day->toDateString()]))
+            ->assertOk()
+            ->assertSee('data-toggle-target="ubah-jadwal-'.$accepted->id_konsultasi.'"', false)
+            ->assertSee('name="alasan_perubahan"', false);
+
+        $this->actingAs($this->teacherUser)
+            ->get(route('consultations.show', $accepted))
+            ->assertOk()
+            ->assertSee('Ubah jadwal');
+
+        // Siswa tidak melihat formulir ubah jadwal di ruang chat.
+        $this->actingAs($this->studentUser)
+            ->get(route('consultations.show', $accepted))
+            ->assertOk()
+            ->assertDontSee('name="alasan_perubahan"', false);
     }
 
     /**

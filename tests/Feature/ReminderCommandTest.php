@@ -65,6 +65,26 @@ class ReminderCommandTest extends TestCase
     }
 
     /**
+     * Sesi yang dijadwalkan ulang setelah pengingatnya terkirim tetap diingatkan lagi untuk jadwal barunya.
+     */
+    public function test_rescheduled_session_is_reminded_again_for_its_new_date(): void
+    {
+        $consultation = $this->makeConsultation([
+            'status_konsultasi' => 'berlangsung',
+            'jadwal_konsultasi' => now()->addDay()->startOfDay()->setTime(9, 0),
+        ]);
+
+        $this->artisan('bk:kirim-pengingat')->expectsOutputToContain('Total 2 pengingat terkirim.')->assertSuccessful();
+
+        // Guru BK ada acara dadakan: sesi dipindah sehari.
+        $consultation->update(['jadwal_konsultasi' => now()->addDays(2)->startOfDay()->setTime(9, 0)]);
+        $this->travel(1)->days();
+
+        $this->artisan('bk:kirim-pengingat')->expectsOutputToContain('Total 2 pengingat terkirim.')->assertSuccessful();
+        $this->assertSame(2, $this->studentUser->notifications()->where('type', PengingatNotification::class)->count());
+    }
+
+    /**
      * Menjalankan proses test command is scheduled daily.
      */
     public function test_command_is_scheduled_daily(): void

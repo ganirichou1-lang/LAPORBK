@@ -56,12 +56,12 @@ class NotifikasiService
         $this->send($consultation->guruBk?->user, new PengajuanKonsultasiNotification($consultation, $cancelled));
     }
 
-    /** Konsultasi diterima/dijadwalkan ulang/dibatalkan/selesai: beri tahu siswa. */
-    public function consultationUpdated(Konsultasi $consultation, bool $rescheduled = false): void
+    /** Konsultasi diterima/dijadwalkan ulang/dibatalkan/selesai: beri tahu siswa (beserta alasan bila jadwal diubah). */
+    public function consultationUpdated(Konsultasi $consultation, bool $rescheduled = false, ?string $reason = null): void
     {
         $consultation->loadMissing(['siswa.user', 'guruBk']);
 
-        $this->send($consultation->siswa?->user, new StatusKonsultasiNotification($consultation, $rescheduled));
+        $this->send($consultation->siswa?->user, new StatusKonsultasiNotification($consultation, $rescheduled, $reason));
     }
 
     /** Surat panggilan dititipkan ke Pembimbing Siswa: beri tahu Pembimbing Siswa tersebut. */

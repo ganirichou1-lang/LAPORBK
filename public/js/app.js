@@ -354,6 +354,20 @@ if (root) {
 
 
 /* --- enhancements.js --- */
+// Tampilkan/sembunyikan panel (mis. formulir ubah jadwal) lewat tombol [data-toggle-target="id-panel"].
+document.addEventListener("click", (event) => {
+    const button = event.target.closest?.("[data-toggle-target]");
+    const target = button && document.getElementById(button.dataset.toggleTarget);
+
+    if (!target) return;
+
+    const open = target.classList.toggle("hidden") === false;
+    target.classList.toggle("grid", open);
+    button.setAttribute("aria-expanded", String(open));
+
+    if (open) target.querySelector("input:not([type=hidden]), select")?.focus();
+});
+
 // Konfirmasi untuk aksi yang tidak bisa dibatalkan (form dengan data-confirm).
 document.addEventListener("submit", (event) => {
     const message =

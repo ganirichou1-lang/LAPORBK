@@ -42,7 +42,7 @@ class JadwalBlokirController extends Controller
             ->with('status', 'Jadwal '.$block->tanggal->translatedFormat('j F Y').' ('.$block->rentangLabel().') ditutup untuk pengajuan baru.');
 
         return $clashes > 0
-            ? $redirect->with('warning', $clashes.' sesi yang sudah terjadwal berada di rentang ini. Atur ulang atau batalkan sesi tersebut bila perlu.')
+            ? $redirect->with('warning', $clashes.' sesi yang sudah terjadwal berada di rentang ini. Pindahkan lewat tombol ubah jadwal (ikon jam) pada sesi tersebut bila perlu.')
             : $redirect;
     }
 

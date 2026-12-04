@@ -62,7 +62,10 @@ class ReminderService
         return $sent;
     }
 
-    /** Sesi konsultasi yang sudah diterima dan dijadwalkan besok: ke siswa dan Guru BK. */
+    /**
+     * Sesi konsultasi yang sudah diterima dan dijadwalkan besok: ke siswa dan Guru BK.
+     * Kunci pengingat memuat jadwalnya, jadi sesi yang dijadwalkan ulang tetap diingatkan lagi untuk jadwal barunya.
+     */
     private function consultationsTomorrow(): int
     {
         $sent = 0;
@@ -79,7 +82,7 @@ class ReminderService
                     'Besok kamu ada sesi konsultasi',
                     $consultation->topik_konsultasi.' bersama '.($consultation->guruBk?->nama_guru ?? 'Guru BK').' · '.$time,
                     route('consultations.index', absolute: false),
-                    'konsultasi-h1-siswa-'.$consultation->id_konsultasi,
+                    'konsultasi-h1-siswa-'.$consultation->id_konsultasi.'-'.$consultation->jadwal_konsultasi->format('YmdHi'),
                     'calendar',
                 ));
 
@@ -87,7 +90,7 @@ class ReminderService
                     'Sesi konsultasi besok',
                     ($consultation->siswa?->nama_siswa ?? 'Siswa').' · '.$consultation->topik_konsultasi.' · '.$time,
                     $url,
-                    'konsultasi-h1-guru-'.$consultation->id_konsultasi,
+                    'konsultasi-h1-guru-'.$consultation->id_konsultasi.'-'.$consultation->jadwal_konsultasi->format('YmdHi'),
                     'calendar',
                 ));
             });

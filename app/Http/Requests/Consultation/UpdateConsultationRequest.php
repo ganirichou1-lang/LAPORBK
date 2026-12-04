@@ -33,6 +33,8 @@ class UpdateConsultationRequest extends FormRequest
             'jadwal_konsultasi' => ['nullable', 'date', 'after_or_equal:now'],
             'tanggal' => ['nullable', 'date_format:Y-m-d'],
             'jam' => ['nullable', 'date_format:H:i'],
+            // Alasan jadwal diubah (mis. acara dadakan); ikut dikirim di notifikasi siswa.
+            'alasan_perubahan' => ['nullable', 'string', 'max:200'],
         ];
     }
 
@@ -44,6 +46,7 @@ class UpdateConsultationRequest extends FormRequest
             'status_konsultasi.enum' => 'Status konsultasi tidak valid.',
             'jadwal_konsultasi.date' => 'Format jadwal tidak valid.',
             'jadwal_konsultasi.after_or_equal' => 'Jadwal baru tidak boleh di masa lalu.',
+            'alasan_perubahan.max' => 'Alasan perubahan jadwal maksimal 200 karakter.',
         ];
     }
 }

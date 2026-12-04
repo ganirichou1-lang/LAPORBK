@@ -10,8 +10,12 @@ use App\Models\Konsultasi;
  */
 class StatusKonsultasiNotification extends BkNotification
 {
-    /** Konsultasi terkait; $rescheduled = true bila hanya jadwalnya yang berubah. */
-    public function __construct(public Konsultasi $consultation, public bool $rescheduled = false) {}
+    /** Konsultasi terkait; $rescheduled = true bila hanya jadwalnya yang berubah; $reason = alasan perubahan jadwal. */
+    public function __construct(
+        public Konsultasi $consultation,
+        public bool $rescheduled = false,
+        public ?string $reason = null,
+    ) {}
 
     /** Judul notifikasi yang tampil di lonceng. */
     protected function title(): string
@@ -29,7 +33,8 @@ class StatusKonsultasiNotification extends BkNotification
     {
         return str($this->consultation->topik_konsultasi)->limit(60)
             .' · '.($this->consultation->guruBk?->nama_guru ?? 'Guru BK')
-            .($this->consultation->jadwal_konsultasi ? ' · '.$this->consultation->jadwal_konsultasi->translatedFormat('D, j M · H.i') : '');
+            .($this->consultation->jadwal_konsultasi ? ' · '.$this->consultation->jadwal_konsultasi->translatedFormat('D, j M · H.i') : '')
+            .($this->reason ? ' · Alasan: '.str($this->reason)->limit(100) : '');
     }
 
     /** Halaman yang dibuka saat notifikasi diklik. */
